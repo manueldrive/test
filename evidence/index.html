@@ -72,7 +72,7 @@ h1{margin:0;font:italic 900 30px/1 'Playfair Display',serif}
 .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}}
-.embed .top,.embed .tabs,.embed #items,.embed .acts,.embed #name{display:none}.embed .app{height:100vh;min-height:0;padding:0;gap:6px;max-width:none}.embed .stage{min-height:0;border:0}.embed .meta{justify-content:flex-end;padding:0 4px 4px}
+.follow #hint{display:none!important}.follow canvas{cursor:default}.embed .top,.embed .tabs,.embed #items,.embed .acts,.embed #name{display:none}.embed .app{height:100vh;min-height:0;padding:0;gap:6px;max-width:none}.embed .stage{min-height:0;border:0}.embed .meta{justify-content:flex-end;padding:0 4px 4px}
 .spot.pin-mark{width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #141414;background:var(--red);box-shadow:0 0 10px rgba(255,59,78,.8)}
 .spot.pin-mark::after{display:none}
 .stage.hit::before{content:"";position:absolute;inset:0;border:2px solid var(--amber);border-radius:6px;pointer-events:none;z-index:3;animation:flash .7s ease-out forwards}
@@ -410,14 +410,15 @@ function load(k) {
   spotEls = [...$('spots').children];
   updFound();
 }
-const showCard = i => { const s = cur.spots[i]; $('cardH').textContent = s.h; $('cardP').textContent = s.t; $('card').classList.add('on'); };
+let cardI = -1;
+const showCard = i => { cardI = i; const s = cur.spots[i]; $('cardH').textContent = s.h; $('cardP').textContent = s.t; $('card').classList.add('on'); };
 $('spots').addEventListener('click', e => { const b = e.target.closest('.spot'); if (b) showCard(+b.dataset.i); });
 /* discovery: a tap (not a drag) on the object close to a hidden detail reveals it */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), local = new THREE.Vector3(), sp = new THREE.Vector3();
 let downAt = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = {x:e.clientX, y:e.clientY, t:performance.now()}; });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!downAt) return; const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = performance.now() - downAt.t < 450; downAt = null;
+  if (!downAt || document.body.classList.contains('follow')) return; const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = performance.now() - downAt.t < 450; downAt = null;
   if (moved > 8 || !quick) return;
   const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera); const hit = ray.intersectObject(cur.g, true)[0];
@@ -429,7 +430,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const first = !found[cur.k].has(best); found[cur.k].add(best); updFound(); showCard(best);
   if (first) { stage.classList.remove('hit'); void stage.offsetWidth; stage.classList.add('hit'); }
 });
-$('cardX').addEventListener('click', () => $('card').classList.remove('on'));
+$('cardX').addEventListener('click', () => { $('card').classList.remove('on'); cardI = -1; });
 controls.addEventListener('start', () => { controls.autoRotate = false; $('hint').style.opacity = 0; });
 $('pin').addEventListener('click', () => { $('pin').textContent = 'PINNED ✓'; setTimeout(() => $('pin').textContent = 'PIN TO BOARD', 1600); });
 
@@ -452,8 +453,24 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) controls.autoRotateS
 const Q = new URLSearchParams(location.search);
 if (Q.get('embed')) document.body.classList.add('embed');
 load(items.some(i => i.k === Q.get('item')) ? Q.get('item') : 'saucer'); fit();
+/* Show the room: an embedded viewer reports its camera to the game page (which shares it while presenting);
+   a viewer opened with follow=1 hands control to whoever is presenting and eases toward their camera. */
+const FOLLOW = !!Q.get('follow'), inFrame = window.parent !== window;
+const tgtP = new THREE.Vector3(), tgtT = new THREE.Vector3(); let hasTgt = false, lastSent = 0, lastKey = '';
+if (FOLLOW) { controls.enabled = false; controls.autoRotate = false; document.body.classList.add('follow'); }
+function sendCam(now) {
+  if (!inFrame || FOLLOW || now - lastSent < 90) return;
+  const r = n => Math.round(n * 1000) / 1000, msg = {rt:'cam', k:cur.k, p:camera.position.toArray().map(r), t:controls.target.toArray().map(r), card:$('card').classList.contains('on') ? cardI : -1};
+  const key = JSON.stringify(msg); if (key === lastKey) return; lastKey = key; lastSent = now; parent.postMessage(msg, '*');
+}
+window.addEventListener('message', e => { const d = e.data; if (!FOLLOW || !d || d.rt !== 'camset') return;
+  if (d.k && d.k !== cur.k && builders[d.k]) load(d.k);
+  if (d.p && d.t) { tgtP.fromArray(d.p); tgtT.fromArray(d.t); if (!hasTgt) { camera.position.copy(tgtP); controls.target.copy(tgtT); } hasTgt = true; }
+  if (d.card >= 0 && cur.spots[d.card]) { found[cur.k].add(d.card); updFound(); showCard(d.card); } else { $('card').classList.remove('on'); cardI = -1; } });
+if (inFrame && FOLLOW) parent.postMessage({rt:'followready'}, '*');
+window.RTcam = () => ({k:cur.k, p:camera.position.toArray().map(n => +n.toFixed(2)), card:cardI});
 const clock = new THREE.Clock(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-renderer.setAnimationLoop(() => { const t = clock.getElapsedTime(); if (!still) { cur.g.position.y = cur.baseY + Math.sin(t * 1.4) * 0.035; cur.g.rotation.z = Math.sin(t * 0.9) * 0.02; } controls.update(); placeSpots(); renderer.render(scene, camera); });
+renderer.setAnimationLoop(() => { const t = clock.getElapsedTime(); if (!still) { cur.g.position.y = cur.baseY + Math.sin(t * 1.4) * 0.035; cur.g.rotation.z = Math.sin(t * 0.9) * 0.02; } if (FOLLOW && hasTgt) { camera.position.lerp(tgtP, 0.22); controls.target.lerp(tgtT, 0.22); } controls.update(); placeSpots(); renderer.render(scene, camera); sendCam(performance.now()); });
 }
 }
 </script>
