@@ -421,10 +421,16 @@ body.tvmode #present .pz{aspect-ratio:auto}
 body.tvmode #present .pz img{object-fit:contain}
 body.tvmode #present .pdoc .paper{font-size:clamp(14px,1.1vw,20px)}
 body.tvmode #present .pbtn{display:none}
+
+.tvqr{display:flex;align-items:center;gap:clamp(16px,2vw,36px)}
+.qr{background:#F2EEE6;padding:clamp(8px,.7vw,14px);line-height:0;box-shadow:0 18px 36px rgba(0,0,0,.7);transform:rotate(1.4deg)}
+.qr svg{width:100%;height:100%;display:block}
+.qr small{display:block;line-height:1.2;margin-top:6px;text-align:center;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:2px;color:#4A4740}
 </style>
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
+<script src="vendor/qrcode.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
@@ -779,6 +785,14 @@ function tvView() {
 const TVQ = new URLSearchParams(location.search), TVMODE = TVQ.has('board');
 let tvCode = (TVQ.get('board') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4), tvOff = null;
 const JOIN_URL = location.host + location.pathname.replace(/index\.html$/, '');
+const joinLink = code => location.protocol + '//' + JOIN_URL + '?join=' + code;
+function qrSvg(text) { /* vendor/qrcode.js (MIT, Kazuhiko Arase); quietly absent if it didn't load */
+  if (!window.qrcode) return '';
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to join room"><path d="${d}" fill="#0b0b0d"/></svg>`; } catch (e) { return ''; }
+}
+const qrBox = (code, size, label) => { const svg = qrSvg(joinLink(code)); return svg ? `<div class="qr" style="width:${size}">${svg}${label ? `<small>${label}</small>` : ''}</div>` : ''; };
 function tvApply(d) {
   roomData = d && d.meta ? d : null; if (!roomData) { S.screen = 'tventer'; S.tvMsg = 'That room has closed.'; tvCode = ''; if (tvOff) { tvOff(); tvOff = null; } syncPresent(); render(); return; }
   const m = d.meta; PLAYERS.length = 0;
@@ -823,7 +837,12 @@ function tvPeople(status) {
   return `<div class="tvppl">${PLAYERS.map(p => `<div class="tvp${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<span class="st">HOST</span>' : ''}${status ? status(p) : ''}</div>`).join('')}</div>`;
 }
 function tvCodeCard(big) {
-  return `<div class="tvcode"><div class="kick">${big ? 'JOIN AT ' + esc(JOIN_URL.toUpperCase()) : 'ROOM CODE'}</div><div class="rc">${esc(tvCode)}</div><small>${big ? 'Tap JOIN on the case, then enter this code' : esc(JOIN_URL)}</small></div>`;
+  const svg = big ? '' : qrSvg(joinLink(tvCode));
+  if (svg) return `<div class="tvcode" style="display:flex;align-items:center;gap:14px;text-align:left"><div style="flex:1;min-width:0"><div class="kick">ROOM CODE</div><div class="rc" style="font-size:clamp(34px,3.2vw,62px)">${esc(tvCode)}</div><small>Scan to join →</small></div><div style="width:clamp(70px,5.4vw,104px);flex:none;line-height:0">${svg}</div></div>`;
+  return `<div class="tvcode">${tvCodeInner(big)}</div>`;
+}
+function tvCodeInner(big) {
+  return `<div class="kick">${big ? 'JOIN AT ' + esc(JOIN_URL.toUpperCase()) : 'ROOM CODE'}</div><div class="rc">${esc(tvCode)}</div><small>${big ? 'Tap JOIN on the case, then enter this code' : esc(JOIN_URL)}</small></div>`;
 }
 function tvboard() {
   const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {};
@@ -831,7 +850,7 @@ function tvboard() {
   let main = '', side = '';
   if (ph === 'lobby') {
     main = `<div class="tvbig" style="gap:clamp(16px,2.4vh,30px)"><div style="zoom:.95">${logo()}</div><span class="kick" style="color:#FF3B4E;margin-top:8px">CASE 0221 · THE SPECKLED BAND</span>
-      <div class="tvcode" style="padding:24px 48px 20px"><div class="kick">GRAB YOUR PHONE · GO TO ${esc(JOIN_URL.toUpperCase())}</div><div class="rc" style="font-size:clamp(80px,9vw,170px)">${esc(tvCode)}</div><small>Tap JOIN on the case card, then enter this code</small></div>
+      <div class="tvqr"><div class="tvcode" style="padding:24px 48px 20px"><div class="kick">GRAB YOUR PHONE · GO TO ${esc(JOIN_URL.toUpperCase())}</div><div class="rc" style="font-size:clamp(80px,9vw,170px)">${esc(tvCode)}</div><small>Tap JOIN on the case card, then enter this code</small></div>${qrBox(tvCode, 'clamp(170px,13vw,260px)', 'OR SCAN TO JOIN')}</div>
       <p>${PLAYERS.length < 2 ? 'Waiting for detectives to take a seat. The first one in holds the host controls.' : esc(P_(S.host).n) + ' can open the case from their phone, or start it here.'}</p>
       ${PLAYERS.length >= 2 ? '<button class="cbtn" data-a="tvstart" style="max-width:380px">OPEN THE CASE</button>' : ''}</div>`;
     side = `<div class="kick" style="margin-top:6px">DETECTIVES · ${PLAYERS.length}</div>${tvPeople()}`;
@@ -1049,11 +1068,14 @@ async function joinRoom(code) {
 async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
   if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render();
+    if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
     app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(); else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
     if (tvCode.length === 4) tvWatch(tvCode); return; }
   try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
   setInterval(tick, 1000);
+  const jq = (TVQ.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (jq.length === 4) { try { history.replaceState(null, '', location.pathname); localStorage.removeItem('rtRoom'); } catch (e) {} S.code = jq; S.hosting = false; S.screen = 'join'; render(); setTimeout(() => { const n = document.getElementById('jn'); if (n) n.focus(); }, 80); return; }
   render();
   let code = null; try { code = localStorage.rtRoom; } catch (e) {}
   if (net && code) {
