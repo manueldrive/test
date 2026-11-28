@@ -372,7 +372,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 
 /* ---------- the TV board: a full-screen, watch-only view of the room ---------- */
 body.tvmode{overflow:hidden}
-.tvs{position:fixed;inset:0;display:grid;grid-template-columns:1fr clamp(260px,22vw,380px);gap:clamp(14px,1.6vw,28px);padding:clamp(14px,2vw,36px);background:radial-gradient(ellipse at 40% 30%,#202024 0%,#0b0b0d 70%);color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
+.tvs{position:fixed;inset:0;display:grid;grid-template-columns:1fr clamp(260px,22vw,380px);gap:clamp(14px,1.6vw,28px);padding:clamp(14px,2vw,36px);background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 40% 30%,#26262b 0%,#0b0b0d 70%);color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
 .tvs .tvmain{display:flex;flex-direction:column;gap:clamp(10px,1.2vw,18px);min-height:0}
 .tvs .tvhead{display:flex;align-items:center;gap:18px}
 .tvs .tvhead h1{font:900 clamp(26px,2.6vw,48px)/1 'Playfair Display',serif;margin:0}
@@ -408,7 +408,7 @@ body.tvmode{overflow:hidden}
 .tvrank{display:flex;flex-direction:column;gap:8px;width:min(640px,90%)}
 .tvrank .tvp b{flex:1;text-align:left}
 .tvrank .pts{font:900 clamp(22px,1.8vw,34px) 'Playfair Display',serif}
-.tventer{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#26262b 0%,#0b0b0d 62%);color:#F2EEE6}
+.tventer{position:fixed;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 50% 38%,#26262b 0%,#0b0b0d 62%);color:#F2EEE6}
 .tventer form{display:flex;flex-direction:column;align-items:center;gap:22px}
 .tventer input{font:900 72px/1 'Playfair Display',serif;letter-spacing:.3em;text-align:center;width:6ch;background:#F2EEE6;color:#0b0b0d;border:0;padding:10px 0 10px .3em;text-transform:uppercase}
 body.tvmode #present{inset:0;padding:clamp(18px,2vw,36px);display:grid;grid-template-columns:1fr minmax(260px,24vw);grid-template-rows:auto auto auto 1fr;column-gap:clamp(18px,2vw,36px);row-gap:12px}
