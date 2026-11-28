@@ -353,6 +353,21 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 #present:not(.mini) .pbtn.watch{display:none}
 .showing{display:flex;align-items:center;gap:8px;border:1px solid #FF3B4E;border-radius:4px;padding:10px 12px;font:400 13px/1.3 'Old Standard TT',serif;color:#F2EEE6}
 .showing i{width:8px;height:8px;flex:none;border-radius:50%;background:#FF3B4E;animation:livep 1.4s infinite}
+
+/* sheet actions on one row */
+.sfoot{position:sticky;bottom:-18px;margin:0 -16px -18px;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(17,17,20,0),#111114 18px)}
+.sbar{display:flex;gap:8px}
+.sbar .btn{min-height:54px;font-size:13px;letter-spacing:2px;padding:0 10px;width:auto;flex:1}
+.sbar .btn.pin{flex:1.5}
+.sbar .btn.live{border-color:#FF3B4E;color:#FF3B4E}
+.sbar .btn.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF3B4E;animation:livep 1.4s infinite}
+/* zoomable photo (pinch, scroll-wheel or double-tap) */
+.pz{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:4/3;background:#08080a;touch-action:none}
+.pz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none}
+.pz .zh{position:absolute;right:8px;bottom:8px;font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:1px;color:#BDB8AE;background:rgba(0,0,0,.55);padding:5px 7px;border-radius:3px;pointer-events:none}
+#present .pz{flex:none;width:100%;aspect-ratio:4/3;pointer-events:none;margin:auto 0}
+#present .pdoc{flex:1;min-height:0;overflow:hidden;border-radius:4px}
+#present.mini .pz,#present.mini .pdoc{display:none}
 </style>
 </head>
 <body>
@@ -448,6 +463,7 @@ function render() {
   app.innerHTML = f() + overlays();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   if (S.screen === 'game' && S.tab === 'board') drawStrings();
+  const pzi = document.querySelector('.sheet .pz img'); if (pzi) { pzi.style.transform = zoomCss(zs); const h = document.querySelector('.sheet .pz .zh'); if (h) h.style.opacity = zs.s > 1.02 ? 0 : 1; }
 }
 function logo() {
   return `<div class="tblock" style="position: relative; margin-top: clamp(26px,6svh,72px); flex: none; display: flex; flex-direction: column; align-items: center; transform: rotate(-5deg) skewX(-6deg)">
@@ -827,7 +843,7 @@ function applyRoom(d) {
 function softRender(force) {
   if (force) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render(); return; }
   const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-  if (drag || typing || (S.sheet && S.sheet.includes('<iframe'))) { pendingRender = true; return; }
+  if (drag || typing || zstart || presenting || (S.sheet && S.sheet.includes('<iframe'))) { pendingRender = true; return; }
   render();
 }
 /* Whoever is in charge (the host, or the first detective still connected if the host drops) moves the game on. */
@@ -900,21 +916,52 @@ async function boot() {
   }
 }
 function pinMoment(name) { S.sheet = null; S.ov = `<div class="lbl amber">YOU FOUND SOMETHING</div><span class="stamp">PINNED</span><h2 class="serif" style="font:italic 900 34px/1.05 'Playfair Display'">${name}</h2><p class="mono" style="margin:0;color:var(--mute);font-size:12px">${S.mode === 'tv' ? 'Now on the TV board' : 'Now on everyone\'s board'}</p>`; render(); setTimeout(() => { S.ov = null; render(); }, 1300); }
+
+/* ---------- pinch / wheel / double-tap zoom for scene photos ----------
+   zs.x/zs.y are offsets as a fraction of the box, so the same view lands right on any screen size. */
+let zs = {s:1, x:0, y:0}, zoomFor = null; const zpts = new Map(); let zstart = null, lastTap = 0;
+const zoomCss = z => `translate(${z.x * 100}%, ${z.y * 100}%) scale(${z.s})`;
+function clampZoom() { zs.s = Math.min(4, Math.max(1, zs.s)); const m = (zs.s - 1) / 2; zs.x = Math.min(m, Math.max(-m, zs.x)); zs.y = Math.min(m, Math.max(-m, zs.y)); }
+function applyZoom() { const im = document.querySelector('.sheet .pz img'); if (im) { im.style.transform = zoomCss(zs); const h = document.querySelector('.sheet .pz .zh'); if (h) h.style.opacity = zs.s > 1.02 ? 0 : 1; } sendView(); }
+document.addEventListener('pointerdown', e => { const box = e.target.closest('.sheet .pz'); if (!box) return; box.setPointerCapture(e.pointerId); zpts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const r = box.getBoundingClientRect(), pts = [...zpts.values()];
+  zstart = {z:{...zs}, w:r.width, h:r.height, cx:pts.reduce((a, p) => a + p.x, 0) / pts.length, cy:pts.reduce((a, p) => a + p.y, 0) / pts.length, d:pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0};
+  if (zpts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { zs = zs.s > 1.05 ? {s:1, x:0, y:0} : {s:2.2, x:0, y:0}; clampZoom(); applyZoom(); } lastTap = now; } });
+document.addEventListener('pointermove', e => { if (!zpts.has(e.pointerId) || !zstart) return; zpts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const pts = [...zpts.values()], cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const sc = pts.length > 1 && zstart.d ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / zstart.d : 1;
+  zs = {s:zstart.z.s * sc, x:zstart.z.x + (cx - zstart.cx) / zstart.w, y:zstart.z.y + (cy - zstart.cy) / zstart.h}; clampZoom(); applyZoom(); });
+const zend = e => { if (!zpts.delete(e.pointerId)) return; const box = document.querySelector('.sheet .pz'); if (zpts.size && box) { const r = box.getBoundingClientRect(), pts = [...zpts.values()]; zstart = {z:{...zs}, w:r.width, h:r.height, cx:pts[0].x, cy:pts[0].y, d:0}; } else zstart = null; };
+document.addEventListener('pointerup', zend); document.addEventListener('pointercancel', zend);
+document.addEventListener('wheel', e => { if (!e.target.closest('.sheet .pz')) return; e.preventDefault(); zs.s *= e.deltaY < 0 ? 1.12 : 1 / 1.12; clampZoom(); applyZoom(); }, {passive:false});
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('sheet') && presenting) sendView(); }, true);
 /* ---------- show the room ---------- */
 /* The presenter's 3D viewer posts its camera ~10x a second; while presenting we relay it to redthread/live/<CODE>
    (kept outside the room so it never re-renders the game). Everyone else follows in a viewer that copies it. */
 let presenting = null, liveOff = null, followFrame = null, followKey = '', lastCam = null, lastLive = 0;
 const LIVE = () => 'redthread/live/' + S.code;
-function showBtn(id) {
-  return presenting === id ? `<div class="showing"><i></i><span class="grow">Everyone is watching your screen. Turn it, zoom in, tap a detail.</span></div><button class="btn ghost" data-a="stopshow">STOP SHOWING</button>`
-    : `<button class="btn" data-a="show" data-v="${id}">SHOW THE ROOM</button>`;
+const shareKind = it => it.k3d ? '3d' : it.kind === 'doc' ? 'doc' : it.img ? 'img' : null;
+function shareBtn(id) {
+  const it = ITEMS.find(i => i.id === id); if (!shareKind(it)) return '';
+  return presenting === id ? `<button class="btn ghost live" data-a="stopshow">STOP</button>` : `<button class="btn ghost" data-a="show" data-v="${id}">SHARE</button>`;
 }
 function startShow(id) {
   presenting = id; lastCam = null;
-  netSet('present', {pid:ME, item:id, t:net.now()}); net.onLeave(R('present'), null);
-  swapShowBtn(id);
+  const it = ITEMS.find(i => i.id === id);
+  netSet('present', {pid:ME, item:id, kind:shareKind(it), t:net.now()}); net.onLeave(R('present'), null);
+  refreshBar(id); sendView();
 }
-function swapShowBtn(id) { openItem(id, true); const b = document.querySelector('.sheet [data-a=show], .sheet .showing'); if (!b) return; const wrap = document.createElement('div'); wrap.innerHTML = showBtn(id); const stop = b.classList.contains('showing') ? b.nextElementSibling : null; b.replaceWith(...wrap.children); if (stop) stop.remove(); }
+function refreshBar(id) { /* rebuild the sheet's action bar in place, so a 3D view or zoom isn't reset */
+  openItem(id, true); const sh = document.querySelector('.sheet'); if (!sh) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = S.sheet;
+  sh.querySelectorAll('.sfoot').forEach(e => e.remove()); tmp.querySelectorAll('.sfoot').forEach(e => sh.appendChild(e));
+}
+/* photos and documents: send the zoom box or the scroll position instead of a 3D camera */
+function sendView() {
+  if (!presenting) return; const it = ITEMS.find(i => i.id === presenting), k = shareKind(it);
+  if (k === 'img') { lastCam = {kind:'img', s:zs.s, x:zs.x, y:zs.y}; relayCam(); }
+  else if (k === 'doc') { const sh = document.querySelector('.sheet'); const max = sh ? sh.scrollHeight - sh.clientHeight : 0; lastCam = {kind:'doc', f:max > 0 ? Math.round(sh.scrollTop / max * 1000) / 1000 : 0}; relayCam(); }
+}
 function stopShow() {
   if (!presenting) return; presenting = null;
   if (roomData && roomData.present && roomData.present.pid === ME) { netRemove('present'); net.remove(LIVE()); }
@@ -923,37 +970,44 @@ let relayT = null;
 function relayCam() { /* at most ~10 writes a second, always ending on the latest camera */
   const wait = 100 - (Date.now() - lastLive); clearTimeout(relayT);
   if (wait > 0) { relayT = setTimeout(relayCam, wait); return; }
-  lastLive = Date.now(); if (presenting && S.code && lastCam) net.set(LIVE(), {k:lastCam.k, p:lastCam.p, t:lastCam.t, card:lastCam.card});
+  lastLive = Date.now(); if (presenting && S.code && lastCam) { const {rt, ...v} = lastCam; net.set(LIVE(), v); }
 }
 window.addEventListener('message', e => {
   const d = e.data; if (!d || typeof d !== 'object') return;
   if (d.rt === 'cam' && presenting && S.code) { lastCam = d; relayCam(); }
   if (d.rt === 'followready' && followFrame && lastCam) followFrame.contentWindow.postMessage({rt:'camset', ...lastCam}, '*');
 });
+function followView(c) {
+  const box = document.getElementById('present'); if (!c || !box) return; lastCam = c;
+  if (c.kind === 'img') { const im = box.querySelector('.pz img'); if (im) { im.style.transition = 'transform .12s linear'; im.style.transform = zoomCss(c); } }
+  else if (c.kind === 'doc') { const d = box.querySelector('.pdoc'); if (d) d.scrollTo({top:(d.scrollHeight - d.clientHeight) * (c.f || 0), behavior:'smooth'}); }
+  else if (followFrame && followFrame.contentWindow) followFrame.contentWindow.postMessage({rt:'camset', ...c}, '*');
+}
 function syncPresent() {
   const pr = roomData && roomData.present, el = document.getElementById('present');
-  const on = pr && pr.pid !== ME && S.phase === 'game' && ITEMS.some(i => i.id === pr.item && i.k3d);
+  const on = pr && pr.pid !== ME && S.phase === 'game' && ITEMS.some(i => i.id === pr.item && shareKind(i));
   if (!on) { if (el) el.remove(); followFrame = null; followKey = ''; if (liveOff) { liveOff(); liveOff = null; } lastCam = null; return; }
   const it = ITEMS.find(i => i.id === pr.item), who = P_(toLocal(pr.pid)), key = pr.pid + pr.item + pr.t;
   if (followKey !== key) {
     if (el) el.remove(); followKey = key;
     const box = document.createElement('div'); box.id = 'present'; box.setAttribute('role', 'dialog');
     box.innerHTML = `<div class="phd"><span class="live"><i></i>LIVE</span></div><p class="who"><b style="color:${who.c}">${esc(who.n)}</b> is showing the room</p><h2>${it.n}</h2>
-      <iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1&follow=1" title="${it.n}, shown by ${esc(who.n)}"></iframe>
+      ${it.k3d ? `<iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1&follow=1" title="${it.n}, shown by ${esc(who.n)}"></iframe>` : it.kind === 'doc' ? `<div class="pdoc"><div class="paper ${it.style || ''}">${it.body}</div></div>` : `<div class="pz"><img src="${IMG(it.img)}" alt="${it.n}"></div>`}
       <button class="pbtn pback" data-p="mini">BACK TO MY CASE</button><button class="pbtn watch" data-p="full">WATCH</button>`;
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (b) box.classList.toggle('mini', b.dataset.p === 'mini'); });
-    document.body.appendChild(box); followFrame = box.querySelector('iframe');
-    if (!liveOff) liveOff = net.watch(LIVE(), c => { if (!c) return; lastCam = c; if (followFrame && followFrame.contentWindow) followFrame.contentWindow.postMessage({rt:'camset', ...c}, '*'); });
+    document.body.appendChild(box); followFrame = box.querySelector('iframe'); if (lastCam && lastCam.kind) setTimeout(() => followView(lastCam), 60);
+    if (!liveOff) liveOff = net.watch(LIVE(), followView);
   }
 }
 function openItem(id, quiet) {
-  const it = ITEMS.find(i => i.id === id); S.seen.add(id);
-  const pinBtn = pinned(id) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(id).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${id}">PIN TO BOARD</button>`;
-  if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · BAGGED EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${S.code ? showBtn(id) : ''}${pinBtn}<button class="btn ghost" data-a="close">CLOSE</button>`;
-  else if (it.kind === 'doc') S.sheet = `<div class="paper ${it.style || ''}">${it.body}</div>${pinBtn}<button class="btn ghost" data-a="close">CLOSE</button>`;
-  else S.sheet = `${it.paper ? `<div style="background:#121214;border-radius:4px;padding:14px;display:grid;place-items:center"><img id="pimg" src="${IMG(it.img)}" data-f="${IMG(it.img)}" data-b="${IMG(it.back)}" alt="${it.n}, front" style="max-width:100%;max-height:52vh;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform .35s"></div><button class="btn ghost" data-a="flip">TURN IT OVER</button>` : it.img ? `<img src="${IMG(it.img)}" alt="${it.n}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;filter:grayscale(.3)">` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;background:#1c1c20;border-radius:4px">${svgI(it.icon)}</div>`}
+  const it = ITEMS.find(i => i.id === id); S.seen.add(id); if (zoomFor !== id) { zoomFor = id; zs = {s:1, x:0, y:0}; }
+  const pinBtn = pinned(id) ? `<button class="btn ghost pin" disabled>PINNED</button>` : `<button class="btn pin" data-a="pin" data-v="${id}">PIN TO BOARD</button>`;
+  const bar = `<div class="sfoot">${presenting === id ? '<div class="showing"><i></i><span class="grow">Everyone is watching your screen. Turn it, zoom in, show them the detail.</span></div>' : ''}<div class="sbar">${pinBtn}${S.code ? shareBtn(id) : ''}<button class="btn ghost" data-a="close">CLOSE</button></div></div>`;
+  if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · BAGGED EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${bar}`;
+  else if (it.kind === 'doc') S.sheet = `<div class="paper ${it.style || ''}">${it.body}</div>${bar}`;
+  else S.sheet = `${it.paper ? `<div style="background:#121214;border-radius:4px;padding:14px;display:grid;place-items:center"><img id="pimg" src="${IMG(it.img)}" data-f="${IMG(it.img)}" data-b="${IMG(it.back)}" alt="${it.n}, front" style="max-width:100%;max-height:52vh;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform .35s"></div><button class="btn ghost" data-a="flip">TURN IT OVER</button>` : it.img ? `<div class="pz" data-pz="${id}"><img src="${IMG(it.img)}" alt="${it.n}" draggable="false"><span class="zh">PINCH TO ZOOM</span></div>` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;background:#1c1c20;border-radius:4px">${svgI(it.icon)}</div>`}
     <div><div class="lbl">${it.tag} · ${it.kind === 'photo' ? 'AT THE SCENE' : 'BAGGED EVIDENCE'}</div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${it.n}</h2><p style="margin:6px 0 0;color:#d8d8dc">${it.d}</p></div>
-    ${it.v3d ? `<a class="btn ghost" href="${VIEWER}" style="text-decoration:none">INSPECT IN 3D</a>` : ''}${pinBtn}<button class="btn ghost" data-a="close">CLOSE</button>`;
+    ${it.v3d ? `<a class="btn ghost" href="${VIEWER}" style="text-decoration:none">INSPECT IN 3D</a>` : ''}${bar}`;
   if (!quiet) render();
 }
 function addPin(id, by, note) {
@@ -997,7 +1051,7 @@ app.addEventListener('click', async e => {
   else if (a === 'openbrief') { S.sheet = brief(true); render(); }
   else if (a === 'close') { stopShow(); S.sheet = null; render(); }
   else if (a === 'show') startShow(v);
-  else if (a === 'stopshow') { const id = presenting; stopShow(); swapShowBtn(id); }
+  else if (a === 'stopshow') { const id = presenting; stopShow(); refreshBar(id); }
   else if (a === 'flip') { const im = $('#pimg'); if (!im) return; const back = im.dataset.side !== 'b'; im.style.transform = 'rotateX(90deg)'; setTimeout(() => { im.src = back ? im.dataset.b : im.dataset.f; im.dataset.side = back ? 'b' : 'f'; im.alt = im.alt.replace(/(front|back)$/, back ? 'back' : 'front'); im.style.transform = 'none'; }, 180); t.textContent = back ? 'TURN IT BACK' : 'TURN IT OVER'; }
   else if (a === 'ovclose') { S.ov = null; render(); }
   else if (a === 'skip') { if (S.host !== 'me') return; if (S.t > 20) netUpdate('meta', {endsAt:net.now() + 15000}); else advance(); }
