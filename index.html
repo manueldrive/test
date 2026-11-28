@@ -521,7 +521,7 @@ function render() {
   const ae = document.activeElement, keep = ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? {id:ae.id, v:ae.value, s:ae.selectionStart} : null;
   app.innerHTML = f() + overlays();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
-  if ((S.screen === 'game' && S.tab === 'board') || (S.screen === 'tvboard' && S.phase === 'game')) drawStrings();
+  if ((S.screen === 'game' && S.tab === 'board') || (S.screen === 'tvboard' && ['game', 'vote', 'reveal'].includes(S.phase))) drawStrings();
   const pzi = document.querySelector('.sheet .pz img'); if (pzi) { pzi.style.transform = zoomCss(zs); const h = document.querySelector('.sheet .pz .zh'); if (h) h.style.opacity = zs.s > 1.02 ? 0 : 1; }
 }
 function logo() {
@@ -803,10 +803,16 @@ function tvApply(d) {
   S.votes = Object.fromEntries(Object.entries(d.votes || {}).map(([k, v]) => [toLocal(k), v]));
   S.ready = new Set(Object.keys((d.ready || {})['r' + S.round] || {}).map(toLocal));
   S.endsAt = m.endsAt || 0; S.t = Math.max(0, Math.round((S.endsAt - net.now()) / 1000));
-  S.screen = 'tvboard'; S.code = tvCode; syncPresent(); render();
+  S.screen = 'tvboard'; S.code = tvCode; tvPresence(); syncPresent(); render();
+}
+let tvSeen = '';
+function tvPresence() { /* tells the phones a TV is showing this room, so shared items only go up on the TV */
+  if (!tvCode || tvSeen === tvCode) return; tvSeen = tvCode;
+  const path = 'redthread/rooms/' + tvCode + '/tvs/' + ME;
+  net.set(path, true); net.onLeave(path, null); net.onConnect(() => { if (tvSeen === tvCode && roomData) { net.set(path, true); net.onLeave(path, null); } });
 }
 function tvWatch(code) {
-  tvCode = code; S.code = code; S.tvMsg = '';
+  tvCode = code; S.code = code; S.tvMsg = ''; tvSeen = '';
   try { history.replaceState(null, '', '?board=' + code); } catch (e) {}
   if (tvOff) tvOff(); tvOff = net.watch('redthread/rooms/' + code, tvApply);
 }
@@ -845,33 +851,27 @@ function tvCodeInner(big) {
   return `<div class="kick">${big ? 'JOIN AT ' + esc(JOIN_URL.toUpperCase()) : 'ROOM CODE'}</div><div class="rc">${esc(tvCode)}</div><small>${big ? 'Tap JOIN on the case, then enter this code' : esc(JOIN_URL)}</small></div>`;
 }
 function tvboard() {
-  const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {};
-  const timer = `<span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>`;
-  let main = '', side = '';
-  if (ph === 'lobby') {
+  /* only two screens: the join board (lobby and briefing) and the murder board (play through to the verdict) */
+  const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {}, tvRoom = roomData.meta.tv;
+  let main, side;
+  if (ph === 'lobby' || ph === 'brief') {
+    const msg = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : PLAYERS.length < 2 ? 'Waiting for detectives to take a seat. The first one in holds the host controls.' : esc(P_(S.host).n) + ' can open the case from their phone, or start it here.';
+    const btn = !tvRoom ? '' : ph === 'lobby' ? (PLAYERS.length >= 2 ? '<button class="cbtn" data-a="tvstart" style="max-width:380px">OPEN THE CASE</button>' : '') : '<button class="cbtn" data-a="tvbegin" style="max-width:380px">START THE CLOCK</button>';
     main = `<div class="tvbig" style="gap:clamp(16px,2.4vh,30px)"><div style="zoom:.95">${logo()}</div><span class="kick" style="color:#FF3B4E;margin-top:8px">CASE 0221 · THE SPECKLED BAND</span>
       <div class="tvqr"><div class="tvcode" style="padding:24px 48px 20px"><div class="kick">GRAB YOUR PHONE · GO TO ${esc(JOIN_URL.toUpperCase())}</div><div class="rc" style="font-size:clamp(80px,9vw,170px)">${esc(tvCode)}</div><small>Tap JOIN on the case card, then enter this code</small></div>${qrBox(tvCode, 'clamp(170px,13vw,260px)', 'OR SCAN TO JOIN')}</div>
-      <p>${PLAYERS.length < 2 ? 'Waiting for detectives to take a seat. The first one in holds the host controls.' : esc(P_(S.host).n) + ' can open the case from their phone, or start it here.'}</p>
-      ${PLAYERS.length >= 2 ? '<button class="cbtn" data-a="tvstart" style="max-width:380px">OPEN THE CASE</button>' : ''}</div>`;
+      <p>${msg}</p>${btn}</div>`;
     side = `<div class="kick" style="margin-top:6px">DETECTIVES · ${PLAYERS.length}</div>${tvPeople()}`;
-  } else if (ph === 'brief') {
-    main = `<div class="tvbig"><span class="kick" style="color:#FF3B4E">CASE 0221 · SURREY · 1883</span><img class="tvcover" src="${IMG('cover-stoke-moran')}" alt=""><h2>The Speckled Band</h2><p>Read the briefing on your phone. ${esc(P_(S.host).n)} starts the clock.</p>${roomData.meta.tv ? '<button class="cbtn" data-a="tvbegin" style="max-width:380px">START THE CLOCK</button>' : ''}</div>`;
-    side = `${tvCodeCard()}<div class="kick">DETECTIVES</div>${tvPeople()}`;
-  } else if (ph === 'game') {
-    main = `<div class="tvhead"><div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div>${timer}${roomData.meta.tv ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}</div>
+  } else {
+    const head = ph === 'game' ? `<div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
+      : ph === 'vote' ? `<div><div class="kick" style="color:#FF3B4E">THE LINEUP</div><h1>Name the killer on your phone</h1></div>`
+      : `<div><div class="kick" style="color:#FF3B4E">CASE CLOSED</div><h1>The verdict is on your phone</h1></div>${tvRoom ? '<button class="chip" data-a="tvagain" style="margin-left:auto">PLAY AGAIN</button>' : ''}`;
+    const status = ph === 'game' ? (p => S.ready.has(p.id) ? '<span class="st ok">READY</span>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<span class="st ok">LOCKED IN</span>' : '<span class="st">THINKING</span>') : null;
+    const count = ph === 'game' ? ` · ${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? ` · ${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN` : '';
+    main = `<div class="tvhead">${head}</div>
       <div class="board tvb" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
       ${S.pins.length < 2 ? '<p style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font:400 clamp(14px,1.2vw,22px) \'Playfair Display\';color:#8f8f96">Pin files, evidence and suspects from your phone. They land here.</p>' : ''}</div>`;
-    side = `${tvCodeCard()}<div class="kick">DETECTIVES · ${S.ready.size}/${PLAYERS.length} READY</div>${tvPeople(p => S.ready.has(p.id) ? '<span class="st ok">READY</span>' : '')}<div class="kick" style="margin-top:auto;color:#8f8f96;letter-spacing:2px">${S.pins.length} PINNED · ${S.strings.length} THREADS</div>`;
-  } else if (ph === 'vote') {
-    main = `<div class="tvbig"><span class="kick" style="color:#FF3B4E">THE LINEUP</span><h2>Name the killer</h2><div class="tvlu">${SUS.map(x => `<figure><img src="${IMG(x.img)}" alt=""><figcaption>${x.s}</figcaption></figure>`).join('')}</div><p>Accuse on your phone: who, how and why.</p></div>`;
-    side = `${tvCodeCard()}<div class="kick">${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN</div>${tvPeople(p => S.votes[p.id] ? '<span class="st ok">LOCKED</span>' : '<span class="st">THINKING</span>')}`;
-  } else if (ph === 'reveal') {
-    const all = Object.entries(roomData.votes || {}).map(([pid, x]) => ({pid, p:toLocal(pid), ...x})).map(x => ({...x, pts:score(x)})).sort((a, b) => b.pts - a.pts);
-    const r = SUS.find(x => x.id === ANSWER.who);
-    main = `<div class="tvbig"><span class="stamp" style="font-size:clamp(28px,3vw,54px)">GUILTY</span><h2>${r ? r.n || r.s : ''}</h2><p>A swamp adder, sent through the ventilator and down the bell-rope. Follow the reveal on your phone.</p>
-      <div class="tvrank">${all.map((x, i) => `<div class="tvp"><span class="pin" style="background:${P_(x.p).c}"></span><b>${i + 1}. ${esc(P_(x.p).n)}</b>${i === 0 ? '<span class="st ok">BEST DETECTIVE</span>' : ''}<span class="pts">${x.pts}<small style="font-size:.5em;color:#8f8f96">/6</small></span></div>`).join('')}</div>${roomData.meta.tv ? '<button class="cbtn" data-a="tvagain" style="max-width:380px">PLAY AGAIN</button>' : ''}</div>`;
-    side = `${tvCodeCard()}<div class="kick">DETECTIVES</div>${tvPeople()}`;
-  } else main = `<div class="tvbig"><h2>Red Thread</h2></div>`;
+    side = `${tvCodeCard()}<div class="kick">DETECTIVES${count}</div>${tvPeople(status)}<div class="kick" style="margin-top:auto;color:#8f8f96;letter-spacing:2px">${S.pins.length} PINNED · ${S.strings.length} THREADS</div>`;
+  }
   return `<section class="tvs"><div class="tvmain">${main}</div><aside class="tvside">${side}</aside></section>`;
 }
 
@@ -1164,7 +1164,8 @@ function followView(c) {
 }
 function syncPresent() {
   const pr = roomData && roomData.present, el = document.getElementById('present');
-  const on = pr && pr.pid !== ME && S.phase === 'game' && ITEMS.some(i => i.id === pr.item && shareKind(i));
+  const tvUp = !TVMODE && roomData && roomData.tvs && Object.keys(roomData.tvs).length > 0;
+  const on = pr && pr.pid !== ME && S.phase === 'game' && !tvUp && ITEMS.some(i => i.id === pr.item && shareKind(i));
   if (!on) { if (el) el.remove(); followFrame = null; followKey = ''; if (liveOff) { liveOff(); liveOff = null; } lastCam = null; return; }
   const it = ITEMS.find(i => i.id === pr.item), who = P_(toLocal(pr.pid)), key = pr.pid + pr.item + pr.t;
   if (followKey !== key) {
@@ -1181,7 +1182,7 @@ function syncPresent() {
 function openItem(id, quiet) {
   const it = ITEMS.find(i => i.id === id); S.seen.add(id); if (zoomFor !== id) { zoomFor = id; zs = {s:1, x:0, y:0}; }
   const pinBtn = pinned(id) ? `<button class="btn ghost pin" disabled>PINNED</button>` : `<button class="btn pin" data-a="pin" data-v="${id}">PIN TO BOARD</button>`;
-  const bar = `<div class="sfoot">${presenting === id ? '<div class="showing"><i></i><span class="grow">Everyone is watching your screen. Turn it, zoom in, show them the detail.</span></div>' : ''}<div class="sbar">${pinBtn}${S.code ? shareBtn(id) : ''}<button class="btn ghost" data-a="close">CLOSE</button></div></div>`;
+  const bar = `<div class="sfoot">${presenting === id ? `<div class="showing"><i></i><span class="grow">${roomData && roomData.tvs && Object.keys(roomData.tvs).length ? 'Showing on the TV.' : 'Everyone is watching your screen.'} Turn it, zoom in, show them the detail.</span></div>` : ''}<div class="sbar">${pinBtn}${S.code ? shareBtn(id) : ''}<button class="btn ghost" data-a="close">CLOSE</button></div></div>`;
   if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · BAGGED EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${bar}`;
   else if (it.kind === 'doc') S.sheet = `<div class="paper ${it.style || ''}">${it.body}</div>${bar}`;
   else S.sheet = `${it.paper ? `<div style="background:#121214;border-radius:4px;padding:14px;display:grid;place-items:center"><img id="pimg" src="${IMG(it.img)}" data-f="${IMG(it.img)}" data-b="${IMG(it.back)}" alt="${it.n}, front" style="max-width:100%;max-height:52vh;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform .35s"></div><button class="btn ghost" data-a="flip">TURN IT OVER</button>` : it.img ? `<div class="pz" data-pz="${id}"><img src="${IMG(it.img)}" alt="${it.n}" draggable="false"><span class="zh">PINCH TO ZOOM</span></div>` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;background:#1c1c20;border-radius:4px">${svgI(it.icon)}</div>`}
