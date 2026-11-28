@@ -366,7 +366,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .pz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none}
 .pz .zh{position:absolute;right:8px;bottom:8px;font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:1px;color:#BDB8AE;background:rgba(0,0,0,.55);padding:5px 7px;border-radius:3px;pointer-events:none}
 #present .pz{flex:none;width:100%;aspect-ratio:4/3;pointer-events:none;margin:auto 0}
-#present .pdoc{flex:1;min-height:0;overflow:hidden;border-radius:4px}
+#present .pdoc{flex:1;min-height:0;overflow:hidden;border-radius:4px;display:flex;justify-content:center;align-items:flex-start}
+#present .pdoc .paper{width:358px;flex:none;box-sizing:border-box;transform-origin:top center}
 #present.mini .pz,#present.mini .pdoc{display:none}
 #present .pdesc{display:none}
 
@@ -419,7 +420,6 @@ body.tvmode #present .who{font-size:clamp(16px,1.3vw,24px)}
 body.tvmode #present iframe,body.tvmode #present .pz,body.tvmode #present .pdoc{grid-column:1;grid-row:1/5;height:100%;margin:0}
 body.tvmode #present .pz{aspect-ratio:auto}
 body.tvmode #present .pz img{object-fit:contain}
-body.tvmode #present .pdoc .paper{font-size:clamp(14px,1.1vw,20px)}
 body.tvmode #present .pbtn{display:none}
 
 .tvqr{display:flex;align-items:center;gap:clamp(16px,2vw,36px)}
@@ -1146,6 +1146,16 @@ window.addEventListener('message', e => {
   if (d.rt === 'cam' && presenting && S.code) { lastCam = d; relayCam(); }
   if (d.rt === 'followready' && followFrame && lastCam) followFrame.contentWindow.postMessage({rt:'camset', ...lastCam}, '*');
 });
+const DOC_W = 358;
+function fitDoc() { /* the page keeps its phone width and is scaled as a whole, so its shape never changes */
+  const box = document.querySelector('#present .pdoc'), pg = box && box.firstElementChild; if (!pg) return;
+  const tv = document.body.classList.contains('tvmode'); pg.style.zoom = 1;
+  const wFit = box.clientWidth / DOC_W, hFit = box.clientHeight / pg.offsetHeight;
+  let k = Math.min(wFit, tv ? 3 : 1.4);
+  if (tv && hFit < k && hFit >= 1.4) k = hFit; /* whole page on screen if it stays readable; otherwise it scrolls with the presenter */
+  pg.style.zoom = Math.max(0.6, k);
+}
+addEventListener('resize', fitDoc);
 function followView(c) {
   const box = document.getElementById('present'); if (!c || !box) return; lastCam = c;
   if (c.kind === 'img') { const im = box.querySelector('.pz img'); if (im) { im.style.transition = 'transform .12s linear'; im.style.transform = zoomCss(c); } }
@@ -1164,7 +1174,7 @@ function syncPresent() {
       ${it.k3d ? `<iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1&follow=1" title="${it.n}, shown by ${esc(who.n)}"></iframe>` : it.kind === 'doc' ? `<div class="pdoc"><div class="paper ${it.style || ''}">${it.body}</div></div>` : `<div class="pz"><img src="${IMG(it.img)}" alt="${it.n}"></div>`}
       <button class="pbtn pback" data-p="mini">BACK TO MY CASE</button><button class="pbtn watch" data-p="full">WATCH</button>`;
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (b) box.classList.toggle('mini', b.dataset.p === 'mini'); });
-    document.body.appendChild(box); followFrame = box.querySelector('iframe'); if (lastCam && lastCam.kind) setTimeout(() => followView(lastCam), 60);
+    document.body.appendChild(box); followFrame = box.querySelector('iframe'); fitDoc(); if (lastCam && lastCam.kind) setTimeout(() => followView(lastCam), 60);
     if (!liveOff) liveOff = net.watch(LIVE(), followView);
   }
 }
