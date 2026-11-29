@@ -494,6 +494,30 @@ body.tvmode #present .pbtn{display:none}
 .tvcodelink button{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tvcodelink input{font:900 clamp(18px,1.3vw,26px)/1 'Playfair Display',serif;letter-spacing:.2em;width:5.2em;text-align:center;background:rgba(242,238,230,.08);border:1px solid rgba(242,238,230,.25);color:#F2EEE6;padding:6px 0 6px .2em;text-transform:uppercase}
 .tvcodelink .go{border:1px solid rgba(242,238,230,.35)!important;text-decoration:none!important;padding:7px 12px!important;letter-spacing:3px;font:600 clamp(10px,.65vw,12px) Cinzel,serif!important;color:#F2EEE6!important}
+
+/* landing: a Red Thread pitch slide, then the cases cycle on their own */
+.tvh .hcopy,.tvh .hart{animation:tvfade .7s ease both}
+@keyframes tvfade{from{opacity:0}to{opacity:1}}
+.tvh .hcopy{animation-name:tvrise}
+@keyframes tvrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brandart{position:absolute;inset:14% 5% 12% 50%;animation:tvfade .9s ease both}
+.brandart .pol{position:absolute;width:clamp(120px,10vw,200px);background:#F2EEE6;padding:8px 8px 10px;box-shadow:0 18px 34px rgba(0,0,0,.7);color:#141414;font:900 clamp(12px,.95vw,18px)/1.1 'Playfair Display',serif;animation:drift 9s ease-in-out infinite alternate}
+.brandart .pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+.brandart .pol span{display:block;margin-top:6px}
+.brandart .pol small{display:block;font:500 clamp(8px,.55vw,11px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:2px}
+.brandart .pol i{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.brandart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
+.brandart svg path{stroke:#FF3B4E;stroke-width:3;fill:none;stroke-dasharray:1400;stroke-dashoffset:1400;animation:tie 2.4s ease forwards}
+@keyframes tie{to{stroke-dashoffset:0}}
+@keyframes drift{from{translate:0 0}to{translate:0 -8px}}
+.tvh .bsteps{display:flex;gap:2.2vw;margin:3.4vh 0 3.6vh}
+.tvh .bsteps div{max-width:15vw}
+.tvh .bsteps b{display:block;font:900 clamp(16px,1.25vw,25px)/1.15 'Playfair Display',serif;margin-top:.6vh}
+.tvh .bsteps small{display:block;font:400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#BDB8AE;margin-top:.6vh}
+.tvh .bsteps .n{font:600 clamp(10px,.7vw,13px) Cinzel,serif;letter-spacing:.3em;color:#FF3B4E}
+.tvdots{position:absolute;right:4.2%;bottom:calc(5.2% + 18.5vh + 2.2vh);display:flex;gap:8px}
+.tvdots span{width:26px;height:3px;background:rgba(242,238,230,.2)}
+.tvdots span.on{background:#FF3B4E}
 </style>
 </head>
 <body>
@@ -884,17 +908,32 @@ function tvWatch(code) {
   try { history.replaceState(null, '', '?board=' + code); } catch (e) {}
   if (tvOff) tvOff(); tvOff = net.watch('redthread/rooms/' + code, tvApply);
 }
+const TV_SLIDES = () => CASES.length + 1; /* slide 0 is the Red Thread pitch, then one per case */
+function tvBrand() {
+  const pols = [['suspect-roylott', 'Roylott', 'SUSPECT', 2, 6, -5, '#FF3B4E'], ['victim-julia', 'Julia Stoner', 'VICTIM', 36, 0, 3, '#8f8f96'], ['suspect-helen', 'Helen', 'SUSPECT', 70, 8, -2, '#7CE38B'], ['suspect-price', 'Price', 'SUSPECT', 16, 50, 4, '#5AA9FF'], ['suspect-croft', 'Croft', 'SUSPECT', 56, 52, -4, '#FFB15A']];
+  const cx = ([, , , x, y]) => [x + 6, y + 2];
+  const ties = [[0, 1], [1, 2], [0, 3], [1, 4], [3, 4]].map(([a, b], i) => { const [x1, y1] = cx(pols[a]), [x2, y2] = cx(pols[b]); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 10} ${x2} ${y2}" style="animation-delay:${0.5 + i * 0.35}s" vector-effect="non-scaling-stroke"/>`; }).join('');
+  return `<div class="brandart"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ties}</svg>${pols.map(([img, n, sub, x, y, r, c], i) => `<div class="pol" style="left:${x}%;top:${y}%;rotate:${r}deg;animation-delay:-${i * 1.7}s"><i style="background:${c}"></i><img src="${IMG(img)}" alt=""><span>${n}</span><small>${sub}</small></div>`).join('')}</div>
+    <div class="hcopy" style="top:27%;width:44%"><div class="kick" style="color:#FF3B4E">A PARTY MURDER MYSTERY · 2 TO 6 DETECTIVES</div>
+      <h1 style="font-size:clamp(44px,3.9vw,82px);line-height:1">Every clue on your phone. Every connection on the board.</h1>
+      <div class="bsteps"><div><span class="n">01</span><b>Join with your phone</b><small>Scan the code. No app, no account.</small></div><div><span class="n">02</span><b>Investigate together</b><small>Read the files, turn the evidence, pin it to the TV.</small></div><div><span class="n">03</span><b>Name the killer</b><small>Who, how and why. Then the truth comes out.</small></div></div>
+      <div class="hrow"><button class="cbtn" data-a="tvpick" data-v="1">START A CASE</button></div></div>`;
+}
 function tventer() {
   /* browse the cases before any room exists; hosting one creates the room and brings up the join board */
-  const n = CASES.length, k = ((S.tvPick || 0) % n + n) % n, c = CASES[k];
+  const T = TV_SLIDES(), slide = ((S.tvPick || 0) % T + T) % T;
+  const dots = `<div class="tvdots">${Array.from({length:T}, (_, i) => `<span class="${i === slide ? 'on' : ''}"></span>`).join('')}</div>`;
+  const rail = k => `<div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i + 1}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>`;
+  const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
+  if (slide === 0) return `<section class="tvh browse"><div class="hlogo">${logo()}</div>${tvBrand()}${dots.replace('class="tvdots"', 'class="tvdots" style="bottom:6%;left:5%;right:auto"')}${corner}</section>`;
+  const k = slide - 1, c = CASES[k];
   const art = c.img ? `--art:url(${IMG(c.img)})` : `--art:linear-gradient(135deg,hsl(${parseInt(c.hue) || 210},20%,30%),hsl(${parseInt(c.hue) || 210},20%,10%))`;
   return `<section class="tvh browse" style="${art}"><div class="hart"${c.img ? '' : ' style="filter:none"'}></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
     ${c.img ? '' : `<span style="position:absolute;right:30%;top:12%;font:900 clamp(120px,14vw,280px)/1 'Playfair Display',serif;color:rgba(242,238,230,.06)">${c.no}</span>`}
     <div class="hcopy"><div class="kick" style="color:#FF3B4E">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1${c.soon ? ' style="color:#BDB8AE"' : ''}>${c.n}</h1><p>${c.line || ''}</p>
       <div class="hrow">${c.soon ? '<button class="cbtn" disabled>COMING SOON</button>' : `<button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
       <div class="hstatus">${c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
-    <div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
-    ${S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`}</section>`;
+    ${dots}${rail(k)}${corner}</section>`;
 }
 async function tvHost(caseId) {
   let code = '';
@@ -1147,11 +1186,12 @@ async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
   if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render();
     if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
-    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
+    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvHold = Date.now(); S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.tvPick = 0; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
     addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.tvPick = (S.tvPick || 0) + (e.key === 'ArrowRight' ? 1 : -1); render(); }
-      else if (e.key === 'Enter') { const c = CASES[((S.tvPick || 0) % CASES.length + CASES.length) % CASES.length]; if (!c.soon) tvHost(c.id); } });
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.tvHold = Date.now(); S.tvPick = (S.tvPick || 0) + (e.key === 'ArrowRight' ? 1 : -1); render(); }
+      else if (e.key === 'Enter') { const T = TV_SLIDES(), sl = ((S.tvPick || 0) % T + T) % T; S.tvHold = Date.now(); if (sl === 0) { S.tvPick = 1; render(); } else { const c = CASES[sl - 1]; if (!c.soon) tvHost(c.id); } } });
+    setInterval(() => { if (S.screen !== 'tventer' || S.tvCodeOpen || Date.now() - (S.tvHold || 0) < 30000) return; S.tvPick = ((S.tvPick || 0) + 1) % TV_SLIDES(); render(); }, 7000);
     if (tvCode.length === 4) tvWatch(tvCode); return; }
   try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
   setInterval(tick, 1000);
