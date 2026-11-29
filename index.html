@@ -264,9 +264,9 @@ h1,h2,h3{margin:0}
 .paper.letter .date{text-align:right;font-size:12px;margin-bottom:6px}
 .paper.letter h3{font:16px/2 'Homemade Apple',cursive;margin:0}
 /* board */
-.board{position:relative;flex:1;min-height:380px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.45) 0 14px,transparent 14px 30px),radial-gradient(ellipse at 70% 10%,rgba(255,194,61,.16),transparent 60%),#1A1A1E;touch-action:none}
+.board{position:relative;flex:1;min-height:380px;border:8px solid #4a2e1a;border-radius:4px;outline:1px solid #2a1a0e;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 26px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5);touch-action:none}
 .board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.board line{stroke:var(--red);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(255,59,78,.9))}
+.board line{stroke:var(--red);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
 .bc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));width:92px;background:var(--paper);color:#141414;padding:5px 5px 6px;box-shadow:0 8px 16px rgba(0,0,0,.6);border:0;text-align:left;cursor:grab;touch-action:none;user-select:none}
 .bc img{display:block;width:100%;height:58px;object-fit:cover;object-position:top;filter:grayscale(1);pointer-events:none}
 .bc b{display:block;font:900 13px/1.15 'Playfair Display',serif;margin-top:4px}
@@ -332,7 +332,8 @@ h1,h2,h3{margin:0}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font:11px 'IBM Plex Mono',monospace;color:var(--mute);letter-spacing:1px}
 .ok{color:#5BD39A}.no{color:var(--red)}
 .tvwrap{position:absolute;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px;gap:10px}
-.tv{aspect-ratio:16/9;width:100%;border:6px solid #222;border-radius:8px;position:relative;overflow:hidden}
+.tv{aspect-ratio:16/9;width:100%;border:6px solid #4a2e1a;outline:1px solid #2a1a0e;border-radius:4px;position:relative;overflow:hidden}
+.tvcork{background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* show the room: one detective's 3D view, followed live on every other phone */
@@ -853,13 +854,13 @@ function card(p) {
 }
 function board() {
   return `<div class="board" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
-    ${S.pins.length < 2 ? '<p class="mono" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:var(--mute)">Pin files, evidence and suspects to see them here</p>' : ''}</div>
+    ${S.pins.length < 2 ? '<p class="mono" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:#4a3a26">Pin files, evidence and suspects to see them here</p>' : ''}</div>
     <div class="btools"><button class="chip" data-a="tie" aria-pressed="${S.tie}">${S.tie ? (S.sel ? 'Tap the second card' : 'Tap the first card') : 'Tie a thread'}</button><button class="chip" data-a="note">Add a note</button>${S.mode === 'tv' ? '<button class="chip" data-a="tvview" title="Preview the TV">TV</button>' : '<button class="chip" data-a="undo" title="Undo my last string">Undo</button>'}</div>
     <p class="mono" style="margin:0;font-size:11px;color:var(--mute)">${S.strings.length} threads · drag cards to arrange · ${S.mode === 'tv' ? 'mirrored on the TV' : 'synced to every phone'}</p>`;
 }
 function drawStrings() {
   const svg = $('#strs'); if (!svg) return;
-  svg.innerHTML = S.strings.map(([a, b]) => { const A = S.pins.find(p => p.key === a), B = S.pins.find(p => p.key === b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>` : ''; }).join('');
+  svg.innerHTML = S.strings.map(([a, b, by]) => { const A = S.pins.find(p => p.key === a), B = S.pins.find(p => p.key === b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" style="stroke:${by ? P_(by).c : 'var(--red)'}"/>` : ''; }).join('');
 }
 function vote() {
   const v = S.vote, locked = !!S.votes.me, done = v.who && (v.how || '').trim().length > 2 && (v.why || '').trim().length > 2;
@@ -955,8 +956,8 @@ function overlays() {
 }
 function tvView() {
   return `<div class="tvwrap"><div class="lbl" style="text-align:center">TV PREVIEW · WHAT THE ROOM SEES</div><div class="tv">
-    <div style="position:absolute;inset:0;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.45) 0 10px,transparent 10px 22px),#1A1A1E"></div>
-    <div style="position:absolute;left:3%;top:3%;display:flex;align-items:center;gap:6px"><img src="favicon.svg" alt="Red Thread" style="width:18px;height:18px;border-radius:4px"><span class="mono" style="font-size:8px;color:var(--mute);font-style:normal">ROUND ${S.round}</span></div>
+    <div class="tvcork" style="position:absolute;inset:0"></div>
+    <div style="position:absolute;left:3%;top:3%;display:flex;align-items:center;gap:6px"><img src="favicon.svg" alt="Red Thread" style="width:18px;height:18px;border-radius:4px"><span class="mono" style="font-size:8px;color:#2a1a0e;font-style:normal">ROUND ${S.round}</span></div>
     <div style="position:absolute;right:3%;top:3%" class="mono amber">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:5%;top:12%;width:90%;height:84%">${S.strings.map(([a, b]) => { const A = S.pins.find(p => p.key === a), B = S.pins.find(p => p.key === b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#FF3B4E" stroke-width="0.8" vector-effect="non-scaling-stroke"/>` : ''; }).join('')}</svg>
     <div style="position:absolute;left:5%;top:12%;width:90%;height:84%">${S.pins.map(p => { const s = SUS.find(x => x.id === p.id), it = ITEMS.find(i => i.id === p.id); const nm = p.id === 'victim' ? 'Julia' : s ? s.s : p.note ? esc(p.note) : it.n; return `<div style="position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%) rotate(${p.r}deg);background:${p.note ? 'var(--amber)' : 'var(--paper)'};color:#141414;font:900 8px 'Playfair Display';padding:3px 5px;box-shadow:0 4px 8px rgba(0,0,0,.6);border-top:2px solid ${P_(p.by).c}">${nm}</div>`; }).join('')}</div></div>
