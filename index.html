@@ -655,7 +655,9 @@ body.tvmode #present .pbtn{display:none}
 .tvinsc .apol{position:absolute;--fs:15px;padding:8px 8px 0;transform-origin:50% 0;cursor:default}
 .tvinsc .apol .pin{width:16px;height:16px;margin-left:-8px;top:-8px}
 .athr{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));z-index:2}
-.aqr{width:220px;margin:14px auto}.aqr svg{width:100%;display:block}
+.tvinsc .apdoc{position:absolute;width:358px;transform-origin:50% 0}
+.tvinsc .apdoc .paper{box-shadow:0 24px 40px rgba(0,0,0,.6)}
+.tvinsc .apdoc .pin{position:absolute;left:50%;top:-8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3);z-index:3}
 .tvcap{position:absolute;left:0;right:0;bottom:0;height:8%;display:flex;align-items:center;justify-content:center;gap:1.4vw;background:linear-gradient(0deg,rgba(14,10,6,.92),rgba(14,10,6,.7));font:italic 400 clamp(15px,1.45vw,28px) 'Playfair Display',serif;color:#F2EEE6;z-index:11}
 .tvcap b{font:800 clamp(10px,.95vw,18px) Cinzel,serif;letter-spacing:5px;color:#FF3B4E;font-style:normal}
 .tvone .ocard{position:relative;margin-top:2vh;flex:1 1 auto;max-height:56vh;min-height:30vh;box-shadow:0 30px 60px rgba(0,0,0,.6);border:1px solid #3a2a1c}
@@ -815,7 +817,12 @@ const TIPS = [
   ['Three rounds, then the lineup', 'Name who did it, how, and why. You score a point for each one you get right.']
 ];
 const CASES = [
-  {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'4–6 detectives · 30 min · Medium', img:'cover-stoke-moran', line:'A locked room. A dying word. A whistle in the night.'},
+  {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'2–6 detectives · 30 min · Medium', img:'cover-stoke-moran', line:'A locked room. A dying word. A whistle in the night.',
+   /* the TV slide for this case: everything it shows comes from the case's own files. Never the killer. */
+   slide:{victim:['victim-julia', 'Julia Stoner', 'Died at Stoke Moran'],
+     roles:{roylott:'Her stepfather', helen:'Her twin sister', croft:'The groundskeeper', price:'Her fiancé'},
+     evidence:['R1', 'A5'], docs:['D1', 'D4'], board:['P1', 'P2', 'R1', 'A6', 'A4'],
+     caps:{suspects:'Four people under one roof. Each had a reason.', evidence:'Seventeen clues across three rounds. Turn every one over.', documents:'A statement, an inquest, a will, a letter. Read between the lines.', board:'Pin what matters. Tie the threads. Name the killer.'}}},
   {id:'redheaded', no:'0222', n:'The Red-Headed League', where:'LONDON · 1890', meta:'4–6 detectives · 35 min · Easy', soon:1, hue:'210deg', line:'A pawnbroker paid to copy the encyclopaedia. Why?'},
   {id:'hound', no:'0223', n:'The Hound of the Baskervilles', where:'DARTMOOR · 1889', meta:'5–8 detectives · 45 min · Hard', soon:1, hue:'30deg', line:'A curse, a moor, and something that howls.'},
   {id:'express', no:'0224', n:'Death on the Midnight Express', where:'CALAIS · 1931', meta:'4–6 detectives · 40 min · Medium', soon:1, hue:'350deg', line:'Snowbound. Twelve passengers. One knife.'},
@@ -1170,13 +1177,8 @@ function tvSnapshot() { /* a frozen moment of play, shown before anyone hosts */
     <div class="clabel"><span>ROUND 2 · SOMETHING IN THE WALLS</span></div>`;
 }
 /* ---------- TV home: the chosen case's setting pushes in behind a small "how it plays" inset ---------- */
-const MONTAGE = { /* per case; coming-soon cases get theirs when they're made. Never names the killer. */
-  speckled: {victim:['victim-julia', 'Julia Stoner', 'The victim'],
-    suspects:[['suspect-roylott', 'Dr. Roylott', 'Her stepfather'], ['suspect-helen', 'Helen Stoner', 'Her twin sister'], ['suspect-croft', 'Croft', 'The groundskeeper'], ['suspect-price', 'Edmund Price', 'Her fiancé']],
-    evidence:[['boots', 'Muddy boots', 'R-1'], ['lash', 'A looped dog lash', 'A-5']],
-    board:[['p', 'photo-1-bedroom', "Julia's bedroom", 'PHOTO 1'], ['p', 'photo-2-window', 'The window', 'PHOTO 2'], ['e', 'boots', 'Muddy boots', 'R-1'], ['p', 'A-6-iron-safe', 'The iron safe', 'A-6'], ['e', 'saucer', 'Saucer of milk', 'A-4']]}};
 const AW = 1318, AH = 948, CLIP_LEN = 25.5;
-const ATT_CH = [[5.5, 11.5, 'THE SUSPECTS', 'Everyone had a reason to be there.'], [11.5, 17.5, 'THE EVIDENCE', 'Turn every clue over. Something here doesn\'t add up.'], [17.5, 26, 'THE BOARD', 'Pin it all up. Pull the threads together.'], [26, 31, 'YOUR PHONES', 'Scan to join. No app, no account.']];
+const ATT_CH = [[0, 6, 'suspects', 'THE SUSPECTS'], [6, 12, 'evidence', 'THE EVIDENCE'], [12, 17, 'documents', 'THE FILES'], [17, 25.5, 'board', 'THE BOARD']];
 const AP = [['Jess', '#5AA9FF'], ['Priya', '#7CE38B'], ['Manny', '#FF3B4E']];
 const aease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 const awin = (t, a, d = .45) => aease((t - a) / d);
@@ -1191,29 +1193,30 @@ function apol(kind, src, n, sub, x, y, w, r, c, k, z = 3) {
   return `<div class="apol bc ${kind === 'v' ? '' : kind === 's' ? '' : 'pol'}" style="left:${x}px;top:${y}px;width:${w}px;opacity:${k};transform:translateY(${(1 - k) * -70}px) scale(${1 + (1 - k) * .25}) rotate(${r + (1 - k) * 8}deg);z-index:${z}"><span class="pin" style="background:${c}"></span>${inner}</div>`;
 }
 const aphone = (inner, w) => `<div style="width:${w}px;height:${w * 2.05}px;border-radius:${w * .15}px;background:#111;padding:${w * .045}px;box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a2a2e"><div style="width:100%;height:100%;border-radius:${w * .11}px;overflow:hidden;background:#0e0e11;position:relative">${inner}</div></div>`;
-let attQR = '';
+function attSlide(c) { /* the case's slide, resolved against its suspects and files */
+  const sl = c.slide; if (!sl) return null; const it = id => ITEMS.find(x => x.id === id);
+  const card = x => x.kind === 'ev' ? ['e', x.k3d, x.n, x.tag] : x.kind === 'photo' ? ['p', x.img, x.n, x.tag] : null;
+  return {caps:sl.caps, victim:sl.victim, suspects:SUS.map(x => [x.img, x.s === 'Roylott' ? 'Dr. Roylott' : x.n.replace(/^Major |^Silas /, ''), sl.roles[x.id] || 'Suspect']),
+    evidence:sl.evidence.map(it).filter(Boolean).map(x => [x.k3d, x.n, x.tag]), docs:sl.docs.map(it).filter(Boolean), board:sl.board.map(it).filter(Boolean).map(card).filter(Boolean)};
+}
 function attClip(M, t, loopNo) {
   const cols = AP.map(p => p[1]); let h = '';
-  { const k = aspan(t, 5.5, 11.5); if (k) {
-    h += `<div style="position:absolute;inset:0;opacity:${k}">` + apol('v', M.victim[0], M.victim[1], M.victim[2], 584, 90, 150, 2, '#8f8f96', awin(t, 5.7, .5));
-    h += M.suspects.map(([img, n, role], i) => apol('s', img, n, role, 150 + i * 260, 400, 210, [-2, 1.5, -1, 2][i], '#d02a3b', awin(t, 6.4 + i * .55, .5), 4)).join('') + '</div>'; } }
-  { const k = aspan(t, 11.5, 17.5); if (k) { const idx = t < 14.6 ? 0 : 1, [img, n, code] = M.evidence[idx], lt = t - (idx ? 14.6 : 11.5), fade = Math.min(awin(lt, 0, .4), 1 - awin(lt, 2.7, .4));
+  { const k = aspan(t, 0, 6); if (k) {
+    h += `<div style="position:absolute;inset:0;opacity:${k}">` + apol('v', M.victim[0], M.victim[1], M.victim[2], 584, 90, 150, 2, '#8f8f96', awin(t, .2, .5));
+    h += M.suspects.slice(0, 5).map(([img, n, role], i, a) => apol('s', img, n, role, 659 - a.length * 130 + 25 + i * 260, 400, 210, [-2, 1.5, -1, 2, -1.5][i], '#d02a3b', awin(t, .9 + i * .55, .5), 4)).join('') + '</div>'; } }
+  { const k = aspan(t, 6, 12); if (k && M.evidence.length) { const per = 6 / M.evidence.length, idx = Math.min(M.evidence.length - 1, Math.floor((t - 6) / per)), [img, n, code] = M.evidence[idx], lt = t - 6 - idx * per, fade = Math.min(awin(lt, 0, .4), 1 - awin(lt, per - .5, .4));
     h += `<div style="position:absolute;inset:0;z-index:6;opacity:${k};background:radial-gradient(ellipse at 50% 45%,#2c2824 0%,#0c0b0c 70%)"><div style="position:absolute;left:0;right:0;top:120px;bottom:160px;display:grid;place-items:center;perspective:1100px"><img src="img/cut-${img}.png" alt="" style="max-height:520px;max-width:760px;opacity:${fade};transform:rotateY(${Math.sin(lt * 1.2) * 24}deg) rotateX(${Math.sin(lt * .9) * 5}deg) scale(${1 + lt * .03});filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))"></div>
-      <div style="position:absolute;left:60px;bottom:110px;opacity:${fade}"><span style="background:#F5B841;color:#141414;font:600 13px 'IBM Plex Mono';padding:4px 10px">${code}</span><div style="font:900 52px 'Playfair Display';margin-top:12px">${n}</div></div>
-      <div style="position:absolute;right:60px;bottom:118px;font:500 15px 'IBM Plex Mono';color:#8f8f96;opacity:${fade}">drag to turn · pinch to zoom</div></div>`; } }
-  if (t >= 17.5 && t < 26) { const k = Math.min(1, 1 - awin(t, 25.5, .5));
+      <div style="position:absolute;left:60px;bottom:110px;opacity:${fade}"><span style="background:#F5B841;color:#141414;font:600 13px 'IBM Plex Mono';padding:4px 10px">${code}</span><div style="font:900 52px 'Playfair Display';margin-top:12px">${n}</div></div></div>`; } }
+  { const k = aspan(t, 12, 17); if (k) { h += `<div style="position:absolute;inset:0;opacity:${k}">` + M.docs.slice(0, 2).map((d, i) => { const kk = awin(t, 12.3 + i * .9, .55);
+      return kk ? `<div class="apdoc" style="left:${[250, 700][i]}px;top:${[70, 120][i]}px;opacity:${kk};transform:translateY(${(1 - kk) * 90}px) rotate(${[-3, 2.5][i]}deg)"><span class="pin" style="background:${cols[i]}"></span><div class="paper ${d.style || ''}">${d.body}</div></div>` : ''; }).join('') + '</div>'; } }
+  if (t >= 17 && t < 25.5) { const k = Math.min(1, 1 - awin(t, 25, .5));
     const all = [['v', M.victim[0], M.victim[1], 'Victim'], ...M.suspects.map(([i, n]) => ['s', i, n, 'Suspect']), ...M.board];
     const spots = [[560, 110, 150], [150, 140, 140], [880, 150, 140], [180, 560, 140], [1060, 560, 140], [380, 380, 200], [700, 440, 200], [960, 330, 170], [420, 650, 170], [790, 690, 160]];
-    const R = arng(7 + loopNo * 131), placed = all.slice(0, spots.length).map((a, i) => ({a, s:spots[i], c:cols[Math.floor(R() * cols.length)], r:(R() - .5) * 9, t0:17.7 + i * .42}));
-    const pairs = []; while (pairs.length < 7) { const a = Math.floor(R() * placed.length), b = Math.floor(R() * placed.length); if (a !== b && !pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) pairs.push([a, b, cols[Math.floor(R() * cols.length)], 21.9 + pairs.length * .45]); }
+    const R = arng(7 + loopNo * 131), placed = all.slice(0, spots.length).map((a, i) => ({a, s:spots[i], c:cols[Math.floor(R() * cols.length)], r:(R() - .5) * 9, t0:17.2 + i * .42}));
+    const pairs = []; while (pairs.length < 7) { const a = Math.floor(R() * placed.length), b = Math.floor(R() * placed.length); if (a !== b && !pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) pairs.push([a, b, cols[Math.floor(R() * cols.length)], 21.4 + pairs.length * .45]); }
     const C = i => { const {s:[x, y, w]} = placed[i]; return [x + w / 2, y + 2]; };
     h += `<div style="position:absolute;inset:0;opacity:${k}"><svg class="athr" viewBox="0 0 ${AW} ${AH}">${pairs.map(([a, b, c, t0]) => { const kk = aease((t - t0) / .8); if (kk <= 0) return ''; const [x1, y1] = C(a), [x2, y2] = C(b); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 80} ${x2} ${y2}" stroke="${c}" stroke-width="4" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - kk}"/>`; }).join('')}</svg>
       ${placed.map(({a:[kind, img, n, sub], s:[x, y, w], c, r, t0}) => apol(kind, img, n, sub, x, y, w, r, c, awin(t, t0, .4))).join('')}</div>`; }
-  { const k = aspan(t, 26, 31); if (k) {
-    if (!attQR) attQR = qrSvg(location.protocol + '//' + JOIN_URL);
-    h += `<div style="position:absolute;left:130px;top:190px;width:330px;opacity:${k};transform:rotate(-2deg);z-index:6"><div class="lined" style="color:#141414;padding:22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.6);position:relative"><span class="tack" style="background:#FF3B4E"></span><div class="kick" style="color:#8a1c26;font-size:14px">DETECTIVES WANTED</div><div class="aqr">${attQR}</div><div style="font:600 18px Cinzel;letter-spacing:5px">SCAN TO JOIN</div></div></div>`;
-    AP.forEach(([n, c], i) => { const kk = aspan(t, 26.6 + i * .7, 31, .4); if (!kk) return;
-      h += `<div style="position:absolute;left:${590 + i * 230}px;top:${290 + (1 - kk) * 320}px;opacity:${kk};transform:rotate(${[-6, 2, 7][i]}deg);z-index:7">${aphone(`<div style="padding:22px 16px;text-align:center"><div style="font:600 10px Cinzel;letter-spacing:3px;color:#BDB8AE">RED THREAD</div><div style="margin:34px auto 14px;width:62px;height:62px;border-radius:50%;background:${c};box-shadow:inset -6px -6px 0 rgba(0,0,0,.25)"></div><div style="font:900 26px 'Playfair Display';color:#F2EEE6">${n}</div><div style="font:400 14px 'Playfair Display';color:#BDB8AE;margin-top:6px">You're on the case</div><div style="margin-top:60px;font:600 11px Cinzel;letter-spacing:3px;color:${c}">✓ JOINED</div></div>`, 200)}</div>`; }); } }
   return h;
 }
 let attT0 = performance.now(), attCase = '', attLast = 0, attChap = -1;
@@ -1226,18 +1229,18 @@ function attFrame(now) {
   const t = (now - attT0) / 1000, bg = $('#tvbg'); if (!bg) return;
   if (!$('#tvsc').dataset.fit) { $('#tvsc').dataset.fit = 1; attFit(); }
   bg.style.transform = `scale(${1 + .09 * (.5 - .5 * Math.cos(Math.PI * 2 * ((t % 70) / 70)))})`;
-  const M = MONTAGE[c.id], ins = $('#tvinset'); if (!M || !ins) return;
-  const tp = t % CLIP_LEN, tc = tp + 5.5, ci = Math.max(0, ATT_CH.findIndex(([a, b]) => tc >= a && tc < b));
+  const M = attSlide(c), ins = $('#tvinset'); if (!M || !ins) return;
+  const tp = t % CLIP_LEN, tc = tp, ci = Math.max(0, ATT_CH.findIndex(([a, b]) => tc >= a && tc < b));
   ins.style.opacity = Math.min(1, tp / .5, (CLIP_LEN - tp) / .5);
   ins.innerHTML = attClip(M, tc, Math.floor(t / CLIP_LEN));
   if (ci !== attChap) { attChap = ci; const ch = ATT_CH[ci];
-    $('#tvchap').innerHTML = ATT_CH.map((x, i) => `<div class="${i === ci ? 'on' : ''}"><span></span>${x[2]}</div>`).join('');
-    $('#tvlab').innerHTML = `<i></i>HOW IT PLAYS · <em>${ch[2]}</em>`; $('#tvcap').innerHTML = `<b>${ch[2]}</b>${ch[3]}`; }
+    $('#tvchap').innerHTML = ATT_CH.map((x, i) => `<div class="${i === ci ? 'on' : ''}"><span></span>${x[3]}</div>`).join('');
+    $('#tvlab').innerHTML = `<i></i>INSIDE THE CASE · <em>${ch[3]}</em>`; $('#tvcap').innerHTML = `<b>${ch[3]}</b>${M.caps[ch[2]] || ''}`; }
 }
 addEventListener('resize', attFit);
 function tventer() {
   /* before hosting: the chosen case's setting fills the board and pushes in; a small inset shows how it plays */
-  const n = CASES.length, k = Math.max(0, Math.min(n - 1, S.tvPick || 0)), c = CASES[k], M = MONTAGE[c.id];
+  const n = CASES.length, k = Math.max(0, Math.min(n - 1, S.tvPick || 0)), c = CASES[k], M = c.slide;
   const ph = x => x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`;
   const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
   attChap = -1;

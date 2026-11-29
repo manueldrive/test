@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Thread · A murder mystery party game</title>
+<meta name="description" content="A murder mystery party game for 2–6 detectives. Every clue on your phone. Every connection on the big screen.">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@500;700&family=Special+Elite&family=Homemade+Apple&family=Cinzel:wght@600;800&family=Old+Standard+TT:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#120c07;color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.kick{font:600 13px Cinzel,serif;letter-spacing:5px;text-transform:uppercase;color:#d8c3a5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(18,12,7,.86);backdrop-filter:blur(8px);border-bottom:1px solid rgba(216,195,165,.12)}
+.nav .mono{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 13px Cinzel,serif;letter-spacing:5px}
+.nav .mono img{width:30px;height:30px;border-radius:6px}
+.nav .links{display:flex;align-items:center;gap:26px;font:400 16px 'Playfair Display',serif}
+.nav .links a{text-decoration:none;color:#d8c3a5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#F2EEE6;color:#141414!important;text-decoration:none;font:700 15px 'Old Standard TT',serif;letter-spacing:5px;padding:16px 28px;border:0;text-transform:uppercase}
+.btn.red{background:#d02a3b;color:#F2EEE6!important}
+.btn.sm{padding:11px 18px;font-size:13px;letter-spacing:4px}
+.hero{padding:34px 28px 0;background:radial-gradient(ellipse at 30% 10%,#2a1c12,#120c07 70%)}
+.board{position:relative;max-width:1318px;margin:0 auto;padding:clamp(10px,1.8vw,26px);background:linear-gradient(135deg,#5a3a22,#3a2414 40%,#4a2e1a);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a1a0e}
+#art{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
+.pitch{text-align:center;padding:64px 0 30px}
+.pitch h1{font:900 clamp(38px,6vw,76px)/1.02 'Playfair Display',serif;margin:14px 0 18px}
+.pitch p{font:italic 400 clamp(19px,2.2vw,26px)/1.4 'Playfair Display',serif;color:#d8d4cc;margin:0 auto 34px;max-width:720px}
+.pitch .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pitch small{display:block;margin-top:16px;font:400 15px 'Playfair Display',serif;color:rgba(216,195,165,.6)}
+section{padding:70px 0}
+h2{font:900 clamp(30px,4vw,48px)/1.05 'Playfair Display',serif;margin:12px 0 30px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:#1b130c;border:1px solid #3a2a1c;padding:26px}
+.step b{display:block;font:800 40px Cinzel,serif;color:#d02a3b}
+.step h3{font:900 24px 'Playfair Display',serif;margin:8px 0 8px}
+.step p{margin:0;font:400 17px/1.5 'Playfair Display',serif;color:#cfc8bb}
+.cases{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px}
+.case{position:relative;min-height:240px;border:1px solid #3a2a1c;overflow:hidden}
+.case i{position:absolute;inset:0;background-size:cover;background-position:center}
+.case::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,0) 30%,rgba(11,11,13,.95))}
+.case>div{position:absolute;left:22px;right:22px;bottom:20px;z-index:1}
+.case b{display:block;font:900 clamp(22px,2.4vw,34px)/1.05 'Playfair Display',serif;margin:6px 0}
+.case p{margin:0;font:italic 400 17px/1.35 'Playfair Display',serif;color:#d8d4cc}
+.case.big{grid-row:span 2;min-height:500px}
+.case .soon{display:inline-block;margin-top:8px;font:600 11px Cinzel,serif;letter-spacing:3px;color:#d8c3a5;border:1px solid rgba(216,195,165,.4);padding:3px 8px}
+.plats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.plat{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;background:#1b130c;border:1px solid #3a2a1c;text-decoration:none;min-height:170px}
+.plat svg{width:38px;height:38px;stroke:#F2EEE6;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.plat b{font:900 21px 'Playfair Display',serif}
+.plat span{font:400 15px/1.4 'Playfair Display',serif;color:#bdb3a3}
+.plat em{margin-top:auto;font:600 11px Cinzel,serif;letter-spacing:3px;font-style:normal;color:#8d867a}
+.plat.live{border-color:#d02a3b;background:linear-gradient(180deg,#2a1510,#1b130c)}
+.plat.live em{color:#ff6b7a}
+.phones{margin-top:22px;display:flex;align-items:center;gap:16px;padding:20px 22px;border:1px dashed rgba(216,195,165,.3);font:400 17px/1.45 'Playfair Display',serif;color:#d8d4cc}
+.phones svg{flex:none;width:34px;height:34px;stroke:#d02a3b;fill:none;stroke-width:1.6}
+footer{padding:40px 28px 60px;text-align:center;font:400 15px 'Playfair Display',serif;color:rgba(216,195,165,.5);border-top:1px solid rgba(216,195,165,.1)}
+footer .lg{display:inline-block;zoom:.45;margin-bottom:8px}
+@media (max-width:820px){.steps,.plats{grid-template-columns:1fr 1fr}.cases{grid-template-columns:1fr}.case.big{min-height:320px}.nav .links a:not(.btn){display:none}}
+@media (max-width:520px){.steps,.plats{grid-template-columns:1fr}.hero{padding:16px 10px 0}}
+/* board pieces: the same look as the in-game murder board */
+.paper{background:#F2EEE6;color:#141414;padding:18px;font:12.5px/1.6 'IBM Plex Mono',monospace;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.paper h3{font:900 24px/1.1 'Playfair Display',serif;margin:4px 0 8px}
+.paper p{margin:0 0 10px}
+.paper .hdr{display:flex;justify-content:space-between;border-bottom:2px solid #141414;padding-bottom:6px;font-weight:600;font-size:11px;letter-spacing:2px}
+
+*{box-sizing:border-box}
+.cork{position:relative;width:100%;height:100%;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+.it{position:absolute;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.tack{position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -4px -4px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.35);z-index:3}
+.sticky{width:200px;min-height:160px;padding:22px 18px 18px;font:400 18px/1.4 'Homemade Apple',cursive;color:#2a241a;position:relative}
+.sticky .who{position:absolute;right:10px;bottom:8px;font:600 10px Cinzel;letter-spacing:2px;color:rgba(0,0,0,.45)}
+svg.thr{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));pointer-events:none;z-index:5}
+
+.paper.form{background:#f3f1e8;font:13px/26px 'Special Elite',monospace;padding:16px 16px 44px 44px;position:relative}
+.paper.form::before{content:"";position:absolute;left:32px;top:0;bottom:0;width:1.5px;background:#d9898f}
+.paper.form .fhead{border:1.5px solid #2b2b2b;margin:0 0 6px;font:11px/1.4 Inter,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.paper.form .fhead div{padding:4px 6px;border-bottom:1px solid #2b2b2b}.paper.form .fhead div:nth-child(odd){border-right:1px solid #2b2b2b}
+.paper.form .fhead b{display:block;font-size:9px;letter-spacing:1px;color:#555}
+.paper.form .ftitle{font:700 12px Inter,sans-serif;letter-spacing:3px;text-align:center;line-height:26px}
+.paper.form p{margin:0}
+.paper.form .lined{background:repeating-linear-gradient(180deg,transparent 0 25px,#c3cee0 25px 26px);margin:0 -16px 0 -44px;padding:0 16px 0 44px}
+.paper.form .lined .sig{line-height:26px;font-size:30px;vertical-align:top}
+.sig{font:34px/1 'Mrs Saint Delafield',cursive;color:#1f3a7a}
+.bstamp{position:absolute;right:12px;bottom:8px;border:3px double #2c4fa3;color:#2c4fa3;border-radius:50%;width:80px;height:80px;display:grid;place-items:center;text-align:center;font:700 8.5px/1.3 Inter,sans-serif;letter-spacing:.5px;transform:rotate(-14deg);opacity:.75}
+.paper.official{background:#ebe6d8;font:15px/1.5 'Cormorant Garamond',serif;color:#1d1a14;padding:18px 18px 16px;position:relative;border-top:6px solid #1d1a14}
+.paper.official .crest{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;text-align:center}
+.paper.official .crest b{font:700 13px 'Cormorant Garamond',serif;letter-spacing:2px}
+.paper.official .crest small{font:italic 13px 'Cormorant Garamond',serif}
+.paper.official table{font:14px 'Cormorant Garamond',serif;margin:6px 0 10px}.paper.official td{border-bottom:1px solid #b9b19c;padding:3px 4px}.paper.official td:first-child{font-variant:small-caps;letter-spacing:1px;width:38%;color:#5a5240}
+.paper.official p{margin:0 0 8px}
+.rstamp{display:inline-block;border:3px solid #b3202e;color:#b3202e;font:700 15px Inter,sans-serif;letter-spacing:4px;padding:3px 10px;transform:rotate(-5deg);opacity:.85}
+.paper.will{background:radial-gradient(ellipse at 50% 40%,#f2e5c2 30%,#dcc38c 100%);font:15px/1.55 'Cormorant Garamond',serif;color:#2a1d0e;padding:22px 22px 18px;position:relative;box-shadow:inset 0 0 0 6px #f0e2bd,inset 0 0 0 7px #8a6a3a,inset 0 0 0 10px #f0e2bd,inset 0 0 0 11px #8a6a3a,0 14px 30px rgba(0,0,0,.6)}
+.paper.will h3{font:32px/1.1 'UnifrakturMaguntia',serif;text-align:center;margin:6px 0 2px}
+.paper.will .of{text-align:center;font:italic 14px 'Cormorant Garamond',serif;margin-bottom:10px}
+.paper.will p{text-align:justify;margin:0 0 8px}
+.paper.will p.first::first-letter{float:left;font:700 50px/.8 'Cormorant Garamond',serif;padding:4px 6px 0 0;color:#7a1414}
+.paper.will .wit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;font:12px 'Cormorant Garamond',serif}
+.paper.will .wit div{border-top:1px solid #6a5030;padding-top:2px}
+.seal{position:absolute;right:18px;bottom:14px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#d2453f,#8a1411 70%);box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 0 0 6px rgba(0,0,0,.15);display:grid;place-items:center;font:italic 700 26px 'Cormorant Garamond',serif;color:#f1c7a8}
+.paper.letter{background:linear-gradient(180deg,transparent 49.6%,rgba(120,100,70,.18) 50%,transparent 50.6%),radial-gradient(circle at 88% 10%,transparent 26px,rgba(140,95,40,.22) 28px,rgba(140,95,40,.08) 33px,transparent 35px),#f7f1e3;font:14px/2 'Homemade Apple',cursive;color:#253463;padding:20px 20px 18px;transform:rotate(.8deg)}
+.paper.letter p{margin:0 0 6px}
+.paper.letter .date{text-align:right;font-size:12px;margin-bottom:6px}
+.paper.letter h3{font:16px/2 'Homemade Apple',cursive;margin:0}
+/* card stock for portraits + photos; captions inked straight on the border, no black strips */
+.card{background:#ece5d4;padding:9px 9px 0}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;filter:grayscale(1)}
+.card .cap{font:600 12px 'IBM Plex Mono';letter-spacing:1px;text-transform:uppercase;color:#2a2620;padding:7px 2px 9px}
+.card .cap small{display:block;font:400 10px 'IBM Plex Mono';letter-spacing:0;text-transform:none;color:#6a6255}
+.vic{position:relative;overflow:hidden}
+.vic .band{position:absolute;right:-36px;top:18px;width:150px;height:20px;background:#111;transform:rotate(45deg)}
+.vic .st{position:absolute;left:16px;top:150px;font:800 22px Cinzel;letter-spacing:4px;color:rgba(176,30,44,.85);border:3px solid rgba(176,30,44,.8);padding:2px 10px;transform:rotate(-8deg)}
+.gloss{background:#fafaf6;padding:8px 8px 0;position:relative}
+.gloss img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
+.gloss::after{content:"";position:absolute;inset:8px 8px auto;aspect-ratio:4/3;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 40%)}
+.gloss .cap{font:400 12px 'IBM Plex Mono';color:#3a3630;padding:6px 2px 8px}
+.gloss .cap b{font-weight:600}
+/* real in-game documents, shrunk onto the board */
+.mini{width:358px;transform-origin:0 0;position:absolute;left:0;top:0}
+.minibox{position:relative;overflow:visible}
+.clip{position:absolute;left:24px;top:-14px;width:16px;height:44px;border:2.5px solid #9aa0a6;border-radius:9px;border-bottom-color:transparent;z-index:2}
+/* physical objects: the thing itself hangs on the pin, with a manila tag tied on */
+.obj{position:relative}
+.obj img{display:block;width:100%;filter:drop-shadow(0 18px 14px rgba(0,0,0,.5))}
+.mtag{position:absolute;background:#e9d49a;color:#3b3427;font:600 11px 'IBM Plex Mono';padding:7px 10px 7px 18px;box-shadow:0 4px 8px rgba(0,0,0,.3);clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);white-space:nowrap}
+.mtag::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#7a6a48}
+.mtag small{display:block;font:400 10px 'IBM Plex Mono';color:#6a5a38}
+svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+
+
+/* evidence photo: the object shot on a grey backdrop with a scale and a number card, printed like the scene photos */
+.evp .shot{position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 40%,#e9e7e2,#b9b6ae 95%);overflow:hidden;filter:grayscale(.15) contrast(1.05)}
+.evp .shot img{position:absolute;left:12%;top:10%;width:76%;height:66%;object-fit:contain;aspect-ratio:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.evp .ruler{position:absolute;left:8%;right:30%;bottom:7%;height:9px;background:repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 6px),#f4f1e6;background-size:auto 5px,auto;background-repeat:repeat-x;border:1px solid #333}
+.evp .num{position:absolute;right:7%;bottom:6%;background:#f2c230;color:#141414;font:700 13px Inter;padding:3px 6px;border:1px solid #6a5410}
+.evp::after{display:none}
+
+
+.title{background:#f2eee6;padding:42px 50px 34px;text-align:center;box-shadow:0 30px 50px rgba(0,0,0,.55)}
+.title .lg{display:inline-block;zoom:1.05}
+.title .sub{margin-top:14px;font:600 13px Cinzel,serif;letter-spacing:5px;white-space:nowrap;color:#8a1c26}
+.title .tk2{position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -4px -4px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.35)}
+.strip{background:#f2eee6;padding:9px 16px 7px;font:600 14px 'IBM Plex Mono';letter-spacing:2px;color:#2a2620;white-space:nowrap}
+
+.board .cork{height:auto;aspect-ratio:1318/948}
+</style></head><body>
+<nav class="nav"><a class="mono" href="#top"><img src="../favicon.svg" alt="">RED THREAD</a>
+  <div class="links"><a href="#how">How it works</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
+<header class="hero" id="top"><div class="board"><div class="cork"><div id="art"></div></div></div>
+  <div class="wrap pitch"><div class="kick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
+    <h1>Every clue on your phone.<br>Every connection on the big screen.</h1>
+    <p>Gather 2 to 6 detectives around one screen. Read the files, turn the evidence over, pin it all to the board and pull the threads together, then accuse.</p>
+    <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn" href="#play">Where to play</a></div>
+    <small>Free to try in your browser. Phones join with a code, no app needed.</small></div></header>
+<section id="how"><div class="wrap"><div class="kick">HOW IT WORKS</div><h2>One board. Everyone's phone.</h2>
+  <div class="steps"><div class="step"><b>01</b><h3>Open the board</h3><p>Put Red Thread on the biggest screen in the room: a TV, a laptop, a projector. Pick a case.</p></div>
+    <div class="step"><b>02</b><h3>Join with your phone</h3><p>Scan the code on screen. Your phone becomes your case file: documents, photos and evidence you can turn in 3D.</p></div>
+    <div class="step"><b>03</b><h3>Pin, thread, accuse</h3><p>Three rounds to pin clues to the shared board and tie them together. Then everyone names the killer.</p></div></div></div></section>
+<section id="cases" style="padding-top:20px"><div class="wrap"><div class="kick">THE CASES</div><h2>A new house. A new body.</h2>
+  <div class="cases"><div class="case big"><i style="background-image:url(../img/cover-stoke-moran.jpg);filter:grayscale(1)"></i><div><div class="kick" style="font-size:11px">CASE 0221 · SURREY · 1883</div><b>The Speckled Band</b><p>A locked room. A dying word. A whistle in the night.</p></div></div>
+    <div class="case"><i style="background-image:linear-gradient(135deg,hsl(210,20%,34%),hsl(210,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0222 · LONDON</div><b>The Red-Headed League</b><span class="soon">COMING SOON</span></div></div>
+    <div class="case"><i style="background-image:linear-gradient(135deg,hsl(30,20%,34%),hsl(30,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0223 · DARTMOOR</div><b>The Hound of the Baskervilles</b><span class="soon">COMING SOON</span></div></div>
+    <div class="case"><i style="background-image:linear-gradient(135deg,hsl(350,20%,34%),hsl(350,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0224 · CALAIS</div><b>Death on the Midnight Express</b><span class="soon">COMING SOON</span></div></div>
+    <div class="case"><i style="background-image:linear-gradient(135deg,hsl(190,20%,34%),hsl(190,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0225 · CORNWALL</div><b>The Last Light at Gull Rock</b><span class="soon">COMING SOON</span></div></div></div></div></section>
+<section id="play" style="padding-top:20px"><div class="wrap"><div class="kick">WHERE TO PLAY</div><h2>Put the board on any screen.</h2>
+  <div class="plats">
+    <a class="plat live" href="../tv/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><b>Web browser</b><span>Any laptop or computer. Cast it to your TV.</span><em>PLAY NOW →</em></a>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/></svg><b>Fire TV</b><span>The board, right on your TV.</span><em>COMING SOON</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M12 9v5M9.5 11.5h5"/></svg><b>Android TV &amp; Google TV</b><span>The board, right on your TV.</span><em>COMING SOON</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>iPhone &amp; Android</b><span>Phones join in the browser. Store apps are planned.</span><em>JOIN IN BROWSER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M10 9l4 2.5-4 2.5z"/></svg><b>Roku</b><span>Planned once the board takes off.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg><b>Nintendo Switch</b><span>Planned once the board takes off.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/><circle cx="12" cy="11.5" r="2.5"/></svg><b>Apple TV</b><span>Planned once the board takes off.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Somewhere else?</b><span>Tell us where you want to play.</span><em>LET US KNOW</em></div></div>
+  <div class="phones"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div>Whatever screen holds the board, every detective plays on their own phone. Scan the code, type a name, and you're on the case.</div></div></div></section>
+<footer><div class="lg" id="flogo"></div><div>Red Thread · A murder mystery party game for 2–6 detectives</div></footer>
+<script src="logo.js"></script>
+<script>
+const DOCS={"D1": "<div class=\"minibox\" style=\"height:var(--h)\"><div class=\"mini paper form\" style=\"transform:scale(1)\"><div class=\"ftitle\">SURREY CONSTABULARY<br>STATEMENT OF WITNESS</div><div class=\"fhead\"><div><b>NAME</b>Helen Stoner</div><div><b>AGE</b>30</div><div><b>ADDRESS</b>Stoke Moran Manor</div><div><b>TAKEN BY</b>Sgt. W. Hale</div></div><div class=\"lined\"><p>On the night Julia died, a storm was blowing. Julia came to my room before bed and asked if I ever heard a low, clear whistle in the night, around three. I said no. She said she had heard it for several nights.</p><p>Later I woke to a terrible scream. I opened my door and heard a soft whistle, then a clanging sound, like metal falling. Julia staggered out of her room. She cried, \"It was the band! The speckled band!\" and pointed toward the doctor's room. She died within minutes.</p><p>Julia always locked her door and barred her shutters at night. My stepfather keeps a cheetah and a baboon loose on the grounds.</p><p>Signed: <span class=\"sig\">Helen Stoner</span></p></div><div class=\"bstamp\">RECEIVED<br>SURREY<br>CONSTABULARY</div></div></div>", "D2": "<div class=\"minibox\" style=\"height:var(--h)\"><div class=\"mini paper official\" style=\"transform:scale(1)\"><div class=\"crest\"><svg width=\"38\" height=\"42\" viewBox=\"0 0 38 42\" aria-hidden=\"true\"><path d=\"M19 2l15 6v12c0 10-7 17-15 20C11 37 4 30 4 20V8z\" fill=\"none\" stroke=\"#1d1a14\" stroke-width=\"1.5\"/><path d=\"M19 10v22M11 18h16\" stroke=\"#1d1a14\" stroke-width=\"1.5\"/></svg><b>CORONER'S COURT \u00b7 COUNTY OF SURREY</b><small>Summary of Inquest held at Leatherhead</small></div><table><tr><td>Deceased</td><td>Julia Stoner, spinster, aged 30</td></tr><tr><td>Place of death</td><td>Stoke Moran Manor, west wing</td></tr><tr><td>Finding</td><td><span class=\"rstamp\">OPEN VERDICT</span></td></tr></table><p>No marks of violence upon the body, save two small dark marks above the left ankle, taken to be scratches. No poison found in tests. The bedroom door was locked from within; the window shutters barred with iron bars, checked each night. Walls and floor found solid. The chimney is wide, but barred with four large staples.</p><p>The deceased was found in her nightdress. In her right hand, the charred stump of a match; in her left, a matchbox.</p><p>The Court is unable to name a cause of death. Death from fright is possible.</p><p style=\"text-align:right;margin:0\">J. Whitmore, <i>H.M. Coroner</i> <span class=\"sig\" style=\"font-size:28px;color:#1d1a14\">J Whitmore</span></p></div></div>", "D3": "<div class=\"minibox\" style=\"height:var(--h)\"><div class=\"mini paper will\" style=\"transform:scale(1)\"><h3>Last Will &amp; Testament</h3><div class=\"of\">of Mrs. Margaret Stoner, widow, of Stoke Moran</div><p class=\"first\">I give and bequeath my whole income of one thousand pounds a year unto my husband, Doctor Grimesby Roylott, <b>so long as my daughters shall reside with him</b>.</p><p>Upon the marriage of either daughter, the said daughter shall receive a yearly portion of the said income for her own sole use and benefit.</p><div class=\"wit\"><div><span class=\"sig\" style=\"font-size:24px;color:#2a1d0e\">E. Farrow</span><br>Witness</div><div><span class=\"sig\" style=\"font-size:24px;color:#2a1d0e\">T. Lyle</span><br>Witness</div></div><div class=\"seal\">S</div></div></div>", "D4": "<div class=\"minibox\" style=\"height:var(--h)\"><div class=\"mini paper letter\" style=\"transform:scale(1)\"><div class=\"date\">Stoke Moran, Tuesday</div><h3>Dearest Helen,</h3><p>Strange things this week. Workmen came and fitted a new ventilator high in my wall, and a bell-rope beside my bed, though I never asked for either. The ventilator opens into the doctor's room, not outside. Some nights I smell his cigars through it.</p><p>And that whistle again, at three in the morning. You must hear it too?</p><p style=\"text-align:right\">Your loving sister,<br>Julia</p></div></div>"};
+const J='#5AA9FF',P='#7CE38B',M='#FF3B4E',O='#FF8A3D',G='#8f8f96';
+const tint=c=>`color-mix(in srgb,${c} 32%,#f6f0dc)`;
+const card=(img,n,sub)=>`<div class="card"><img src="../img/${img}.jpg"><div class="cap">${n}<small>${sub}</small></div></div>`;
+const gl=(img,tag,n)=>`<div class="gloss"><img src="../img/${img}.jpg"><div class="cap"><b>${tag}</b> · ${n}</div></div>`;
+const ev=(img,tag,n)=>`<div class="gloss evp"><div class="shot"><img src="../img/cut-${img}.png"><div class="ruler"></div><div class="num">${tag.split('-')[1]}</div></div><div class="cap"><b>${tag}</b> · ${n}</div></div>`;
+const items=[
+ ['title',`<div class="title"><span class="tk2" style="left:22px;background:${M}"></span><span class="tk2" style="right:22px;background:${M}"></span><div class="lg">${logo()}</div><div class="sub">A MURDER MYSTERY FOR 2–6 DETECTIVES</div></div>`,384,320,-1.5,null,550],
+ ['roylott',card('suspect-roylott','Dr. Roylott','Suspect'),70,70,-5,M,170],
+ ['price',card('suspect-price','Edmund Price','Suspect'),300,40,3,O,150],
+ ['julia',`<div class="card vic"><img src="../img/victim-julia.jpg"><div class="band"></div><div class="st">VICTIM</div><div class="cap">Julia Stoner<small>Died at Stoke Moran</small></div></div>`,585,30,1.5,G,160],
+ ['croft',card('suspect-croft','Croft','Suspect'),850,50,-3,P,150],
+ ['helen',card('suspect-helen','Helen Stoner','Suspect'),1080,80,4,J,165],
+ ['d1','D1',60,430,-2,J,0,.5,.5],
+ ['boots',ev('boots','R-1','Muddy boots'),560,720,3,O,220],
+ ['note',`<div class="sticky" style="background:${tint(P)};width:190px">Someone in this room is lying.<span class="who">PRIYA</span></div>`,40,730,-4,P,190],
+ ['bed',gl('photo-1-bedroom','PHOTO 1',"Julia's bedroom"),830,660,2.5,J,270],
+ ['lash',ev('lash','A-5','Looped dog lash'),1110,470,-3,M,190]];
+items.forEach(it=>{if(DOCS[it[1]])it[6]=Math.round(358*it[8]);});
+const pos={};items.forEach(([k,,x,y,,,w,px=.5])=>pos[k]=[x+w*px,y]);
+pos.title=[659,322];
+const ties=[['roylott','title',M],['julia','title',G],['helen','title',J],['boots','title',O],['bed','title',J],['croft','julia',P],['price','julia',O],['d1','helen',J],['note','title',P],['lash','roylott',M]];
+const W=1318,H=948;
+document.getElementById('art').innerHTML=`<svg class="thr" viewBox="0 0 ${W} ${H}">${ties.map(([a,b,c])=>{const[x1,y1]=pos[a],[x2,y2]=pos[b];return `<path d="M${x1} ${y1} Q ${(x1+x2)/2} ${Math.max(y1,y2)+50} ${x2} ${y2}" stroke="${c}" stroke-width="4" fill="none"/>`}).join('')}</svg>`+items.map(([k,h,x,y,r,c,w,px=.5,sc])=>{
+  let inner=h; if(DOCS[h]) inner=`<span class="clip"></span><div class="minibox" data-sc="${sc}" style="overflow:hidden;aspect-ratio:3/4"><div class="mini" style="transform:scale(${sc})">${DOCS[h].replace('<div class="minibox" style="height:var(--h)"><div class="mini paper','<div class="paper').replace(/<\/div><\/div>$/,'</div>')}</div></div>`;
+  return `<div class="it" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);z-index:${k==='title'?6:'auto'}">${c?`<span class="tack" style="background:${c}"></span>`:''}${inner}</div>`}).join('');
+
+document.getElementById('flogo').innerHTML = logo();
+const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; };
+fitArt(); addEventListener('resize', fitArt);
+if (document.fonts) document.fonts.ready.then(fitArt);
+</script></body></html>
