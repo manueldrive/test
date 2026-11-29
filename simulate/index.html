@@ -289,8 +289,9 @@ h1,h2,h3{margin:0}
 .bc .num{position:absolute;right:7%;bottom:5%;background:#f2c230;color:#141414;font:700 1em Inter,sans-serif;padding:.1em .4em;border:1px solid #6a5410}
 /* documents: the real page, shrunk, bigger than the photos */
 .bc.docm{width:calc(var(--cw)*1.5);padding:0;background:none;box-shadow:none}
-.bc.docm .dwrap{display:block;aspect-ratio:3/4;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.55);pointer-events:none}
-.bc.docm .dwrap .paper{width:358px;transform-origin:0 0}
+.bc.docm .dwrap{display:block;position:relative;height:0;padding-bottom:133%;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.55);pointer-events:none}
+.bc.docm .dscale{position:absolute;left:0;top:0;width:358px;transform-origin:0 0}
+.bc.docm .dscale .paper{width:358px;max-width:none;margin:0}
 .bc.docm .clip{position:absolute;left:14%;top:-9px;width:9px;height:26px;border:2px solid #9aa0a6;border-radius:6px;border-bottom-color:transparent;z-index:2}
 /* player notes: a sticky note in the writer's colour */
 .bc.note{width:calc(var(--cw)*1.1);min-height:calc(var(--cw)*.95);background:var(--tint);padding:1.3em .9em 1.8em;font:400 calc(var(--fs)*1.25)/1.45 'Homemade Apple',cursive;color:#2a241a;overflow-wrap:anywhere}
@@ -534,12 +535,12 @@ function card(p) {
   if (p.note) return at('note', esc(p.note), `${esc(p.note)}<span class="who">${esc(P_(p.by).n).toUpperCase()}</span>`, `--tint:color-mix(in srgb,${pc} 32%,#f6f0dc)`);
   if (v) return at('vic', 'Julia Stoner, victim', `<img src="${IMG('victim-julia')}" alt=""><span class="band"></span><span class="st">VICTIM</span><span class="cap">Julia Stoner</span>`);
   if (s) return at('', s.s, `<img src="${IMG(s.img)}" alt=""><span class="cap">${s.s}<small>Suspect</small></span>`);
-  if (it.kind === 'doc') return at('docm', it.n, `${['form', 'official'].includes(it.style) ? '<span class="clip"></span>' : ''}<span class="dwrap"><span class="paper ${it.style || ''}" style="display:block">${it.body}</span></span>`);
+  if (it.kind === 'doc') return at('docm', it.n, `${['form', 'official'].includes(it.style) ? '<span class="clip"></span>' : ''}<span class="dwrap"><span class="dscale"><span class="paper ${it.style || ''}" style="display:block">${it.body}</span></span></span>`);
   if (it.kind === 'ev') { const src = CUTS.includes(it.k3d) ? `img/cut-${it.k3d}.png` : it.img ? IMG(it.img) : IMG('3d-' + it.k3d);
     return at('pol', it.n, `<span class="shot"><img src="${src}" alt=""${CUTS.includes(it.k3d) ? '' : ' class="flat"'}><span class="ruler"></span><span class="num">${(it.tag.split('-')[1] || it.tag)}</span></span><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`); }
   return at('pol', it.n, `<img src="${IMG(it.img)}" alt=""><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`);
 }
-function fitBoardDocs() { document.querySelectorAll('.bc.docm .dwrap').forEach(w => { const pg = w.firstElementChild; if (w.clientWidth) pg.style.zoom = w.clientWidth / DOC_W; }); }
+function fitBoardDocs() { document.querySelectorAll('.bc.docm .dwrap').forEach(w => { const sc = w.firstElementChild; if (w.clientWidth) sc.style.transform = `scale(${w.clientWidth / DOC_W})`; }); }
 function board() {
   return `<div class="board" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
     ${S.pins.length < 2 ? '<p class="mono" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:#4a3a26">Pin files, evidence and suspects to see them here</p>' : ''}</div>
