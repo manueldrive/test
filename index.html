@@ -871,7 +871,7 @@ function evidence() {
   const group = (kind, title, note) => { const all = ITEMS.filter(i => i.kind === kind), open = all.filter(i => i.r <= S.round), later = all.length - open.length;
     return `<div class="evh"><span class="lbl">${title}</span><span class="mono" style="font-size:11px;color:var(--mute)">${note}</span></div>
       <div class="grid">${open.map(tile).join('')}</div>${later ? `<p class="mono evlater">+${later} more in later rounds</p>` : ''}`; };
-  return `${group('ev', 'BAGGED BY POLICE', '')}${group('photo', 'AT THE SCENE', '')}
+  return `${group('ev', 'EVIDENCE', '')}${group('photo', 'AT THE SCENE', '')}
     ${readyBar()}`;
 }
 function suspects() {
@@ -1488,10 +1488,10 @@ function openItem(id, quiet) {
   const it = ITEMS.find(i => i.id === id); S.seen.add(id); if (zoomFor !== id) { zoomFor = id; zs = {s:1, x:0, y:0}; }
   const pinBtn = pinned(id) ? `<button class="btn ghost pin" disabled>PINNED</button>` : `<button class="btn pin" data-a="pin" data-v="${id}">PIN TO BOARD</button>`;
   const bar = `<div class="sfoot">${presenting === id ? `<div class="showing"><i></i><span class="grow">${roomData && roomData.tvs && Object.keys(roomData.tvs).length ? 'Showing on the TV.' : 'Everyone is watching your screen.'} Turn it, zoom in, show them the detail.</span></div>` : ''}<div class="sbar">${pinBtn}${S.code ? shareBtn(id) : ''}<button class="btn ghost" data-a="close">CLOSE</button></div></div>`;
-  if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · BAGGED EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${bar}`;
+  if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${bar}`;
   else if (it.kind === 'doc') S.sheet = `<div class="paper ${it.style || ''}">${it.body}</div>${bar}`;
   else S.sheet = `${it.paper ? `<div style="background:#121214;border-radius:4px;padding:14px;display:grid;place-items:center"><img id="pimg" src="${IMG(it.img)}" data-f="${IMG(it.img)}" data-b="${IMG(it.back)}" alt="${it.n}, front" style="max-width:100%;max-height:52vh;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform .35s"></div><button class="btn ghost" data-a="flip">TURN IT OVER</button>` : it.img ? `<div class="pz" data-pz="${id}"><img src="${IMG(it.img)}" alt="${it.n}" draggable="false"><span class="zh">PINCH TO ZOOM</span></div>` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;background:#1c1c20;border-radius:4px">${svgI(it.icon)}</div>`}
-    <div><div class="lbl">${it.tag} · ${it.kind === 'photo' ? 'AT THE SCENE' : 'BAGGED EVIDENCE'}</div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${it.n}</h2><p style="margin:6px 0 0;color:#d8d8dc">${it.d}</p></div>
+    <div><div class="lbl">${it.tag} · ${it.kind === 'photo' ? 'AT THE SCENE' : 'EVIDENCE'}</div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${it.n}</h2><p style="margin:6px 0 0;color:#d8d8dc">${it.d}</p></div>
     ${it.v3d ? `<a class="btn ghost" href="${VIEWER}" style="text-decoration:none">INSPECT IN 3D</a>` : ''}${bar}`;
   if (!quiet) render();
 }
