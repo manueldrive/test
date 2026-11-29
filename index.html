@@ -461,20 +461,20 @@ body.tvmode #present .pbtn{display:none}
 .tvh .hrail b{font:900 clamp(15px,1.35vw,27px)/1.05 'Playfair Display',serif;color:#9a9aa0}
 .tvh .hrail>.on{border-color:#F2EEE6}.tvh .hrail .on b{color:#F2EEE6}
 .tvh .hside{position:absolute;right:3.6%;top:8.3%;width:22%;display:flex;flex-direction:column;bottom:4%}
-.tvh .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
-.tvh .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
-.tvh .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
-.tvh .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
-.tvh .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
-.tvh .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
-.tvh .seats{margin-top:4.2vh}
-.tvh .seats .kick{font-size:clamp(10px,.75vw,15px)}
-.tvh .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
-.tvh .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
-.tvh .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
-.tvh .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
-.tvh .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
-.tvh .seat.off{opacity:.45}
+:is(.tvh,.tvs) .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
+:is(.tvh,.tvs) .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs) .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs) .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
+:is(.tvh,.tvs) .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+:is(.tvh,.tvs) .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
+:is(.tvh,.tvs) .seats{margin-top:4.2vh}
+:is(.tvh,.tvs) .seats .kick{font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs) .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
+:is(.tvh,.tvs) .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs) .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
+:is(.tvh,.tvs) .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
+:is(.tvh,.tvs) .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
+:is(.tvh,.tvs) .seat.off{opacity:.45}
 .tvh .tvlink{margin-top:auto}
 
 /* before hosting: a slim side panel, the case gets the room */
@@ -500,7 +500,7 @@ body.tvmode #present .pbtn{display:none}
 @keyframes tvfade{from{opacity:0}to{opacity:1}}
 .tvh .hcopy{animation-name:tvrise}
 @keyframes tvrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.brandart{position:absolute;inset:14% 5% 12% 50%;animation:tvfade .9s ease both}
+.brandart{position:absolute;animation:tvfade .9s ease both}
 .brandart .pol{position:absolute;width:clamp(120px,10vw,200px);background:#F2EEE6;padding:8px 8px 10px;box-shadow:0 18px 34px rgba(0,0,0,.7);color:#141414;font:900 clamp(12px,.95vw,18px)/1.1 'Playfair Display',serif;animation:drift 9s ease-in-out infinite alternate}
 .brandart .pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
 .brandart .pol span{display:block;margin-top:6px}
@@ -518,6 +518,41 @@ body.tvmode #present .pbtn{display:none}
 .tvdots{position:absolute;right:4.2%;bottom:calc(5.2% + 18.5vh + 2.2vh);display:flex;gap:8px}
 .tvdots span{width:26px;height:3px;background:rgba(242,238,230,.2)}
 .tvdots span.on{background:#FF3B4E}
+
+/* pre-host: left markets the game, right lists the cases */
+.tvs .pitch{position:relative;flex:1;min-height:0}
+.tvs .pitch .brandart{inset:16% 0 6% 46%}
+.tvs .pitch .pcopy{position:absolute;left:1%;top:27%;width:46%}
+.tvs .pitch .pcopy h1{font:900 clamp(40px,3.5vw,74px)/1 'Playfair Display',serif;margin:1.6vh 0 0}
+.tvs .pitch .bsteps{display:flex;flex-direction:column;gap:2.2vh;margin:4vh 0 0}
+.tvs .pitch .bsteps b{display:block;font:900 clamp(16px,1.25vw,25px)/1.15 'Playfair Display',serif}
+.tvs .pitch .bsteps small{display:block;font:400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#BDB8AE;margin-top:.4vh}
+.tvs .pitch .bsteps .n{font:600 clamp(10px,.7vw,13px) Cinzel,serif;letter-spacing:.3em;color:#FF3B4E;margin-right:10px}
+.tvcaselist{display:flex;flex-direction:column;gap:1vh}
+.tvcase{display:flex;gap:12px;align-items:stretch;padding:8px;border:1px solid #2c2c32;background:rgba(20,20,23,.85);text-align:left;color:#F2EEE6;cursor:pointer;width:100%}
+.tvcase .th{width:clamp(54px,4.4vw,84px);flex:none;aspect-ratio:4/5;background-size:cover;background-position:center;filter:grayscale(1)}
+.tvcase .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.tvcase .tx small{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:.25em;color:#BDB8AE}
+.tvcase .tx b{font:900 clamp(15px,1.15vw,23px)/1.05 'Playfair Display',serif}
+.tvcase .tx em{font:400 clamp(11px,.75vw,14px) 'Playfair Display',serif;color:#8f8f96;font-style:normal}
+.tvcase .bd{align-self:center;font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;border:1px solid rgba(242,238,230,.4);padding:3px 7px 2px;color:#d8d4cc}
+.tvcase.play .bd{background:#FF3B4E;border-color:#FF3B4E;color:#fff}
+.tvcase.soon .tx b{color:#9a9aa0}
+.tvcase.sel{border-color:#F2EEE6;box-shadow:0 0 0 1px #F2EEE6}
+.tvcase.soon.sel{border-color:#6b6b72;box-shadow:none}
+.tvs .tvcodelink{position:static;margin-top:auto;justify-content:flex-start;flex-wrap:wrap}
+/* lobby stage: the murder board waiting for the case */
+.tvstage{display:grid;place-items:center}
+.tvstage .casepin{position:relative;width:clamp(240px,20vw,380px);background:#F2EEE6;color:#141414;padding:12px 12px 16px;transform:rotate(-2deg);box-shadow:0 26px 50px rgba(0,0,0,.7)}
+.tvstage .casepin img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.tvstage .casepin i{position:absolute;left:50%;top:-10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.tvstage .casepin small{display:block;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.25em;color:#6a6458;margin-top:10px}
+.tvstage .casepin b{display:block;font:900 clamp(22px,1.8vw,36px)/1.05 'Playfair Display',serif;margin-top:4px}
+.tvstage .casepin p{margin:6px 0 0;font:italic 400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#4A4740}
+.tvs .sidectl{margin-top:2vh}
+.tvs .etag .rc{font-size:clamp(40px,3.5vw,74px)!important}
+.tvs .etag{padding:2.6vh 1.2vw}
+.tvs .sidectl .cbtn{width:100%;min-height:0;padding:clamp(14px,1vw,20px);font-size:clamp(13px,.9vw,17px);letter-spacing:.3em}
 </style>
 </head>
 <body>
@@ -914,26 +949,19 @@ function tvBrand() {
   const cx = ([, , , x, y]) => [x + 6, y + 2];
   const ties = [[0, 1], [1, 2], [0, 3], [1, 4], [3, 4]].map(([a, b], i) => { const [x1, y1] = cx(pols[a]), [x2, y2] = cx(pols[b]); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 10} ${x2} ${y2}" style="animation-delay:${0.5 + i * 0.35}s" vector-effect="non-scaling-stroke"/>`; }).join('');
   return `<div class="brandart"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ties}</svg>${pols.map(([img, n, sub, x, y, r, c], i) => `<div class="pol" style="left:${x}%;top:${y}%;rotate:${r}deg;animation-delay:-${i * 1.7}s"><i style="background:${c}"></i><img src="${IMG(img)}" alt=""><span>${n}</span><small>${sub}</small></div>`).join('')}</div>
-    <div class="hcopy" style="top:27%;width:44%"><div class="kick" style="color:#FF3B4E">A PARTY MURDER MYSTERY · 2 TO 6 DETECTIVES</div>
-      <h1 style="font-size:clamp(44px,3.9vw,82px);line-height:1">Every clue on your phone. Every connection on the board.</h1>
-      <div class="bsteps"><div><span class="n">01</span><b>Join with your phone</b><small>Scan the code. No app, no account.</small></div><div><span class="n">02</span><b>Investigate together</b><small>Read the files, turn the evidence, pin it to the TV.</small></div><div><span class="n">03</span><b>Name the killer</b><small>Who, how and why. Then the truth comes out.</small></div></div>
-      <div class="hrow"><button class="cbtn" data-a="tvpick" data-v="1">START A CASE</button></div></div>`;
+    <div class="pcopy"><div class="kick" style="color:#FF3B4E">A PARTY MURDER MYSTERY · 2 TO 6 DETECTIVES</div>
+      <h1>Every clue on your phone. Every connection on the board.</h1>
+      <div class="bsteps"><div><span class="n">01</span><b style="display:inline">Join with your phone</b><small>Scan the code. No app, no account.</small></div><div><span class="n">02</span><b style="display:inline">Investigate together</b><small>Read the files, turn the evidence, pin it to the TV.</small></div><div><span class="n">03</span><b style="display:inline">Name the killer</b><small>Who, how and why. Then the truth comes out.</small></div></div></div>`;
 }
 function tventer() {
-  /* browse the cases before any room exists; hosting one creates the room and brings up the join board */
-  const T = TV_SLIDES(), slide = ((S.tvPick || 0) % T + T) % T;
-  const dots = `<div class="tvdots">${Array.from({length:T}, (_, i) => `<span class="${i === slide ? 'on' : ''}"></span>`).join('')}</div>`;
-  const rail = k => `<div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i + 1}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>`;
+  /* before hosting: the left markets Red Thread, the right panel lists the cases to host */
+  const k = Math.max(0, Math.min(CASES.length - 1, S.tvPick || 0)), c = CASES[k];
   const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
-  if (slide === 0) return `<section class="tvh browse"><div class="hlogo">${logo()}</div>${tvBrand()}${dots.replace('class="tvdots"', 'class="tvdots" style="bottom:6%;left:5%;right:auto"')}${corner}</section>`;
-  const k = slide - 1, c = CASES[k];
-  const art = c.img ? `--art:url(${IMG(c.img)})` : `--art:linear-gradient(135deg,hsl(${parseInt(c.hue) || 210},20%,30%),hsl(${parseInt(c.hue) || 210},20%,10%))`;
-  return `<section class="tvh browse" style="${art}"><div class="hart"${c.img ? '' : ' style="filter:none"'}></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
-    ${c.img ? '' : `<span style="position:absolute;right:30%;top:12%;font:900 clamp(120px,14vw,280px)/1 'Playfair Display',serif;color:rgba(242,238,230,.06)">${c.no}</span>`}
-    <div class="hcopy"><div class="kick" style="color:#FF3B4E">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1${c.soon ? ' style="color:#BDB8AE"' : ''}>${c.n}</h1><p>${c.line || ''}</p>
-      <div class="hrow">${c.soon ? '<button class="cbtn" disabled>COMING SOON</button>' : `<button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
-      <div class="hstatus">${c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
-    ${dots}${rail(k)}${corner}</section>`;
+  return `<section class="tvs"><div class="tvmain"><div class="pitch"><div style="zoom:.7;position:absolute;left:0;top:0">${logo()}</div>${tvBrand()}</div></div>
+    <aside class="tvside"><div class="kick" style="margin-top:6px">CHOOSE A CASE</div>
+      <div class="tvcaselist">${CASES.map((x, i) => `<button class="tvcase${x.soon ? ' soon' : ' play'}${i === k ? ' sel' : ''}" data-a="tvpick" data-v="${i}"><span class="th" style="background-image:${x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`}"></span><span class="tx"><small>CASE ${x.no} · ${x.where}</small><b>${x.n}</b><em>${x.meta}</em></span><span class="bd">${x.soon ? 'SOON' : 'PLAY'}</span></button>`).join('')}</div>
+      <div class="sidectl">${c.soon ? `<p style="margin:0 0 10px;font:italic 400 clamp(13px,.95vw,18px)/1.4 'Playfair Display';color:#BDB8AE">${c.line || ''}</p><button class="cbtn" disabled>COMING SOON</button>` : `<p style="margin:0 0 10px;font:italic 400 clamp(13px,.95vw,18px)/1.4 'Playfair Display';color:#BDB8AE">${c.line || ''}</p><button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
+      ${corner}</aside></section>`;
 }
 async function tvHost(caseId) {
   let code = '';
@@ -966,18 +994,17 @@ function tvboard() {
   const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {}, tvRoom = roomData.meta.tv;
   let main, side;
   if (ph === 'lobby' || ph === 'brief') {
-    /* join board: the chosen case as a hero, the other cases in a rail, joining pinned as an evidence tag on the right */
+    /* the stage: the murder board with the chosen case pinned to it; joining down the right */
     const ready = PLAYERS.length >= 2, c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0];
     const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn" disabled>WAITING FOR DETECTIVES</button>';
     const status = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the tag to join. First one in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone too.`;
     const svg = qrSvg(joinLink(tvCode)), max = 6;
     const seat = PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
-    return `<section class="tvh" style="--art:url(${IMG(c.img)})"><div class="hart"></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
-      <div class="hcopy"><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1><p>${c.line || ''}</p>
-        <div class="hrow">${btn}</div><div class="hstatus">${status}</div></div>
-      <div class="hrail">${CASES.filter(x => x.id !== c.id).map(x => `<div style="background:linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : ''}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
-      <aside class="hside"><div class="etag"><span class="tpin"></span><div class="kick">EVIDENCE TAG · JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : '<div style="height:2vh"></div>'}<div class="rc">${esc(tvCode)}</div><small>${esc(JOIN_URL.toUpperCase())}</small></div>
-        <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div><button class="tvlink" data-a="tvother">Back to the cases</button></aside></section>`;
+    main = `<div class="tvhead"><div><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1></div><span style="margin-left:auto;font:400 clamp(14px,1.1vw,22px)/1.4 'Playfair Display',serif;color:#BDB8AE;text-align:right;max-width:34ch">${status}</span></div>
+      <div class="board tvb tvstage" id="board"><div class="casepin"><i></i><img src="${IMG(c.img)}" alt=""><small>CASE ${c.no} · ${c.where}</small><b>${c.n}</b><p>${c.line || ''}</p></div>
+      <p style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font:400 clamp(14px,1.2vw,22px) 'Playfair Display';color:#8f8f96">${ph === 'brief' ? 'The clock starts soon. Pins and threads land here.' : 'Once the case opens, every pin and thread lands on this board.'}</p></div>`;
+    side = `<div class="etag"><span class="tpin"></span><div class="kick">EVIDENCE TAG · JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : '<div style="height:2vh"></div>'}<div class="rc">${esc(tvCode)}</div><small>${esc(JOIN_URL.toUpperCase())}</small></div>
+      <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div>${btn ? `<div class="sidectl">${btn}</div>` : ''}<button class="tvlink" data-a="tvother" style="margin-top:auto">Back to the cases</button>`;
   } else {
     const head = ph === 'game' ? `<div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
       : ph === 'vote' ? `<div><div class="kick" style="color:#FF3B4E">THE LINEUP</div><h1>Name the killer on your phone</h1></div>`
@@ -1189,9 +1216,8 @@ async function boot() {
     app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvHold = Date.now(); S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.tvPick = 0; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
     addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.tvHold = Date.now(); S.tvPick = (S.tvPick || 0) + (e.key === 'ArrowRight' ? 1 : -1); render(); }
-      else if (e.key === 'Enter') { const T = TV_SLIDES(), sl = ((S.tvPick || 0) % T + T) % T; S.tvHold = Date.now(); if (sl === 0) { S.tvPick = 1; render(); } else { const c = CASES[sl - 1]; if (!c.soon) tvHost(c.id); } } });
-    setInterval(() => { if (S.screen !== 'tventer' || S.tvCodeOpen || Date.now() - (S.tvHold || 0) < 30000) return; S.tvPick = ((S.tvPick || 0) + 1) % TV_SLIDES(); render(); }, 7000);
+      if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); S.tvPick = Math.max(0, Math.min(CASES.length - 1, (S.tvPick || 0) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1))); render(); }
+      else if (e.key === 'Enter') { const c = CASES[S.tvPick || 0]; if (c && !c.soon) tvHost(c.id); } });
     if (tvCode.length === 4) tvWatch(tvCode); return; }
   try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
   setInterval(tick, 1000);
