@@ -616,6 +616,14 @@ function tvView() {
 
 /* ---------- actions ---------- */
 let K = 0;
+function openSus(v) { const s = SUS.find(x => x.id === v); S.sheet = `<img src="${IMG(s.img)}" alt="${s.n}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:4px"><div><div class="row"><span class="dot" style="background:${s.c}"></span><span class="lbl">SUSPECT</span></div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${s.n}</h2><p style="margin:6px 0;color:#d8d8dc">${s.who}</p><p class="mono" style="margin:0;font-size:12px;color:var(--mute)">ALIBI: ${s.alibi}</p></div>${pinned(v) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(v).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${v}">PIN TO BOARD</button>`}<button class="btn ghost" data-a="close">CLOSE</button>`; render(); }
+/* tapping a card on the board opens it, same as from Files, Evidence or Suspects */
+function openFromBoard(k) {
+  const p = S.pins.find(x => x.key === k); if (!p) return;
+  if (p.note) { S.sheet = `<div class="row"><span class="dot" style="background:${P_(p.by).c}"></span><span class="lbl">NOTE · ${esc(P_(p.by).n).toUpperCase()}</span></div><div class="bc note" style="position:static;transform:rotate(-1.5deg);width:auto;min-height:0;--fs:15px;--tint:color-mix(in srgb,${P_(p.by).c} 32%,#f6f0dc);cursor:default">${esc(p.note)}</div><button class="btn ghost" data-a="close">CLOSE</button>`; render(); return; }
+  if (p.id === 'victim') { S.sheet = null; S.tab = 'brief'; render(); return; }
+  if (SUS.find(x => x.id === p.id)) openSus(p.id); else openItem(p.id);
+}
 function addPin(id, by, note) {
   if (!note && pinned(id)) return false;
   const k = 'p' + (++K);
@@ -680,7 +688,7 @@ app.addEventListener('click', e => {
     botId = setInterval(() => { if (!S.ov && !S.sheet && !drag) botTick(); }, 9000); }
   else if (a === 'tab') { S.tab = v; S.sel = null; S.tie = false; render(); }
   else if (a === 'open') openItem(v);
-  else if (a === 'opensus') { const s = SUS.find(x => x.id === v); S.sheet = `<img src="${IMG(s.img)}" alt="${s.n}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:4px"><div><div class="row"><span class="dot" style="background:${s.c}"></span><span class="lbl">SUSPECT</span></div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${s.n}</h2><p style="margin:6px 0;color:#d8d8dc">${s.who}</p><p class="mono" style="margin:0;font-size:12px;color:var(--mute)">ALIBI: ${s.alibi}</p></div>${pinned(v) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(v).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${v}">PIN TO BOARD</button>`}<button class="btn ghost" data-a="close">CLOSE</button>`; render(); }
+  else if (a === 'opensus') openSus(v);
   else if (a === 'pin') { addPin(v, 'me'); const s = SUS.find(x => x.id === v); pinMoment(s ? s.s : ITEMS.find(i => i.id === v).n); }
   else if (a === 'openbrief') { S.sheet = brief(true); render(); }
   else if (a === 'close') { S.sheet = null; render(); }
@@ -721,6 +729,7 @@ app.addEventListener('pointermove', e => {
 app.addEventListener('pointerup', () => {
   if (!drag) return; const k = drag.k, moved = drag.moved; drag = null;
   if (moved && !S.tie) return;
+  if (!S.tie) { openFromBoard(k); return; }
   if (S.tie) { if (!S.sel) { S.sel = k; } else if (S.sel !== k) { if (!S.strings.some(([x, y]) => (x === S.sel && y === k) || (x === k && y === S.sel))) S.strings.push([S.sel, k, 'me']); S.sel = null; S.tie = false; } render(); }
 });
 

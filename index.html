@@ -1495,6 +1495,14 @@ function openItem(id, quiet) {
     ${it.v3d ? `<a class="btn ghost" href="${VIEWER}" style="text-decoration:none">INSPECT IN 3D</a>` : ''}${bar}`;
   if (!quiet) render();
 }
+function openSus(v) { const s = SUS.find(x => x.id === v); S.sheet = `<img src="${IMG(s.img)}" alt="${s.n}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:4px"><div><div class="row"><span class="dot" style="background:${s.c}"></span><span class="lbl">SUSPECT</span></div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${s.n}</h2><p style="margin:6px 0;color:#d8d8dc">${s.who}</p><p class="mono" style="margin:0;font-size:12px;color:var(--mute)">ALIBI: ${s.alibi}</p></div>${pinned(v) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(v).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${v}">PIN TO BOARD</button>`}<button class="btn ghost" data-a="close">CLOSE</button>`; render(); }
+/* tapping a card on the board opens it, same as from Files, Evidence or Suspects */
+function openFromBoard(k) {
+  const p = S.pins.find(x => x.key === k); if (!p) return;
+  if (p.note) { S.sheet = `<div class="row"><span class="dot" style="background:${P_(p.by).c}"></span><span class="lbl">NOTE · ${esc(P_(p.by).n).toUpperCase()}</span></div><div class="bc note" style="position:static;transform:rotate(-1.5deg);width:auto;min-height:0;--fs:15px;--tint:color-mix(in srgb,${P_(p.by).c} 32%,#f6f0dc);cursor:default">${esc(p.note)}</div><button class="btn ghost" data-a="close">CLOSE</button>`; render(); return; }
+  if (p.id === 'victim') { S.sheet = null; S.tab = 'brief'; render(); return; }
+  if (SUS.find(x => x.id === p.id)) openSus(p.id); else openItem(p.id);
+}
 function addPin(id, by, note) {
   if (!note && pinned(id)) return false;
   return netPush('pins', {id, by:ME, note:note || '', x:Math.round(12 + Math.random() * 76), y:Math.round(14 + Math.random() * 72), r:Math.round(Math.random() * 8 - 4)});
@@ -1534,7 +1542,7 @@ app.addEventListener('click', async e => {
   }
   else if (a === 'tab') { S.tab = v; S.sel = null; S.tie = false; render(); }
   else if (a === 'open') openItem(v);
-  else if (a === 'opensus') { const s = SUS.find(x => x.id === v); S.sheet = `<img src="${IMG(s.img)}" alt="${s.n}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:4px"><div><div class="row"><span class="dot" style="background:${s.c}"></span><span class="lbl">SUSPECT</span></div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${s.n}</h2><p style="margin:6px 0;color:#d8d8dc">${s.who}</p><p class="mono" style="margin:0;font-size:12px;color:var(--mute)">ALIBI: ${s.alibi}</p></div>${pinned(v) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(v).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${v}">PIN TO BOARD</button>`}<button class="btn ghost" data-a="close">CLOSE</button>`; render(); }
+  else if (a === 'opensus') openSus(v);
   else if (a === 'pin') { if (pinned(v)) return; addPin(v, 'me'); const s = SUS.find(x => x.id === v); pinMoment(s ? s.s : ITEMS.find(i => i.id === v).n); }
   else if (a === 'openbrief') { S.sheet = brief(true); render(); }
   else if (a === 'close') { stopShow(); S.sheet = null; render(); }
@@ -1572,7 +1580,7 @@ app.addEventListener('input', e => {
 /* board: drag cards, tap to tie strings */
 let drag = null;
 app.addEventListener('pointerdown', e => {
-  const c = e.target.closest('.bc'); if (!c) return; const b = $('#board').getBoundingClientRect();
+  if (TVMODE) return; const c = e.target.closest('.bc'); if (!c) return; const b = $('#board').getBoundingClientRect();
   drag = {k:c.dataset.k, el:c, b, sx:e.clientX, sy:e.clientY, moved:false}; c.setPointerCapture(e.pointerId);
 });
 app.addEventListener('pointermove', e => {
@@ -1583,6 +1591,7 @@ app.addEventListener('pointermove', e => {
 app.addEventListener('pointerup', () => {
   if (!drag) return; const k = drag.k, moved = drag.moved; drag = null;
   if (moved && !S.tie) { const p = S.pins.find(x => x.key === k); if (p) netUpdate('pins/' + k, {x:Math.round(p.x * 10) / 10, y:Math.round(p.y * 10) / 10}); if (pendingRender) render(); return; }
+  if (!S.tie) { openFromBoard(k); return; }
   if (S.tie) { if (!S.sel) { S.sel = k; } else if (S.sel !== k) { if (!S.strings.some(([x, y]) => (x === S.sel && y === k) || (x === k && y === S.sel))) netPush('strings', {a:S.sel, b:k, by:ME}); S.sel = null; S.tie = false; } render(); }
 });
 
