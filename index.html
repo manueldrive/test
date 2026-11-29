@@ -445,7 +445,7 @@ body.tvmode #present .pbtn{display:none}
 .tvh .hart{position:absolute;left:0;top:0;width:73%;height:72%;background:var(--art) center 30%/cover;filter:grayscale(1) contrast(1.1)}
 .tvh .hshade{position:absolute;left:0;top:0;width:73%;height:72%;background:linear-gradient(90deg,#0b0b0d 0,rgba(11,11,13,.82) 34%,rgba(11,11,13,.15) 70%,rgba(11,11,13,.85) 100%),linear-gradient(0deg,#0b0b0d 0,transparent 30%)}
 .tvh .hlogo{position:absolute;left:4.2%;top:5.5%;zoom:.7}
-.tvh .hcopy{position:absolute;left:5%;top:30%;width:42%}
+.tvh .hcopy{position:absolute;left:5%;top:30%;width:50%}
 .tvh .hcopy h1{font:900 clamp(56px,6vw,124px)/.95 'Playfair Display',serif;margin:1.4vh 0 1.8vh}
 .tvh .hcopy p{font:italic 400 clamp(18px,1.55vw,32px)/1.35 'Playfair Display',serif;color:#d8d4cc;margin:0 0 3.2vh}
 .tvh .hcopy .kick{font-size:clamp(11px,.8vw,16px)}
@@ -605,11 +605,11 @@ const TIPS = [
   ['Three rounds, then the lineup', 'Name who did it, how, and why. You score a point for each one you get right.']
 ];
 const CASES = [
-  {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'4–6 detectives · 30 min · Medium', img:'cover-stoke-moran'},
-  {id:'redheaded', no:'0222', n:'The Red-Headed League', where:'LONDON · 1890', meta:'4–6 detectives · 35 min · Easy', soon:1, hue:'210deg'},
-  {id:'hound', no:'0223', n:'The Hound of the Baskervilles', where:'DARTMOOR · 1889', meta:'5–8 detectives · 45 min · Hard', soon:1, hue:'30deg'},
-  {id:'express', no:'0224', n:'Death on the Midnight Express', where:'CALAIS · 1931', meta:'4–6 detectives · 40 min · Medium', soon:1, hue:'350deg'},
-  {id:'lighthouse', no:'0225', n:'The Last Light at Gull Rock', where:'CORNWALL · 1952', meta:'3–5 detectives · 30 min · Medium', soon:1, hue:'190deg'}
+  {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'4–6 detectives · 30 min · Medium', img:'cover-stoke-moran', line:'A locked room. A dying word. A whistle in the night.'},
+  {id:'redheaded', no:'0222', n:'The Red-Headed League', where:'LONDON · 1890', meta:'4–6 detectives · 35 min · Easy', soon:1, hue:'210deg', line:'A pawnbroker paid to copy the encyclopaedia. Why?'},
+  {id:'hound', no:'0223', n:'The Hound of the Baskervilles', where:'DARTMOOR · 1889', meta:'5–8 detectives · 45 min · Hard', soon:1, hue:'30deg', line:'A curse, a moor, and something that howls.'},
+  {id:'express', no:'0224', n:'Death on the Midnight Express', where:'CALAIS · 1931', meta:'4–6 detectives · 40 min · Medium', soon:1, hue:'350deg', line:'Snowbound. Twelve passengers. One knife.'},
+  {id:'lighthouse', no:'0225', n:'The Last Light at Gull Rock', where:'CORNWALL · 1952', meta:'3–5 detectives · 30 min · Medium', soon:1, hue:'190deg', line:'The lighthouse keeper never came down.'}
 ];
 const SWATCH = ['#FF3B4E', '#5AA9FF', '#FF8A3D', '#7CE38B', '#F2EEE6'];
 function head(k) {
@@ -867,19 +867,26 @@ function tvWatch(code) {
   if (tvOff) tvOff(); tvOff = net.watch('redthread/rooms/' + code, tvApply);
 }
 function tventer() {
-  return `<div class="tventer"><form id="tvform"><div style="zoom:.9">${logo()}</div>
-    <button type="button" class="cbtn" data-a="tvhost" style="max-width:420px;margin-top:26px;font-size:18px;min-height:68px">HOST A NEW CASE</button>
-    <p style="margin:-8px 0 0;font:400 16px 'Playfair Display';color:#BDB8AE">The Speckled Band · the TV shows the code, everyone joins on their phone</p>
-    <div class="kick" style="margin-top:26px;color:#8f8f96">OR SHOW A ROOM THAT'S ALREADY OPEN</div>
-    <div style="display:flex;gap:12px;align-items:center"><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code" style="font-size:44px;width:5.4ch"><button class="cbtn" style="width:auto;padding:0 26px;border:1.5px solid #F2EEE6;background:transparent;color:#F2EEE6">SHOW IT</button></div>
-    <p style="margin:0;font:400 16px 'Playfair Display';color:#8f8f96">${S.tvMsg ? esc(S.tvMsg) : '&nbsp;'}</p></form></div>`;
+  /* browse the cases before any room exists; hosting one creates the room and brings up the join board */
+  const n = CASES.length, k = ((S.tvPick || 0) % n + n) % n, c = CASES[k];
+  const art = c.img ? `--art:url(${IMG(c.img)})` : `--art:linear-gradient(135deg,hsl(${parseInt(c.hue) || 210},20%,30%),hsl(${parseInt(c.hue) || 210},20%,10%))`;
+  return `<section class="tvh" style="${art}"><div class="hart"${c.img ? '' : ' style="filter:none"'}></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
+    ${c.img ? '' : `<span style="position:absolute;right:30%;top:12%;font:900 clamp(120px,14vw,280px)/1 'Playfair Display',serif;color:rgba(242,238,230,.06)">${c.no}</span>`}
+    <div class="hcopy"><div class="kick" style="color:#FF3B4E">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1${c.soon ? ' style="color:#BDB8AE"' : ''}>${c.n}</h1><p>${c.line || ''}</p>
+      <div class="hrow">${c.soon ? '<button class="cbtn" disabled>COMING SOON</button>' : `<button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
+      <div class="hstatus">${S.tvMsg ? esc(S.tvMsg) : c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
+    <div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
+    <aside class="hside"><form id="tvform" class="etag" style="transform:rotate(1.5deg)"><span class="tpin"></span><div class="kick">ALREADY HAVE A ROOM?</div>
+      <p style="margin:1.4vh 0;font:400 clamp(14px,1.05vw,20px)/1.4 'Playfair Display',serif;color:#4A4740">If someone hosted from their phone, enter their code to put the board on this screen.</p>
+      <input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code" style="font:900 clamp(36px,3vw,60px)/1 'Playfair Display',serif;letter-spacing:.25em;text-align:center;width:100%;background:#fff;border:1.5px solid #c9c2b4;padding:10px 0 10px .25em;text-transform:uppercase;color:#0b0b0d">
+      <button class="cbtn" style="margin-top:1.4vh;background:#0b0b0d;color:#F2EEE6;min-height:0;padding:14px">SHOW IT</button></form></aside></section>`;
 }
-async function tvHost() {
+async function tvHost(caseId) {
   let code = '';
   for (let i = 0; i < 6; i++) { const c = rid(4).toUpperCase().replace(/[0-9]/g, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]); if (!(await net.get('redthread/rooms/' + c + '/meta'))) { code = c; break; } }
   if (!code) { S.tvMsg = 'Could not open a room. Try again.'; render(); return; }
   /* the TV owns the room but isn't a player: the first detective to join gets the host controls */
-  await net.set('redthread/rooms/' + code, {meta:{host:'', case:'speckled', mode:'tv', tv:true, phase:'lobby', round:1, created:net.now()}});
+  S.tvMsg = ''; await net.set('redthread/rooms/' + code, {meta:{host:'', case:caseId || 'speckled', mode:'tv', tv:true, phase:'lobby', round:1, created:net.now()}});
   tvWatch(code);
 }
 function tvAction(a) {
@@ -908,15 +915,15 @@ function tvboard() {
     /* join board: the chosen case as a hero, the other cases in a rail, joining pinned as an evidence tag on the right */
     const ready = PLAYERS.length >= 2, c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0];
     const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn" disabled>WAITING FOR DETECTIVES</button>';
-    const status = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the tag to join. The first detective in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone too.`;
+    const status = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the tag to join. First one in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone too.`;
     const svg = qrSvg(joinLink(tvCode)), max = 6;
     const seat = PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
     return `<section class="tvh" style="--art:url(${IMG(c.img)})"><div class="hart"></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
-      <div class="hcopy"><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1><p>A locked room. A dying word. A whistle in the night.</p>
-        <div class="hrow">${btn}<span class="kick" style="letter-spacing:3px">${c.meta.toUpperCase()}</span></div><div class="hstatus">${status}</div></div>
+      <div class="hcopy"><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1><p>${c.line || ''}</p>
+        <div class="hrow">${btn}</div><div class="hstatus">${status}</div></div>
       <div class="hrail">${CASES.filter(x => x.id !== c.id).map(x => `<div style="background:linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : ''}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
       <aside class="hside"><div class="etag"><span class="tpin"></span><div class="kick">EVIDENCE TAG · JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : '<div style="height:2vh"></div>'}<div class="rc">${esc(tvCode)}</div><small>${esc(JOIN_URL.toUpperCase())}</small></div>
-        <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div><button class="tvlink" data-a="tvother">Show a different room</button></aside></section>`;
+        <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div><button class="tvlink" data-a="tvother">Back to the cases</button></aside></section>`;
   } else {
     const head = ph === 'game' ? `<div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
       : ph === 'vote' ? `<div><div class="kick" style="color:#FF3B4E">THE LINEUP</div><h1>Name the killer on your phone</h1></div>`
@@ -1125,9 +1132,12 @@ async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
   if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render();
     if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
-    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(); else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
+    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
-    if (tvCode.length === 4) tvWatch(tvCode); else if (net) tvHost(); return; }
+    addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.tvPick = (S.tvPick || 0) + (e.key === 'ArrowRight' ? 1 : -1); render(); }
+      else if (e.key === 'Enter') { const c = CASES[((S.tvPick || 0) % CASES.length + CASES.length) % CASES.length]; if (!c.soon) tvHost(c.id); } });
+    if (tvCode.length === 4) tvWatch(tvCode); return; }
   try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
   setInterval(tick, 1000);
   const jq = (TVQ.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
