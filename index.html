@@ -439,6 +439,43 @@ body.tvmode #present .pbtn{display:none}
 .tvside .tvcode.qrside{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
 .tvside .tvcode.qrside .qrw{width:min(100%,240px);line-height:0}
 .tvlink{background:none;border:0;padding:6px 0;color:#8f8f96;font:400 clamp(12px,.85vw,15px) 'Playfair Display',serif;text-decoration:underline;cursor:pointer;align-self:flex-start}
+
+/* TV join board: the case as a hero, other cases in a rail, joining as a pinned evidence tag */
+.tvh{position:fixed;inset:0;overflow:hidden;color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 40% 30%,#26262b 0%,#0b0b0d 70%)}
+.tvh .hart{position:absolute;left:0;top:0;width:73%;height:72%;background:var(--art) center 30%/cover;filter:grayscale(1) contrast(1.1)}
+.tvh .hshade{position:absolute;left:0;top:0;width:73%;height:72%;background:linear-gradient(90deg,#0b0b0d 0,rgba(11,11,13,.82) 34%,rgba(11,11,13,.15) 70%,rgba(11,11,13,.85) 100%),linear-gradient(0deg,#0b0b0d 0,transparent 30%)}
+.tvh .hlogo{position:absolute;left:4.2%;top:5.5%;zoom:.7}
+.tvh .hcopy{position:absolute;left:5%;top:30%;width:42%}
+.tvh .hcopy h1{font:900 clamp(56px,6vw,124px)/.95 'Playfair Display',serif;margin:1.4vh 0 1.8vh}
+.tvh .hcopy p{font:italic 400 clamp(18px,1.55vw,32px)/1.35 'Playfair Display',serif;color:#d8d4cc;margin:0 0 3.2vh}
+.tvh .hcopy .kick{font-size:clamp(11px,.8vw,16px)}
+.tvh .hrow{display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap}
+.tvh .hrow .cbtn{width:auto;min-height:0;padding:clamp(14px,1.1vw,22px) clamp(22px,1.8vw,36px);font-size:clamp(13px,.95vw,18px);letter-spacing:.35em}
+.tvh .hstatus{margin-top:2.4vh;font:400 clamp(14px,1.1vw,22px)/1.4 'Playfair Display',serif;color:#BDB8AE}
+.tvh .hrail{position:absolute;left:4.2%;right:29%;bottom:5.2%;display:flex;gap:1.15vw}
+.tvh .hrail>div{flex:1;min-width:0;height:18.5vh;border:1px solid #34343a;padding:1.7vh .95vw;display:flex;flex-direction:column;justify-content:space-between}
+.tvh .hrail .k{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tvh .hrail .k span:first-child{font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:.3em;color:#BDB8AE}
+.tvh .hrail .soonb{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;border:1px solid rgba(242,238,230,.5);padding:3px 7px 2px;color:#d8d4cc}
+.tvh .hrail small{display:block;font:600 clamp(8px,.58vw,11px) Cinzel,serif;letter-spacing:3px;color:#BDB8AE}
+.tvh .hrail b{font:900 clamp(15px,1.35vw,27px)/1.05 'Playfair Display',serif;color:#9a9aa0}
+.tvh .hrail>.on{border-color:#F2EEE6}.tvh .hrail .on b{color:#F2EEE6}
+.tvh .hside{position:absolute;right:3.6%;top:8.3%;width:22%;display:flex;flex-direction:column;bottom:4%}
+.tvh .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
+.tvh .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+.tvh .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
+.tvh .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
+.tvh .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+.tvh .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
+.tvh .seats{margin-top:4.2vh}
+.tvh .seats .kick{font-size:clamp(10px,.75vw,15px)}
+.tvh .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
+.tvh .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+.tvh .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
+.tvh .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
+.tvh .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
+.tvh .seat.off{opacity:.45}
+.tvh .tvlink{margin-top:auto}
 </style>
 </head>
 <body>
@@ -868,18 +905,18 @@ function tvboard() {
   const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {}, tvRoom = roomData.meta.tv;
   let main, side;
   if (ph === 'lobby' || ph === 'brief') {
-    /* join board: the case cards up front; joining (code + QR) and the detectives down the right */
-    const ready = PLAYERS.length >= 2, chosen = roomData.meta.case || 'speckled';
-    const cardBtn = c => c.soon ? '' : ph === 'brief' ? (tvRoom ? '<button class="cbtn" data-a="tvbegin">START THE CLOCK</button>' : '') : !tvRoom ? '' : ready ? '<button class="cbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn" disabled>WAITING FOR DETECTIVES</button>';
-    const msg = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the code or join on your phone. The first one in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone, or pick the case here.`;
-    main = `<div class="tvcases"><div class="tvtop"><div style="zoom:.62">${logo()}</div><div><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING' : 'CHOOSE A CASE'}</div><p style="margin:6px 0 0;font:400 clamp(15px,1.2vw,22px)/1.4 'Playfair Display';color:#BDB8AE">${msg}</p></div></div>
-      <div class="tvtrack">${CASES.map(c => `<article class="ccard${c.soon ? ' soon' : ''}${ph === 'brief' ? (c.id === chosen ? ' pick' : ' dim') : ''}" style="${c.img ? `--img:url(${IMG(c.img)})` : `--h:${c.hue}`}">
-        <div class="ctop"><span class="cno">CASE ${c.no}</span>${c.soon ? '<span class="csoon">COMING SOON</span>' : '<span class="cpin"></span>'}</div>
-        ${c.img ? '' : `<span class="cghost">${c.no}</span>`}
-        <div class="ctext"><span class="cwhere">${c.where}</span><b>${c.n}</b><span class="cmeta">${c.meta}</span>${cardBtn(c) ? `<div class="cbtns">${cardBtn(c)}</div>` : ''}</div></article>`).join('')}</div></div>`;
-    const svg = qrSvg(joinLink(tvCode));
-    side = `<div class="tvcode qrside"><div class="kick">SCAN TO JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : ''}<div class="kick" style="margin-top:4px">OR GO TO ${esc(JOIN_URL.toUpperCase())}</div><div class="rc">${esc(tvCode)}</div></div>
-      <div class="kick" style="margin-top:6px">DETECTIVES · ${PLAYERS.length}</div>${tvPeople()}${tvRoom ? '' : ''}<button class="tvlink" data-a="tvother" style="margin-top:auto">Show a different room</button>`;
+    /* join board: the chosen case as a hero, the other cases in a rail, joining pinned as an evidence tag on the right */
+    const ready = PLAYERS.length >= 2, c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0];
+    const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn" disabled>WAITING FOR DETECTIVES</button>';
+    const status = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the tag to join. The first detective in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone too.`;
+    const svg = qrSvg(joinLink(tvCode)), max = 6;
+    const seat = PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
+    return `<section class="tvh" style="--art:url(${IMG(c.img)})"><div class="hart"></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
+      <div class="hcopy"><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1><p>A locked room. A dying word. A whistle in the night.</p>
+        <div class="hrow">${btn}<span class="kick" style="letter-spacing:3px">${c.meta.toUpperCase()}</span></div><div class="hstatus">${status}</div></div>
+      <div class="hrail">${CASES.filter(x => x.id !== c.id).map(x => `<div style="background:linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : ''}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
+      <aside class="hside"><div class="etag"><span class="tpin"></span><div class="kick">EVIDENCE TAG · JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : '<div style="height:2vh"></div>'}<div class="rc">${esc(tvCode)}</div><small>${esc(JOIN_URL.toUpperCase())}</small></div>
+        <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div><button class="tvlink" data-a="tvother">Show a different room</button></aside></section>`;
   } else {
     const head = ph === 'game' ? `<div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
       : ph === 'vote' ? `<div><div class="kick" style="color:#FF3B4E">THE LINEUP</div><h1>Name the killer on your phone</h1></div>`
