@@ -486,6 +486,14 @@ body.tvmode #present .pbtn{display:none}
 .tvh.browse .etag p{font-size:clamp(12px,.82vw,16px)!important;margin:1vh 0!important}
 .tvh.browse #tvin{font-size:clamp(24px,2vw,40px)!important;letter-spacing:.18em!important;padding:8px 0 8px .18em!important}
 .tvh.browse .etag .cbtn{font-size:clamp(11px,.72vw,14px);letter-spacing:.25em;padding:12px!important}
+
+.tvh.browse .hart,.tvh.browse .hshade{width:100%}
+.tvh.browse .hshade{background:linear-gradient(90deg,#0b0b0d 0,rgba(11,11,13,.82) 30%,rgba(11,11,13,.1) 65%,rgba(11,11,13,.35) 100%),linear-gradient(0deg,#0b0b0d 0,transparent 30%)}
+.tvh.browse .hrail{right:4.2%}
+.tvcodelink{position:absolute;right:3.6%;top:5.5%;display:flex;align-items:center;gap:10px;font:400 clamp(12px,.8vw,15px) 'Playfair Display',serif;color:rgba(242,238,230,.45)}
+.tvcodelink button{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tvcodelink input{font:900 clamp(18px,1.3vw,26px)/1 'Playfair Display',serif;letter-spacing:.2em;width:5.2em;text-align:center;background:rgba(242,238,230,.08);border:1px solid rgba(242,238,230,.25);color:#F2EEE6;padding:6px 0 6px .2em;text-transform:uppercase}
+.tvcodelink .go{border:1px solid rgba(242,238,230,.35)!important;text-decoration:none!important;padding:7px 12px!important;letter-spacing:3px;font:600 clamp(10px,.65vw,12px) Cinzel,serif!important;color:#F2EEE6!important}
 </style>
 </head>
 <body>
@@ -884,12 +892,9 @@ function tventer() {
     ${c.img ? '' : `<span style="position:absolute;right:30%;top:12%;font:900 clamp(120px,14vw,280px)/1 'Playfair Display',serif;color:rgba(242,238,230,.06)">${c.no}</span>`}
     <div class="hcopy"><div class="kick" style="color:#FF3B4E">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1${c.soon ? ' style="color:#BDB8AE"' : ''}>${c.n}</h1><p>${c.line || ''}</p>
       <div class="hrow">${c.soon ? '<button class="cbtn" disabled>COMING SOON</button>' : `<button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
-      <div class="hstatus">${S.tvMsg ? esc(S.tvMsg) : c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
+      <div class="hstatus">${c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
     <div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
-    <aside class="hside"><form id="tvform" class="etag" style="transform:rotate(1.5deg)"><span class="tpin"></span><div class="kick">HAVE A CODE?</div>
-      <p style="margin:1.4vh 0;font:400 clamp(14px,1.05vw,20px)/1.4 'Playfair Display',serif;color:#4A4740">Hosted from a phone? Enter the code.</p>
-      <input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code" style="font:900 clamp(36px,3vw,60px)/1 'Playfair Display',serif;letter-spacing:.25em;text-align:center;width:100%;background:#fff;border:1.5px solid #c9c2b4;padding:10px 0 10px .25em;text-transform:uppercase;color:#0b0b0d">
-      <button class="cbtn" style="margin-top:1.4vh;background:#0b0b0d;color:#F2EEE6;min-height:0;padding:14px">SHOW IT</button></form></aside></section>`;
+    ${S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`}</section>`;
 }
 async function tvHost(caseId) {
   let code = '';
@@ -1142,7 +1147,7 @@ async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
   if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render();
     if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
-    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
+    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
     addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { S.tvPick = (S.tvPick || 0) + (e.key === 'ArrowRight' ? 1 : -1); render(); }
