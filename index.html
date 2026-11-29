@@ -265,16 +265,38 @@ h1,h2,h3{margin:0}
 .paper.letter h3{font:16px/2 'Homemade Apple',cursive;margin:0}
 /* board */
 .board{position:relative;flex:1;min-height:380px;border:8px solid #4a2e1a;border-radius:4px;outline:1px solid #2a1a0e;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 26px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5);touch-action:none}
-.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .board line{stroke:var(--red);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
-.bc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));width:92px;background:var(--paper);color:#141414;padding:5px 5px 6px;box-shadow:0 8px 16px rgba(0,0,0,.6);border:0;text-align:left;cursor:grab;touch-action:none;user-select:none}
-.bc img{display:block;width:100%;height:58px;object-fit:cover;object-position:top;filter:grayscale(1);pointer-events:none}
-.bc b{display:block;font:900 13px/1.15 'Playfair Display',serif;margin-top:4px}
-.bc small{font:10px 'IBM Plex Mono',monospace}
-.bc .pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #141414}
+.board{--cw:84px}
+.bc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));width:var(--cw);background:#ece5d4;color:#141414;padding:5px 5px 0;box-shadow:0 8px 16px rgba(0,0,0,.55);border:0;text-align:left;cursor:grab;touch-action:none;user-select:none;--fs:8.5px;font-size:var(--fs)}
+.bc img{display:block;width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;filter:grayscale(1);pointer-events:none}
+.bc .cap{display:block;font:600 1em/1.25 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#2a2620;padding:.45em .1em .6em}
+.bc .cap small{display:block;font:400 .92em 'IBM Plex Mono',monospace;letter-spacing:0;text-transform:none;color:#6a6255}
+.bc .pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.35);z-index:3}
 .bc.sel{outline:3px solid var(--amber);outline-offset:2px}
-.bc.note{background:var(--amber)}
-.bc.doc{background:#e3dccb}
+/* victim: mourning band and stamp */
+.bc.vic{overflow:hidden}
+.bc.vic .band{position:absolute;right:-30%;top:9%;width:75%;height:9%;background:#111;transform:rotate(45deg)}
+.bc.vic .st{position:absolute;left:10%;top:52%;font:800 1.5em Cinzel,serif;letter-spacing:.2em;color:rgba(176,30,44,.88);border:2px solid rgba(176,30,44,.8);padding:0 .4em;transform:rotate(-8deg)}
+/* photos: glossy print, caption on the border */
+.bc.pol{width:calc(var(--cw)*1.15);background:#fafaf6}
+.bc.pol img{aspect-ratio:4/3;object-position:center}
+.bc.pol .cap{text-transform:none;font-weight:400;letter-spacing:0;color:#3a3630}
+.bc.pol .cap b{font-weight:600}
+/* evidence: photographed on a grey backdrop with a scale and a number card */
+.bc .shot{display:block;position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 40%,#e9e7e2,#b9b6ae 95%);overflow:hidden}
+.bc .shot img{position:absolute;left:12%;top:8%;width:76%;height:68%;object-fit:contain;aspect-ratio:auto;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.bc .shot img.flat{left:10%;width:80%;filter:grayscale(.2) drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.bc .ruler{position:absolute;left:8%;right:32%;bottom:7%;height:7%;background:repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 5px) 0 0/100% 55% no-repeat,#f4f1e6;border:1px solid #333}
+.bc .num{position:absolute;right:7%;bottom:5%;background:#f2c230;color:#141414;font:700 1em Inter,sans-serif;padding:.1em .4em;border:1px solid #6a5410}
+/* documents: the real page, shrunk, bigger than the photos */
+.bc.docm{width:calc(var(--cw)*1.5);padding:0;background:none;box-shadow:none}
+.bc.docm .dwrap{display:block;aspect-ratio:3/4;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.55);pointer-events:none}
+.bc.docm .dwrap .paper{width:358px;transform-origin:0 0}
+.bc.docm .clip{position:absolute;left:14%;top:-9px;width:9px;height:26px;border:2px solid #9aa0a6;border-radius:6px;border-bottom-color:transparent;z-index:2}
+/* player notes: a sticky note in the writer's colour */
+.bc.note{width:calc(var(--cw)*1.1);min-height:calc(var(--cw)*.95);background:var(--tint);padding:1.3em .9em 1.8em;font:400 calc(var(--fs)*1.25)/1.45 'Homemade Apple',cursive;color:#2a241a;overflow-wrap:anywhere}
+.bc.note .who{position:absolute;right:.7em;bottom:.5em;font:600 .62em Cinzel,serif;letter-spacing:.15em;color:rgba(0,0,0,.45)}
 .btools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px;gap:8px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:48px;font-weight:700;font-size:13px}
 .chip[aria-pressed=true]{border-color:var(--red);color:#fff;background:#2a1418}
@@ -382,10 +404,9 @@ body.tvmode{overflow:hidden}
 .tvs .timer{font:600 clamp(28px,3vw,56px)/1 'IBM Plex Mono',monospace;color:var(--amber);margin-left:auto}
 .tvs .timer.low{color:#FF3B4E}
 .tvs .board.tvb{flex:1;min-height:0;border-radius:8px}
-.tvb .bc{width:clamp(110px,8.5vw,170px);padding:7px 7px 9px;cursor:default}
-.tvb .bc img{height:clamp(70px,5.6vw,112px)}
-.tvb .bc b{font-size:clamp(14px,1.1vw,21px)}
-.tvb .bc small{font-size:clamp(10px,.75vw,13px)}
+.tvb{--cw:clamp(110px,8.2vw,165px)}
+.tvb .bc{padding:7px 7px 0;cursor:default;--fs:clamp(10px,.72vw,14px)}
+.tvb .bc.docm{padding:0}
 .tvb .bc .pin{width:16px;height:16px;margin-left:-8px;top:-8px}
 .tvb #strs line{stroke-width:3px}
 .tvside{display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -844,14 +865,19 @@ function suspects() {
 }
 const pinned = id => S.pins.find(p => p.id === id);
 const pinDot = by => `<span title="pinned" class="dot" style="background:${P_(by).c};box-shadow:0 0 0 2px #141414,0 0 0 3px ${P_(by).c}"></span>`;
+const CUTS = ['matchbox', 'saucer', 'lash', 'boots'];
 function card(p) {
-  const it = ITEMS.find(i => i.id === p.id), s = SUS.find(x => x.id === p.id), v = p.id === 'victim';
-  const img = v ? 'victim-julia' : s ? s.img : it && (it.k3d && !it.paper ? '3d-' + it.k3d : it.img);
-  const name = v ? 'Julia Stoner' : s ? s.s : p.note ? esc(p.note) : it.n;
-  const sub = v ? 'VICTIM' : s ? 'SUSPECT' : p.note ? '' : it.tag;
-  const cls = p.note ? 'note' : (it && it.kind === 'doc') ? 'doc' : '';
-  return `<button class="bc ${cls} ${S.sel === p.key ? 'sel' : ''}" data-k="${p.key}" style="left:${p.x}%;top:${p.y}%;--r:${p.r}deg" aria-label="${name}"><span class="pin" style="background:${P_(p.by).c}"></span>${img ? `<img src="${IMG(img)}" alt="">` : ''}<b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+  const it = ITEMS.find(i => i.id === p.id), s = SUS.find(x => x.id === p.id), v = p.id === 'victim', pc = P_(p.by).c;
+  const pin = `<span class="pin" style="background:${pc}"></span>`, at = (cls, name, inner, style = '') => `<button class="bc ${cls} ${S.sel === p.key ? 'sel' : ''}" data-k="${p.key}" style="left:${p.x}%;top:${p.y}%;--r:${p.r}deg;${style}" aria-label="${name}">${pin}${inner}</button>`;
+  if (p.note) return at('note', esc(p.note), `${esc(p.note)}<span class="who">${esc(P_(p.by).n).toUpperCase()}</span>`, `--tint:color-mix(in srgb,${pc} 32%,#f6f0dc)`);
+  if (v) return at('vic', 'Julia Stoner, victim', `<img src="${IMG('victim-julia')}" alt=""><span class="band"></span><span class="st">VICTIM</span><span class="cap">Julia Stoner</span>`);
+  if (s) return at('', s.s, `<img src="${IMG(s.img)}" alt=""><span class="cap">${s.s}<small>Suspect</small></span>`);
+  if (it.kind === 'doc') return at('docm', it.n, `${['form', 'official'].includes(it.style) ? '<span class="clip"></span>' : ''}<span class="dwrap"><span class="paper ${it.style || ''}" style="display:block">${it.body}</span></span>`);
+  if (it.kind === 'ev') { const src = CUTS.includes(it.k3d) ? `img/cut-${it.k3d}.png` : it.img ? IMG(it.img) : IMG('3d-' + it.k3d);
+    return at('pol', it.n, `<span class="shot"><img src="${src}" alt=""${CUTS.includes(it.k3d) ? '' : ' class="flat"'}><span class="ruler"></span><span class="num">${(it.tag.split('-')[1] || it.tag)}</span></span><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`); }
+  return at('pol', it.n, `<img src="${IMG(it.img)}" alt=""><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`);
 }
+function fitBoardDocs() { document.querySelectorAll('.bc.docm .dwrap').forEach(w => { const pg = w.firstElementChild; if (w.clientWidth) pg.style.zoom = w.clientWidth / DOC_W; }); }
 function board() {
   return `<div class="board" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
     ${S.pins.length < 2 ? '<p class="mono" style="position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:#4a3a26">Pin files, evidence and suspects to see them here</p>' : ''}</div>
@@ -859,9 +885,12 @@ function board() {
     <p class="mono" style="margin:0;font-size:11px;color:var(--mute)">${S.strings.length} threads · drag cards to arrange · ${S.mode === 'tv' ? 'mirrored on the TV' : 'synced to every phone'}</p>`;
 }
 function drawStrings() {
-  const svg = $('#strs'); if (!svg) return;
-  svg.innerHTML = S.strings.map(([a, b, by]) => { const A = S.pins.find(p => p.key === a), B = S.pins.find(p => p.key === b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" style="stroke:${by ? P_(by).c : 'var(--red)'}"/>` : ''; }).join('');
+  const svg = $('#strs'); if (!svg) return; fitBoardDocs();
+  const bd = $('#board').getBoundingClientRect(), at = k => { const el = document.querySelector(`.bc[data-k="${k}"] .pin`); if (!el || !bd.width) return null; const r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - bd.left) / bd.width * 100, (r.top + r.height / 2 - bd.top) / bd.height * 100]; };
+  svg.innerHTML = S.strings.map(([a, b, by]) => { const A = at(a), B = at(b); return A && B ? `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="stroke:${by ? P_(by).c : 'var(--red)'}"/>` : ''; }).join('');
 }
+addEventListener('resize', () => { if ($('#strs')) drawStrings(); });
+document.fonts && document.fonts.ready.then(() => { if ($('#strs')) drawStrings(); });
 function vote() {
   const v = S.vote, locked = !!S.votes.me, done = v.who && (v.how || '').trim().length > 2 && (v.why || '').trim().length > 2;
   const step = (n, label, ok) => `<div class="vstep"><span class="vnum${ok ? ' ok' : ''}">${ok ? '✓' : n}</span><span class="kick">${label}</span></div>`;
