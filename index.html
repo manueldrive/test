@@ -476,6 +476,16 @@ body.tvmode #present .pbtn{display:none}
 .tvh .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
 .tvh .seat.off{opacity:.45}
 .tvh .tvlink{margin-top:auto}
+
+/* before hosting: a slim side panel, the case gets the room */
+.tvh.browse .hart,.tvh.browse .hshade{width:85%}
+.tvh.browse .hrail{right:17.5%}
+.tvh.browse .hside{width:12.5%;right:2.6%}
+.tvh.browse .etag{padding:2.2vh .9vw;transform:rotate(1.5deg)}
+.tvh.browse .etag .kick{font-size:clamp(9px,.62vw,12px);letter-spacing:.25em}
+.tvh.browse .etag p{font-size:clamp(12px,.82vw,16px)!important;margin:1vh 0!important}
+.tvh.browse #tvin{font-size:clamp(24px,2vw,40px)!important;letter-spacing:.18em!important;padding:8px 0 8px .18em!important}
+.tvh.browse .etag .cbtn{font-size:clamp(11px,.72vw,14px);letter-spacing:.25em;padding:12px!important}
 </style>
 </head>
 <body>
@@ -870,14 +880,14 @@ function tventer() {
   /* browse the cases before any room exists; hosting one creates the room and brings up the join board */
   const n = CASES.length, k = ((S.tvPick || 0) % n + n) % n, c = CASES[k];
   const art = c.img ? `--art:url(${IMG(c.img)})` : `--art:linear-gradient(135deg,hsl(${parseInt(c.hue) || 210},20%,30%),hsl(${parseInt(c.hue) || 210},20%,10%))`;
-  return `<section class="tvh" style="${art}"><div class="hart"${c.img ? '' : ' style="filter:none"'}></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
+  return `<section class="tvh browse" style="${art}"><div class="hart"${c.img ? '' : ' style="filter:none"'}></div><div class="hshade"></div><div class="hlogo">${logo()}</div>
     ${c.img ? '' : `<span style="position:absolute;right:30%;top:12%;font:900 clamp(120px,14vw,280px)/1 'Playfair Display',serif;color:rgba(242,238,230,.06)">${c.no}</span>`}
     <div class="hcopy"><div class="kick" style="color:#FF3B4E">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1${c.soon ? ' style="color:#BDB8AE"' : ''}>${c.n}</h1><p>${c.line || ''}</p>
       <div class="hrow">${c.soon ? '<button class="cbtn" disabled>COMING SOON</button>' : `<button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
       <div class="hstatus">${S.tvMsg ? esc(S.tvMsg) : c.meta} <span style="color:#8f8f96">· ◂ ▸ to browse · the room code appears once you host</span></div></div>
     <div class="hrail">${CASES.map((x, i) => `<div class="${i === k ? 'on' : ''}" data-a="tvpick" data-v="${i}" style="cursor:pointer;background:${x.img ? `linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.92)),url(${IMG(x.img)}) center/cover` : `linear-gradient(180deg,hsla(${parseInt(x.hue) || 210},25%,22%,.9),#0e0e11)`}"><div class="k"><span>CASE ${x.no}</span>${x.soon ? '<span class="soonb">SOON</span>' : '<span class="soonb" style="border-color:#FF3B4E;background:#FF3B4E;color:#fff">PLAY</span>'}</div><div><small>${x.where}</small><b>${x.n}</b></div></div>`).join('')}</div>
-    <aside class="hside"><form id="tvform" class="etag" style="transform:rotate(1.5deg)"><span class="tpin"></span><div class="kick">ALREADY HAVE A ROOM?</div>
-      <p style="margin:1.4vh 0;font:400 clamp(14px,1.05vw,20px)/1.4 'Playfair Display',serif;color:#4A4740">If someone hosted from their phone, enter their code to put the board on this screen.</p>
+    <aside class="hside"><form id="tvform" class="etag" style="transform:rotate(1.5deg)"><span class="tpin"></span><div class="kick">HAVE A CODE?</div>
+      <p style="margin:1.4vh 0;font:400 clamp(14px,1.05vw,20px)/1.4 'Playfair Display',serif;color:#4A4740">Hosted from a phone? Enter the code.</p>
       <input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code" style="font:900 clamp(36px,3vw,60px)/1 'Playfair Display',serif;letter-spacing:.25em;text-align:center;width:100%;background:#fff;border:1.5px solid #c9c2b4;padding:10px 0 10px .25em;text-transform:uppercase;color:#0b0b0d">
       <button class="cbtn" style="margin-top:1.4vh;background:#0b0b0d;color:#F2EEE6;min-height:0;padding:14px">SHOW IT</button></form></aside></section>`;
 }
