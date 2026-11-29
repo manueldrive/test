@@ -207,6 +207,9 @@ h1,h2,h3{margin:0}
 .top h2{font:italic 900 22px/1 'Playfair Display',serif}
 .timer{margin-left:auto;font:600 22px 'IBM Plex Mono',monospace;color:var(--amber);text-shadow:0 0 14px rgba(255,194,61,.45)}
 .timer.low{color:var(--red);text-shadow:0 0 14px rgba(255,59,78,.5)}
+.netbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:#141417;border:1px solid #3a3a40;border-radius:20px;padding:7px 14px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;white-space:nowrap;color:#e9e5dc;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.netbar .spin{width:10px;height:10px;border-radius:50%;border:2px solid #FF3B4E;border-right-color:transparent;animation:nspin .8s linear infinite}
+@keyframes nspin{to{transform:rotate(360deg)}}
 .hbar{flex:none;display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 10px 0 12px;background:#08080a;border-bottom:1px solid #1d1d22;font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:1.5px;color:#55555c}
 .hbar>span{display:flex;align-items:center;gap:8px}
 .hbar img{width:18px;height:18px;border-radius:4px;opacity:.85}
@@ -1008,8 +1011,15 @@ function tvNav() {
     ${tvRoom && inGame ? '<button data-a="tvend">BACK TO THE LOBBY</button>' : ''}${tvRoom ? '<button data-a="tvclose">CLOSE THE ROOM</button>' : '<button data-a="tvother">DISCONNECT</button>'}<button data-a="tvnavx">CANCEL</button></div>`;
   return `<div class="tvnav">${tvRoom && !inGame ? '<button data-a="tvcases">CHANGE CASE</button>' : ''}<button data-a="tvnavopen">${tvRoom ? (inGame ? 'END CASE' : 'CLOSE ROOM') : 'DISCONNECT'} ✕</button></div>`;
 }
+let online = true, offTimer = null;
+function watchConnection() {
+  const set = up => { clearTimeout(offTimer); if (up) { if (!online) { online = true; render(); } } else offTimer = setTimeout(() => { online = false; render(); }, 2500); };
+  net.status(set); addEventListener('offline', () => set(false)); addEventListener('online', () => { net.wake(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') net.wake(); });
+}
 function overlays() {
   let h = tvNav();
+  if (!online && (S.code || TVMODE)) h += `<div class="netbar"><span class="spin"></span>Reconnecting… seat saved</div>`;
   if (S.toast) h += `<div class="toast"><span class="dot" style="background:${P_(S.toast.by).c}"></span><span>${S.toast.t}</span></div>`;
   if (S.sheet) h += `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog">${S.sheet}</div>`;
   if (S.ov) h += `<div class="ov">${S.ov}</div>`;
@@ -1167,7 +1177,7 @@ function tvboard() {
 /* Every phone listens to one room under redthread/rooms/<CODE>. Player ids are random per device;
    locally the current player is always called 'me', so the screens above stay simple. */
 const rid = n => Array.from({length:n}, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
-const ME = (() => { try { return localStorage.rtPid || (localStorage.rtPid = rid(10)); } catch (e) { return rid(10); } })();
+let ME = (() => { try { return localStorage.rtPid || (localStorage.rtPid = rid(10)); } catch (e) { return rid(10); } })();
 const toLocal = id => id === ME ? 'me' : id;
 let net = null, roomRef = null, roomData = null, pendingRender = false, lastRound = 0;
 
@@ -1186,7 +1196,9 @@ function makeNet() {
       push: (path, v) => db.ref(path).push(v),
       key: () => db.ref().push().key,
       onLeave: (path, v) => db.ref(path).onDisconnect().set(v),
-      onConnect: cb => db.ref('.info/connected').on('value', s => { if (s.val()) cb(); })
+      onConnect: cb => db.ref('.info/connected').on('value', s => { if (s.val()) cb(); }),
+      status: cb => db.ref('.info/connected').on('value', s => cb(!!s.val())),
+      wake: () => db.goOnline()
     };
   }
   /* No Firebase (offline / file preview): same API kept in memory per tab; every write is broadcast as an
@@ -1209,7 +1221,7 @@ function makeNet() {
     remove: path => op({t:'set', p:path, v:null}),
     push: (path, v) => op({t:'set', p:path + '/k' + Date.now().toString(36) + (n++) + rid(3), v}),
     key: () => 'k' + Date.now().toString(36) + (n++) + rid(3),
-    onLeave: () => {}, onConnect: cb => cb()
+    onLeave: () => {}, onConnect: cb => cb(), status: cb => cb(true), wake: () => {}
   };
 }
 const R = p => 'redthread/rooms/' + S.code + (p ? '/' + p : '');
@@ -1346,6 +1358,9 @@ async function createRoom() {
 async function joinRoom(code) {
   const room = await net.get('redthread/rooms/' + code);
   if (!room || !room.meta) return false;
+  /* same detective on a different browser or a cleared phone: an offline seat with the same name is theirs again */
+  if (!(room.players || {})[ME]) { const nm = (S.name || '').trim().toLowerCase(), seat = Object.entries(room.players || {}).find(([, p]) => p.on === false && (p.n || '').trim().toLowerCase() === nm);
+    if (nm && seat) { ME = seat[0]; try { localStorage.rtPid = ME; } catch (e) {} PLAYERS[0].c = seat[1].c; } }
   const taken = Object.values(room.players || {}).map(p => p.c);
   if (taken.includes(P_('me').c) && !(room.players || {})[ME]) { const free = SWATCH.find(c => !taken.includes(c)); if (free) PLAYERS[0].c = free; }
   await net.set('redthread/rooms/' + code + '/players/' + ME, {n:S.name, c:P_('me').c, j:(room.players && room.players[ME] && room.players[ME].j) || net.now(), on:true});
@@ -1355,6 +1370,7 @@ async function joinRoom(code) {
 }
 async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
+  if (net) watchConnection();
   if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render();
     if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
     app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvHold = Date.now(); S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { S.tvEnd = false; S.tvSwitch = false; if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.tvPick = 0; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
