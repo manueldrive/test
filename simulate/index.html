@@ -264,7 +264,7 @@ h1,h2,h3{margin:0}
 /* board */
 .board{position:relative;flex:1;min-height:380px;border:8px solid #4a2e1a;border-radius:4px;outline:1px solid #2a1a0e;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 26px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5);touch-action:none}
 .board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.board line{stroke:var(--red);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
+.board>svg path{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
 .board{--cw:84px}
 .bc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));width:var(--cw);background:#ece5d4;color:#141414;padding:5px 5px 0;box-shadow:0 8px 16px rgba(0,0,0,.55);border:0;text-align:left;cursor:grab;touch-action:none;user-select:none;--fs:8.5px;font-size:var(--fs)}
 .bc img{display:block;width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;filter:grayscale(1);pointer-events:none}
@@ -547,10 +547,32 @@ function board() {
     <div class="btools"><button class="chip" data-a="tie" aria-pressed="${S.tie}">${S.tie ? (S.sel ? 'Tap the second card' : 'Tap the first card') : 'Tie a thread'}</button><button class="chip" data-a="note">Add a note</button>${S.mode === 'tv' ? '<button class="chip" data-a="tvview" title="Preview the TV">TV</button>' : '<button class="chip" data-a="undo" title="Undo my last string">Undo</button>'}</div>
     <p class="mono" style="margin:0;font-size:11px;color:var(--mute)">${S.strings.length} threads · drag cards to arrange · ${S.mode === 'tv' ? 'mirrored on the TV' : 'synced to every phone'}</p>`;
 }
+/* threads hang like real string: longer ones sag more, the low end pulls the curve toward it,
+   and when a card moves (or a thread is first tied) the thread swings and settles on a spring */
+function threadRest(A, B) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, sag = Math.min(L * .13, 120) + 3, t = .5 + .22 * Math.max(-1, Math.min(1, dy / L));
+  return [A[0] + dx * t, A[1] + dy * t + sag * 2];
+}
+const TH = {}; let thSeeded = false, thRaf = 0;
 function drawStrings() {
   const svg = $('#strs'); if (!svg) return; fitBoardDocs();
-  const bd = $('#board').getBoundingClientRect(), at = k => { const el = document.querySelector(`.bc[data-k="${k}"] .pin`); if (!el || !bd.width) return null; const r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - bd.left) / bd.width * 100, (r.top + r.height / 2 - bd.top) / bd.height * 100]; };
-  svg.innerHTML = S.strings.map(([a, b, by]) => { const A = at(a), B = at(b); return A && B ? `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" style="stroke:${by ? P_(by).c : 'var(--red)'}"/>` : ''; }).join('');
+  const sb = svg.getBoundingClientRect(); if (!sb.width) return;
+  svg.setAttribute('viewBox', `0 0 ${sb.width} ${sb.height}`); svg.removeAttribute('preserveAspectRatio');
+  const at = k => { const el = document.querySelector(`.bc[data-k="${k}"] .pin`); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - sb.left, r.top + r.height / 2 - sb.top]; };
+  const live = {};
+  S.strings.forEach(([a, b, by]) => { const A = at(a), B = at(b); if (!A || !B) return; const id = a + '|' + b, rest = threadRest(A, B);
+    let st = TH[id]; if (!st) { st = TH[id] = thSeeded ? {c:[(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], v:[0, 0]} : {c:rest.slice(), v:[0, 0]}; }
+    Object.assign(st, {A, B, rest, col:by ? P_(by).c : 'var(--red)'}); live[id] = 1; });
+  Object.keys(TH).forEach(id => { if (!live[id]) delete TH[id]; });
+  thSeeded = true;
+  svg.innerHTML = Object.keys(TH).map(id => `<path data-t="${id}" style="stroke:${TH[id].col}"/>`).join('');
+  thPaint(); if (!thRaf) thRaf = requestAnimationFrame(thStep);
+}
+function thPaint() { const svg = $('#strs'); if (!svg) return; svg.querySelectorAll('path').forEach(p => { const st = TH[p.dataset.t]; if (st) p.setAttribute('d', `M${st.A[0].toFixed(1)} ${st.A[1].toFixed(1)} Q${st.c[0].toFixed(1)} ${st.c[1].toFixed(1)} ${st.B[0].toFixed(1)} ${st.B[1].toFixed(1)}`); }); }
+function thStep() {
+  thRaf = 0; let moving = false;
+  for (const id in TH) { const st = TH[id]; for (const i of [0, 1]) { st.v[i] = (st.v[i] + (st.rest[i] - st.c[i]) * .09) * .86; st.c[i] += st.v[i]; if (Math.abs(st.v[i]) > .05 || Math.abs(st.rest[i] - st.c[i]) > .3) moving = true; else st.c[i] = st.rest[i]; } }
+  thPaint(); if (moving) thRaf = requestAnimationFrame(thStep);
 }
 addEventListener('resize', () => { if ($('#strs')) drawStrings(); });
 document.fonts && document.fonts.ready.then(() => { if ($('#strs')) drawStrings(); });

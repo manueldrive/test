@@ -20,8 +20,12 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#F2EEE6;color:#141414!important;text-decoration:none;font:700 15px 'Old Standard TT',serif;letter-spacing:5px;padding:16px 28px;border:0;text-transform:uppercase}
 .btn.red{background:#d02a3b;color:#F2EEE6!important}
 .btn.sm{padding:11px 18px;font-size:13px;letter-spacing:4px}
-.hero{padding:34px 28px 0;background:radial-gradient(ellipse at 30% 10%,#2a1c12,#120c07 70%)}
+.hero{padding:calc(70px + 7vw) 28px 0;background:radial-gradient(ellipse at 30% 10%,#2a1c12,#120c07 70%)}
 .board{position:relative;max-width:1318px;margin:0 auto;padding:clamp(10px,1.8vw,26px);background:linear-gradient(135deg,#5a3a22,#3a2414 40%,#4a2e1a);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a1a0e}
+.toplogo{position:absolute;left:50%;top:0;z-index:5;transform:translate(-50%,-62%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.65))}
+.toplogo .tblock{margin-top:0!important}
+#art svg.thr{z-index:0}
+#art .it{z-index:1}
 #art{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
 .pitch{text-align:center;padding:64px 0 30px}
 .pitch h1{font:900 clamp(38px,6vw,76px)/1.02 'Playfair Display',serif;margin:14px 0 18px}
@@ -151,7 +155,7 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 </style></head><body>
 <nav class="nav"><a class="mono" href="#top"><img src="../favicon.svg" alt="">RED THREAD</a>
   <div class="links"><a href="#how">How it works</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
-<header class="hero" id="top"><div class="board"><div class="cork"><div id="art"></div></div></div>
+<header class="hero" id="top"><div class="board"><div class="toplogo" id="toplogo"></div><div class="cork"><div id="art"></div></div></div>
   <div class="wrap pitch"><div class="kick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
     <h1>Every clue on your phone.<br>Every connection on the big screen.</h1>
     <p>Gather 2 to 6 detectives around one screen. Read the files, turn the evidence over, pin it all to the board and pull the threads together, then accuse.</p>
@@ -188,28 +192,34 @@ const card=(img,n,sub)=>`<div class="card"><img src="../img/${img}.jpg"><div cla
 const gl=(img,tag,n)=>`<div class="gloss"><img src="../img/${img}.jpg"><div class="cap"><b>${tag}</b> · ${n}</div></div>`;
 const ev=(img,tag,n)=>`<div class="gloss evp"><div class="shot"><img src="../img/cut-${img}.png"><div class="ruler"></div><div class="num">${tag.split('-')[1]}</div></div><div class="cap"><b>${tag}</b> · ${n}</div></div>`;
 const items=[
- ['title',`<div class="title"><span class="tk2" style="left:22px;background:${M}"></span><span class="tk2" style="right:22px;background:${M}"></span><div class="lg">${logo()}</div><div class="sub">A MURDER MYSTERY FOR 2–6 DETECTIVES</div></div>`,384,330,0,null,550],
- ['roylott',card('suspect-roylott','Dr. Roylott','Suspect'),70,70,-5,M,170],
- ['price',card('suspect-price','Edmund Price','Suspect'),300,40,3,O,150],
- ['julia',`<div class="card vic"><img src="../img/victim-julia.jpg"><div class="band"></div><div class="st">VICTIM</div><div class="cap">Julia Stoner<small>Died at Stoke Moran</small></div></div>`,585,30,1.5,G,160],
- ['croft',card('suspect-croft','Croft','Suspect'),850,50,-3,P,150],
- ['helen',card('suspect-helen','Helen Stoner','Suspect'),1080,80,4,J,165],
- ['d1','D1',60,430,-2,J,0,.5,.5],
- ['boots',ev('boots','R-1','Muddy boots'),560,720,3,O,220],
- ['note',`<div class="sticky" style="background:${tint(P)};width:190px">Someone in this room is lying.<span class="who">PRIYA</span></div>`,40,730,-4,P,190],
- ['bed',gl('photo-1-bedroom','PHOTO 1',"Julia's bedroom"),830,660,2.5,J,270],
- ['lash',ev('lash','A-5','Looped dog lash'),1110,470,-3,M,190]];
+ ['roylott',card('suspect-roylott','Dr. Roylott','Suspect'),60,110,-5,M,170],
+ ['price',card('suspect-price','Edmund Price','Suspect'),255,175,3,O,150],
+ ['julia',`<div class="card vic"><img src="../img/victim-julia.jpg"><div class="band"></div><div class="st">VICTIM</div><div class="cap">Julia Stoner<small>Died at Stoke Moran</small></div></div>`,570,265,1.5,G,180],
+ ['croft',card('suspect-croft','Croft','Suspect'),905,170,-3,P,150],
+ ['helen',card('suspect-helen','Helen Stoner','Suspect'),1095,105,4,J,165],
+ ['d1','D1',55,480,-2,J,0,.5,.5],
+ ['note',`<div class="sticky" style="background:${tint(P)};width:185px">Someone in this room is lying.<span class="who">PRIYA</span></div>`,262,700,-4,P,185],
+ ['boots',ev('boots','R-1','Muddy boots'),490,665,3,O,220],
+ ['bed',gl('photo-1-bedroom','PHOTO 1',"Julia's bedroom"),790,640,2.5,J,270],
+ ['lash',ev('lash','A-5','Looped dog lash'),1110,500,-3,M,190]];
 items.forEach(it=>{if(DOCS[it[1]])it[6]=Math.round(358*it[8]);});
 const pos={};items.forEach(([k,,x,y,,,w,px=.5])=>pos[k]=[x+w*px,y]);
-pos.title=[659,430];
-const ties=[['roylott','title',M],['julia','title',G],['helen','title',J],['boots','title',O],['bed','title',J],['croft','julia',P],['price','julia',O],['d1','helen',J],['note','title',P],['lash','roylott',M]];
+const ties=[['roylott','julia',M],['helen','julia',J],['croft','julia',P],['price','julia',O],['d1','helen',J],['boots','croft',O],['bed','julia',J],['note','roylott',P],['lash','roylott',M],['lash','bed',M]];
 const W=1318,H=948;
-document.getElementById('art').innerHTML=`<svg class="thr" viewBox="0 0 ${W} ${H}">${ties.map(([a,b,c])=>{const[x1,y1]=pos[a],[x2,y2]=pos[b];return `<path d="M${x1} ${y1} Q ${(x1+x2)/2} ${Math.max(y1,y2)+50} ${x2} ${y2}" stroke="${c}" stroke-width="4" fill="none"/>`}).join('')}</svg>`+items.map(([k,h,x,y,r,c,w,px=.5,sc])=>{
+/* same hang as the game: longer threads sag more, the low end pulls the curve */
+const rest=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,sag=Math.min(L*.13,120)+3,t=.5+.22*Math.max(-1,Math.min(1,dy/L));return[A[0]+dx*t,A[1]+dy*t+sag*2];};
+document.getElementById('art').innerHTML=`<svg class="thr" viewBox="0 0 ${W} ${H}">${ties.map((t,i)=>`<path data-i="${i}" stroke="${t[2]}" stroke-width="4" fill="none"/>`).join('')}</svg>`+items.map(([k,h,x,y,r,c,w,px=.5,sc])=>{
   let inner=h; if(DOCS[h]) inner=`<span class="clip"></span><div class="minibox" data-sc="${sc}" style="overflow:hidden;aspect-ratio:3/4"><div class="mini" style="transform:scale(${sc})">${DOCS[h].replace('<div class="minibox" style="height:var(--h)"><div class="mini paper','<div class="paper').replace(/<\/div><\/div>$/,'</div>')}</div></div>`;
-  return `<div class="it" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);z-index:${k==='title'?9:'auto'}">${c?`<span class="tack" style="background:${c}"></span>`:''}${inner}</div>`}).join('');
-
+  return `<div class="it" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)">${c?`<span class="tack" style="background:${c}"></span>`:''}${inner}</div>`}).join('');
+/* threads are tied one by one when the page opens: each drops from taut and swings to rest */
+const TS=ties.map(([a,b],i)=>{const A=pos[a],B=pos[b];return{A,B,r:rest(A,B),c:[(A[0]+B[0])/2,(A[1]+B[1])/2],v:[0,0],t0:500+i*260,on:false};});
+const paths=[...document.querySelectorAll('#art path')], t00=performance.now();
+(function step(now){let moving=false;TS.forEach((s,i)=>{const p=paths[i];if(now-t00<s.t0){p.setAttribute('d','');moving=true;return;}
+  for(const j of[0,1]){s.v[j]=(s.v[j]+(s.r[j]-s.c[j])*.09)*.86;s.c[j]+=s.v[j];if(Math.abs(s.v[j])>.05||Math.abs(s.r[j]-s.c[j])>.3)moving=true;}
+  p.setAttribute('d',`M${s.A[0]} ${s.A[1]} Q${s.c[0].toFixed(1)} ${s.c[1].toFixed(1)} ${s.B[0]} ${s.B[1]}`);});if(moving)requestAnimationFrame(step);})(t00);
 document.getElementById('flogo').innerHTML = logo();
-const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; };
+document.getElementById('toplogo').innerHTML = logo();
+const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; const tl = document.getElementById('toplogo'); tl.style.zoom = Math.max(.42, c.clientWidth / 1318 * 1.25); document.querySelector('.hero').style.paddingTop = (tl.getBoundingClientRect().height * .62 + 24) + 'px'; };
 fitArt(); addEventListener('resize', fitArt);
 if (document.fonts) document.fonts.ready.then(fitArt);
 </script></body></html>
