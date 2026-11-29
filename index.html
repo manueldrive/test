@@ -461,20 +461,20 @@ body.tvmode #present .pbtn{display:none}
 .tvh .hrail b{font:900 clamp(15px,1.35vw,27px)/1.05 'Playfair Display',serif;color:#9a9aa0}
 .tvh .hrail>.on{border-color:#F2EEE6}.tvh .hrail .on b{color:#F2EEE6}
 .tvh .hside{position:absolute;right:3.6%;top:8.3%;width:22%;display:flex;flex-direction:column;bottom:4%}
-:is(.tvh,.tvs) .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
-:is(.tvh,.tvs) .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
-:is(.tvh,.tvs) .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
-:is(.tvh,.tvs) .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
-:is(.tvh,.tvs) .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
-:is(.tvh,.tvs) .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
-:is(.tvh,.tvs) .seats{margin-top:4.2vh}
-:is(.tvh,.tvs) .seats .kick{font-size:clamp(10px,.75vw,15px)}
-:is(.tvh,.tvs) .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
-:is(.tvh,.tvs) .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
-:is(.tvh,.tvs) .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
-:is(.tvh,.tvs) .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
-:is(.tvh,.tvs) .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
-:is(.tvh,.tvs) .seat.off{opacity:.45}
+:is(.tvh,.tvs,.tvc) .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
+:is(.tvh,.tvs,.tvc) .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs,.tvc) .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs,.tvc) .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
+:is(.tvh,.tvs,.tvc) .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+:is(.tvh,.tvs,.tvc) .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
+:is(.tvh,.tvs,.tvc) .seats{margin-top:4.2vh}
+:is(.tvh,.tvs,.tvc) .seats .kick{font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs,.tvc) .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
+:is(.tvh,.tvs,.tvc) .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs,.tvc) .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
+:is(.tvh,.tvs,.tvc) .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
+:is(.tvh,.tvs,.tvc) .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
+:is(.tvh,.tvs,.tvc) .seat.off{opacity:.45}
 .tvh .tvlink{margin-top:auto}
 
 /* before hosting: a slim side panel, the case gets the room */
@@ -553,6 +553,64 @@ body.tvmode #present .pbtn{display:none}
 .tvs .etag .rc{font-size:clamp(40px,3.5vw,74px)!important}
 .tvs .etag{padding:2.6vh 1.2vw}
 .tvs .sidectl .cbtn{width:100%;min-height:0;padding:clamp(14px,1vw,20px);font-size:clamp(13px,.9vw,17px);letter-spacing:.3em}
+
+/* ---------- TV · cork board edition ---------- */
+.tvc{position:fixed;inset:0;display:grid;grid-template-columns:1fr 22.5%;gap:2.6vw;padding:3.7vh 2.6vw;background:radial-gradient(ellipse at 30% 20%,#2a1c12,#140d08 75%);color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
+.tvframe{position:relative;min-height:0;padding:1.35vw;background:linear-gradient(135deg,#5a3a22,#3a2414 40%,#4a2e1a);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a1a0e}
+.cork{position:relative;width:100%;height:100%;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+.board.cork{border:0;border-radius:0;min-height:0}
+.cork .clogo{position:absolute;left:1.6%;top:1.6%;zoom:.5;z-index:3}
+.cork .clabel{position:absolute;right:2%;top:2.4%;z-index:3;display:flex;gap:12px;align-items:center}
+.cork .clabel span{background:#F2EEE6;color:#141414;padding:10px 16px;font:600 clamp(11px,.8vw,15px) Cinzel,serif;letter-spacing:3px;box-shadow:0 8px 16px rgba(0,0,0,.4);transform:rotate(1.5deg)}
+.cork .clabel .timer{font:600 clamp(26px,2.4vw,46px)/1 'IBM Plex Mono',monospace;color:#141414;background:#F6D86B;transform:rotate(-2deg);padding:8px 14px;margin:0}
+.cork .clabel .timer.low{color:#b0303c}
+.cork .cpol{position:absolute;background:#F2EEE6;color:#141414;padding:.45vw .45vw .55vw;box-shadow:0 16px 30px rgba(0,0,0,.55)}
+.cork .cpol img{display:block;width:100%;object-fit:cover;filter:grayscale(1)}
+.cork .cpol b{display:block;font:900 clamp(12px,.9vw,17px)/1.1 'Playfair Display',serif;margin-top:5px}
+.cork .cpol small{display:block;font:500 clamp(8px,.55vw,10px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:2px}
+.cork .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.cork .cnote{position:absolute;padding:14px 14px 16px;background:#F6D86B;color:#2a241a;font:italic 400 clamp(13px,1vw,19px)/1.25 'Homemade Apple','Playfair Display',serif;box-shadow:0 12px 24px rgba(0,0,0,.5)}
+.cork .ctoast{position:absolute;left:3%;bottom:4%;display:flex;align-items:center;gap:10px;background:rgba(14,14,17,.92);padding:10px 16px;font:400 clamp(13px,.95vw,17px) 'Playfair Display';color:#F2EEE6;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.cork .ctoast i{width:11px;height:11px;border-radius:50%}
+.cork svg.thr{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));pointer-events:none}
+.cork .tags{position:absolute;left:24%;top:7%;display:flex;gap:10px;z-index:2}
+.cork .tags div{position:relative;background:#F2EEE6;color:#141414;padding:12px 18px 10px;font:700 clamp(15px,1.15vw,22px) 'Playfair Display',serif;box-shadow:0 10px 20px rgba(0,0,0,.45)}
+.cork .chint{position:absolute;left:0;right:0;bottom:3%;text-align:center;font:400 clamp(14px,1.1vw,20px) 'Playfair Display',serif;color:#4a3a26}
+.cork .casepin{position:absolute;left:50%;top:50%;width:clamp(240px,19vw,360px);transform:translate(-50%,-50%) rotate(-2deg);background:#F2EEE6;color:#141414;padding:12px 12px 16px;box-shadow:0 26px 50px rgba(0,0,0,.6)}
+.cork .casepin img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.cork .casepin small{display:block;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.25em;color:#6a6458;margin-top:10px}
+.cork .casepin b{display:block;font:900 clamp(22px,1.8vw,34px)/1.05 'Playfair Display',serif;margin-top:4px}
+.cork .casepin p{margin:6px 0 0;font:italic 400 clamp(13px,.9vw,17px)/1.35 'Playfair Display',serif;color:#4A4740}
+.tvb.cork .bc{box-shadow:0 12px 22px rgba(0,0,0,.5)}
+.tvcside{display:flex;flex-direction:column;min-height:0}
+.tvcside .kick{color:#d8c3a5;font-size:clamp(10px,.75vw,14px)}
+.lined{background:#F2EEE6;background-image:repeating-linear-gradient(#F2EEE6 0 27px,#d6dde8 27px 28px);color:#141414;box-shadow:0 10px 20px rgba(0,0,0,.6);position:relative}
+.icard{display:block;width:100%;text-align:left;border:0;cursor:pointer;letter-spacing:normal;font-family:'Old Standard TT',serif;margin-top:1.7vh;padding:1.1vh .8vw 1.1vh calc(.8vw + clamp(56px,4vw,78px) + .8vw)}
+.icard .th{position:absolute;left:.8vw;top:1.1vh;bottom:1.1vh;width:clamp(56px,4vw,78px);background-size:cover;background-position:center}
+.icard small{display:block;font:600 clamp(8px,.55vw,10px) Cinzel,serif;letter-spacing:3px;color:#6a6458}
+.icard b{display:block;font:900 clamp(15px,1.1vw,21px)/1.05 'Playfair Display',serif;margin-top:3px}
+.icard.soon{opacity:.75}
+.icard.big{padding:.8vw}
+.icard.big .ph{height:clamp(110px,15vh,180px);background-size:cover;background-position:center;filter:grayscale(1)}
+.icard.big small{margin-top:10px}
+.icard.big b{font-size:clamp(20px,1.6vw,30px)}
+.icard.big p{margin:6px 0 0;font:italic 400 clamp(12px,.85vw,16px)/1.35 'Playfair Display',serif;color:#4A4740}
+.icard .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.darkbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:1.2vh;background:#141414;color:#F2EEE6;border:0;font:700 clamp(12px,.85vw,16px) 'Old Standard TT',serif;letter-spacing:.35em;padding:clamp(12px,1vw,18px)}
+.darkbtn:disabled{background:#3a3631;color:#8d867a}
+.wanted{padding:2.4vh 1.2vw;text-align:center;transform:rotate(-1.5deg)}
+.wanted .rc{font:900 clamp(44px,3.8vw,80px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+.wanted .qrw{width:min(78%,260px);margin:1.6vh auto;line-height:0}
+.wanted .qrw svg{width:100%;height:auto;display:block}
+.wanted em{display:block;font:500 clamp(10px,.7vw,13px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:.8vh;font-style:normal}
+.tvcside .seat{border-color:#3a2a1c}
+.tvcside .bigbtn{margin-top:auto;width:100%;min-height:0;padding:clamp(14px,1.1vw,22px);font-size:clamp(13px,.9vw,17px);letter-spacing:.3em}
+.tvcside .tvlink{color:#a08c72}
+.tvcside .tvcodelink{position:static;margin-top:auto;color:rgba(216,195,165,.55)}
+.tvcside .tvcodelink input{color:#F2EEE6}
+.minicode{display:flex;gap:12px;align-items:center;padding:1.4vh .8vw}
+.minicode .rc{font:900 clamp(30px,2.6vw,52px)/1 'Playfair Display',serif;letter-spacing:.14em}
+.minicode .mq{width:clamp(72px,5.4vw,108px);flex:none;line-height:0;background:#fff;padding:5px}.minicode .mq svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -953,16 +1011,6 @@ function tvBrand() {
       <h1>Every clue on your phone. Every connection on the board.</h1>
       <div class="bsteps"><div><span class="n">01</span><b style="display:inline">Join with your phone</b><small>Scan the code. No app, no account.</small></div><div><span class="n">02</span><b style="display:inline">Investigate together</b><small>Read the files, turn the evidence, pin it to the TV.</small></div><div><span class="n">03</span><b style="display:inline">Name the killer</b><small>Who, how and why. Then the truth comes out.</small></div></div></div>`;
 }
-function tventer() {
-  /* before hosting: the left markets Red Thread, the right panel lists the cases to host */
-  const k = Math.max(0, Math.min(CASES.length - 1, S.tvPick || 0)), c = CASES[k];
-  const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
-  return `<section class="tvs"><div class="tvmain"><div class="pitch"><div style="zoom:.7;position:absolute;left:0;top:0">${logo()}</div>${tvBrand()}</div></div>
-    <aside class="tvside"><div class="kick" style="margin-top:6px">CHOOSE A CASE</div>
-      <div class="tvcaselist">${CASES.map((x, i) => `<button class="tvcase${x.soon ? ' soon' : ' play'}${i === k ? ' sel' : ''}" data-a="tvpick" data-v="${i}"><span class="th" style="background-image:${x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`}"></span><span class="tx"><small>CASE ${x.no} · ${x.where}</small><b>${x.n}</b><em>${x.meta}</em></span><span class="bd">${x.soon ? 'SOON' : 'PLAY'}</span></button>`).join('')}</div>
-      <div class="sidectl">${c.soon ? `<p style="margin:0 0 10px;font:italic 400 clamp(13px,.95vw,18px)/1.4 'Playfair Display';color:#BDB8AE">${c.line || ''}</p><button class="cbtn" disabled>COMING SOON</button>` : `<p style="margin:0 0 10px;font:italic 400 clamp(13px,.95vw,18px)/1.4 'Playfair Display';color:#BDB8AE">${c.line || ''}</p><button class="cbtn" data-a="tvhost" data-v="${c.id}">HOST THIS CASE</button>`}</div>
-      ${corner}</aside></section>`;
-}
 async function tvHost(caseId) {
   let code = '';
   for (let i = 0; i < 6; i++) { const c = rid(4).toUpperCase().replace(/[0-9]/g, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]); if (!(await net.get('redthread/rooms/' + c + '/meta'))) { code = c; break; } }
@@ -989,34 +1037,59 @@ function tvCodeCard(big) {
 function tvCodeInner(big) {
   return `<div class="kick">${big ? 'JOIN AT ' + esc(JOIN_URL.toUpperCase()) : 'ROOM CODE'}</div><div class="rc">${esc(tvCode)}</div><small>${big ? 'Tap JOIN on the case, then enter this code' : esc(JOIN_URL)}</small></div>`;
 }
+
+/* ---------- TV · cork board edition ---------- */
+function tvSnapshot() { /* a frozen moment of play, shown before anyone hosts */
+  const items = [['victim-julia', 'Julia Stoner', 'VICTIM', 44, 8, 2, '#8f8f96', 11.5, 'p'], ['suspect-roylott', 'Roylott', 'SUSPECT', 12, 14, -4, '#FF3B4E', 10.5, 'p'], ['suspect-helen', 'Helen', 'SUSPECT', 74, 14, 3, '#7CE38B', 10.5, 'p'],
+    ['photo-1-bedroom', "Julia's bedroom", 'PHOTO 1', 30, 50, -2, '#5AA9FF', 15, 'w'], ['A-2-bell-rope', 'The bell-rope', 'A-2', 62, 52, 4, '#FF3B4E', 11.5, 'p'], ['3d-saucer', 'Saucer of milk', 'A-4', 82, 58, -3, '#7CE38B', 10, 'p'], ['A-1-ventilator', 'The ventilator', 'A-1', 6, 58, 3, '#5AA9FF', 11.5, 'p']];
+  const C = i => { const [, , , x, y, , , w] = items[i]; return [x + w / 2, y + 2]; };
+  const ties = [[0, 1, '#FF3B4E'], [3, 4, '#5AA9FF'], [4, 6, '#FF3B4E'], [1, 5, '#7CE38B'], [0, 3, '#5AA9FF']].map(([a, b, c]) => { const [x1, y1] = C(a), [x2, y2] = C(b); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 9} ${x2} ${y2}" stroke="${c}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`; }).join('');
+  return `<svg class="thr" viewBox="0 0 100 100" preserveAspectRatio="none">${ties}</svg>${items.map(([img, n, sub, x, y, r, c, w, k]) => `<div class="cpol" style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg)"><span class="tack" style="background:${c}"></span><img src="${IMG(img)}" alt="" style="aspect-ratio:${k === 'w' ? '4/3' : '4/5'}"><b>${n}</b><small>${sub}</small></div>`).join('')}
+    <div class="cnote" style="left:53%;top:31%;width:13%;transform:rotate(-5deg)"><span class="tack" style="background:#FF3B4E"></span>Why bolt the bed to the floor?</div>
+    <div class="ctoast"><i style="background:#7CE38B"></i><b>Priya</b>&nbsp;tied the saucer to Roylott</div>
+    <div class="clabel"><span>ROUND 2 · SOMETHING IN THE WALLS</span></div>`;
+}
+function tventer() {
+  /* before hosting: a moment of play on the cork board; the cases pinned as index cards on the right */
+  const k = Math.max(0, Math.min(CASES.length - 1, S.tvPick || 0)), c = CASES[k];
+  const ph = x => x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`;
+  const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
+  const tilt = [-1, 1.2, -.8, 1, -1.2];
+  const card = (x, i) => i === k ? `<button class="icard big lined${x.soon ? ' soon' : ''}" data-a="tvpick" data-v="${i}" style="transform:rotate(${tilt[i]}deg)"><span class="tack" style="background:${x.soon ? '#8f8f96' : '#FF3B4E'}"></span><div class="ph" style="background-image:${ph(x)}"></div><small>CASE ${x.no} · ${x.where}${x.soon ? ' · COMING SOON' : ''}</small><b>${x.n}</b><p>${x.line || ''}</p></button>`
+    : `<button class="icard lined${x.soon ? ' soon' : ''}" data-a="tvpick" data-v="${i}" style="transform:rotate(${tilt[i]}deg)"><span class="tack" style="background:${x.soon ? '#8f8f96' : '#FF3B4E'}"></span><span class="th" style="background-image:${ph(x)};${x.img ? 'filter:grayscale(1)' : ''}"></span><small>CASE ${x.no} · ${x.where}${x.soon ? ' · SOON' : ''}</small><b>${x.n}</b></button>`;
+  return `<section class="tvc"><div class="tvframe"><div class="cork"><div class="clogo">${logo()}</div>${tvSnapshot()}</div></div>
+    <aside class="tvcside"><div class="kick">CASE FILES</div>${CASES.map(card).join('')}
+      ${c.soon ? '<button class="darkbtn" disabled>COMING SOON</button>' : `<button class="darkbtn" data-a="tvhost" data-v="${c.id}" style="background:#F2EEE6;color:#141414">HOST THIS CASE</button>`}
+      ${corner}</aside></section>`;
+}
+function tvSeats(max) {
+  return PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
+}
 function tvboard() {
-  /* only two screens: the join board (lobby and briefing) and the murder board (play through to the verdict) */
   const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {}, tvRoom = roomData.meta.tv;
-  let main, side;
+  const c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0], svg = qrSvg(joinLink(tvCode));
   if (ph === 'lobby' || ph === 'brief') {
-    /* the stage: the murder board with the chosen case pinned to it; joining down the right */
-    const ready = PLAYERS.length >= 2, c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0];
-    const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn" disabled>WAITING FOR DETECTIVES</button>';
-    const status = ph === 'brief' ? `Everyone's reading the briefing. ${esc(P_(S.host).n)} starts the clock.` : !ready ? 'Scan the tag to join. First one in holds the host controls.' : `${esc(P_(S.host).n)} can start from their phone too.`;
-    const svg = qrSvg(joinLink(tvCode)), max = 6;
-    const seat = PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
-    main = `<div class="tvhead"><div><div class="kick" style="color:#FF3B4E">${ph === 'brief' ? 'NOW PLAYING · ' : ''}CASE ${c.no} · ${c.where}</div><h1>${c.n}</h1></div><span style="margin-left:auto;font:400 clamp(14px,1.1vw,22px)/1.4 'Playfair Display',serif;color:#BDB8AE;text-align:right;max-width:34ch">${status}</span></div>
-      <div class="board tvb tvstage" id="board"><div class="casepin"><i></i><img src="${IMG(c.img)}" alt=""><small>CASE ${c.no} · ${c.where}</small><b>${c.n}</b><p>${c.line || ''}</p></div>
-      <p style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font:400 clamp(14px,1.2vw,22px) 'Playfair Display';color:#8f8f96">${ph === 'brief' ? 'The clock starts soon. Pins and threads land here.' : 'Once the case opens, every pin and thread lands on this board.'}</p></div>`;
-    side = `<div class="etag"><span class="tpin"></span><div class="kick">EVIDENCE TAG · JOIN</div>${svg ? `<div class="qrw">${svg}</div>` : '<div style="height:2vh"></div>'}<div class="rc">${esc(tvCode)}</div><small>${esc(JOIN_URL.toUpperCase())}</small></div>
-      <div class="seats"><div class="kick">DETECTIVES · ${PLAYERS.length} / ${max}</div>${seat}</div>${btn ? `<div class="sidectl">${btn}</div>` : ''}<button class="tvlink" data-a="tvother" style="margin-top:auto">Back to the cases</button>`;
-  } else {
-    const head = ph === 'game' ? `<div><div class="kick" style="color:#FF3B4E">ROUND ${S.round} OF 3</div><h1>${R_.n || ''}</h1></div><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
-      : ph === 'vote' ? `<div><div class="kick" style="color:#FF3B4E">THE LINEUP</div><h1>Name the killer on your phone</h1></div>`
-      : `<div><div class="kick" style="color:#FF3B4E">CASE CLOSED</div><h1>The verdict is on your phone</h1></div>${tvRoom ? '<button class="chip" data-a="tvagain" style="margin-left:auto">PLAY AGAIN</button>' : ''}`;
-    const status = ph === 'game' ? (p => S.ready.has(p.id) ? '<span class="st ok">READY</span>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<span class="st ok">LOCKED IN</span>' : '<span class="st">THINKING</span>') : null;
-    const count = ph === 'game' ? ` · ${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? ` · ${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN` : '';
-    main = `<div class="tvhead">${head}</div>
-      <div class="board tvb" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
-      ${S.pins.length < 2 ? '<p style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font:400 clamp(14px,1.2vw,22px) \'Playfair Display\';color:#8f8f96">Pin files, evidence and suspects from your phone. They land here.</p>' : ''}</div>`;
-    side = `${tvCodeCard()}<div class="kick">DETECTIVES${count}</div>${tvPeople(status)}<div class="kick" style="margin-top:auto;color:#8f8f96;letter-spacing:2px">${S.pins.length} PINNED · ${S.strings.length} THREADS</div>`;
+    /* the cork board waits with the chosen case pinned; the right is the 'detectives wanted' notice */
+    const ready = PLAYERS.length >= 2;
+    const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn bigbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn bigbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn bigbtn" disabled>WAITING FOR DETECTIVES</button>';
+    const label = ph === 'brief' ? `READING THE BRIEFING · ${esc(P_(S.host).n).toUpperCase()} STARTS THE CLOCK` : !ready ? 'WAITING FOR DETECTIVES' : `${esc(P_(S.host).n).toUpperCase()} CAN START FROM THEIR PHONE`;
+    const tags = PLAYERS.map((p, i) => `<div style="transform:rotate(${[-4, 3, -2, 2, -3, 4][i % 6]}deg)"><span class="tack" style="background:${p.c}"></span>${esc(p.n)}</div>`).join('');
+    return `<section class="tvc"><div class="tvframe"><div class="cork"><div class="clogo">${logo()}</div><div class="clabel"><span>${label}</span></div>
+      <div class="tags">${tags}</div><div class="casepin"><span class="tack" style="background:#FF3B4E;width:20px;height:20px;margin-left:-10px;top:-10px"></span><img src="${IMG(c.img)}" alt=""><small>CASE ${c.no} · ${c.where}</small><b>${c.n}</b><p>${c.line || ''}</p></div>
+      <div class="chint">${ph === 'brief' ? 'The clock starts soon. Pins and threads land here.' : 'Once the case opens, every pin and thread lands on this board.'}</div></div></div>
+      <aside class="tvcside"><div class="lined wanted"><span class="tack" style="position:absolute;left:50%;top:-9px;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #141414"></span><div class="kick" style="color:#8a1c26">DETECTIVES WANTED</div>${svg ? `<div class="qrw">${svg}</div>` : ''}<div class="rc">${esc(tvCode)}</div><em>${esc(JOIN_URL)}</em></div>
+        <div class="kick" style="margin:3.4vh 0 0">SIGNED IN · ${PLAYERS.length} / 6</div>${tvSeats(6)}${btn}<button class="tvlink" data-a="tvother">Back to the cases</button></aside></section>`;
   }
-  return `<section class="tvs"><div class="tvmain">${main}</div><aside class="tvside">${side}</aside></section>`;
+  /* play through to the verdict: the cork board fills with pins and threads */
+  const label = ph === 'game' ? `<span>ROUND ${S.round} · ${(R_.n || '').toUpperCase()}</span><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
+    : ph === 'vote' ? '<span>THE LINEUP · NAME THE KILLER ON YOUR PHONE</span>' : `<span>CASE CLOSED · THE VERDICT IS ON YOUR PHONE</span>${tvRoom ? '<button class="chip" data-a="tvagain">PLAY AGAIN</button>' : ''}`;
+  const status = ph === 'game' ? (p => S.ready.has(p.id) ? '<small style="color:#7CE38B">READY</small>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<small style="color:#7CE38B">LOCKED IN</small>' : '<small>THINKING</small>') : () => '';
+  const count = ph === 'game' ? ` · ${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? ` · ${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN` : '';
+  return `<section class="tvc"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clogo">${logo()}</div><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}
+    ${S.pins.length < 2 ? '<div class="chint">Pin files, evidence and suspects from your phone. They land here.</div>' : ''}</div></div>
+    <aside class="tvcside"><div class="lined minicode"><div style="flex:1"><div class="kick" style="color:#8a1c26">ROOM CODE</div><div class="rc">${esc(tvCode)}</div><em style="font:500 11px 'IBM Plex Mono';color:#6a6458">scan to join →</em></div>${svg ? `<div class="mq">${svg}</div>` : ''}</div>
+      <div class="kick" style="margin:3vh 0 0">DETECTIVES${count}</div>${PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${status(p)}</div>`).join('')}
+      <div class="kick" style="margin-top:auto;color:#a08c72;letter-spacing:2px">${S.pins.length} PINNED · ${S.strings.length} THREADS</div></aside></section>`;
 }
 
 /* ---------- multiplayer ---------- */
