@@ -709,6 +709,21 @@ body.tvmode #present .pbtn{display:none}
 .tvcside .tvlink{color:#a08c72}
 .tvcside .tvcodelink{position:static;margin-top:auto;color:rgba(216,195,165,.55)}
 .tvcside .tvcodelink input{color:#F2EEE6}
+/* in-game: slim rail */
+.tvc.ingame{grid-template-columns:1fr clamp(118px,8.2vw,168px);gap:1.4vw}
+.rail{gap:1.6vh;align-items:stretch}
+.rail .rjoin{display:flex;flex-direction:column;align-items:center;padding:1.2vh .5vw 1vh;text-align:center}
+.rail .rjoin small{font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.3em;color:#8a1c26}
+.rail .rjoin b{font:900 clamp(20px,1.6vw,32px)/1.1 'Playfair Display',serif;letter-spacing:.1em;color:#141414}
+.rail .rq{width:72%;margin-top:.8vh;line-height:0;background:#fff;padding:4px}.rail .rq svg{width:100%;height:auto;display:block}
+.rail .kick{font-size:clamp(9px,.62vw,12px)!important;letter-spacing:.18em;text-align:center}
+.rseats{display:flex;flex-direction:column;gap:.7vh;min-height:0;overflow:hidden}
+.rs{display:flex;align-items:center;gap:.5vw;padding:.6vh .4vw;border-bottom:1px solid #3a2a1c;font:400 clamp(12px,.85vw,17px) 'Playfair Display',serif;color:#F2EEE6;min-width:0}
+.rs .pin{position:static;flex:none;width:clamp(9px,.7vw,13px);height:clamp(9px,.7vw,13px);border-radius:50%;margin:0;box-shadow:0 0 0 2px #141414}
+.rs .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs i{font-style:normal;color:#a08c72;font-size:.85em}.rs i.ok{color:#7CE38B}
+.rs.off{opacity:.4}
+.rail .rfoot{margin-top:auto;color:#a08c72!important;line-height:1.7}
 .minicode{display:flex;gap:12px;align-items:center;padding:1.4vh .8vw}
 .minicode .rc{font:900 clamp(30px,2.6vw,52px)/1 'Playfair Display',serif;letter-spacing:.14em}
 .minicode .mq{width:clamp(72px,5.4vw,108px);flex:none;line-height:0;background:#fff;padding:5px}.minicode .mq svg{width:100%;height:auto;display:block}
@@ -1326,10 +1341,13 @@ function tvboard() {
     : ph === 'vote' ? '<span>THE LINEUP · NAME THE KILLER ON YOUR PHONE</span>' : `<span>CASE CLOSED · THE VERDICT IS ON YOUR PHONE</span>${tvRoom ? '<button class="chip" data-a="tvagain">PLAY AGAIN</button>' : ''}`;
   const status = ph === 'game' ? (p => S.ready.has(p.id) ? '<small style="color:#7CE38B">READY</small>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<small style="color:#7CE38B">LOCKED IN</small>' : '<small>THINKING</small>') : () => '';
   const count = ph === 'game' ? ` · ${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? ` · ${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN` : '';
-  return `<section class="tvc"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clogo">${logo()}</div><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div></div>
-    <aside class="tvcside"><div class="lined minicode"><div style="flex:1"><div class="kick" style="color:#8a1c26">ROOM CODE</div><div class="rc">${esc(tvCode)}</div><em style="font:500 11px 'IBM Plex Mono';color:#6a6458">scan to join →</em></div>${svg ? `<div class="mq">${svg}</div>` : ''}</div>
-      <div class="kick" style="margin:3vh 0 0">DETECTIVES${count}</div>${PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${status(p)}</div>`).join('')}
-      <div class="kick" style="margin-top:auto;color:#a08c72;letter-spacing:2px">${S.pins.length < 2 ? 'PIN FROM YOUR PHONE · IT LANDS ON THE BOARD' : `${S.pins.length} PINNED · ${S.strings.length} THREADS`}</div></aside></section>`;
+  /* once the case is running the join card shrinks to a slim rail so the board gets the screen */
+  const mark = ph === 'game' ? (p => S.ready.has(p.id) ? '<i class="ok">✓</i>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<i class="ok">✓</i>' : '<i>…</i>') : () => '';
+  const tally = ph === 'game' ? `${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? `${Object.keys(S.votes).length}/${PLAYERS.length} IN` : `${PLAYERS.length} DETECTIVES`;
+  return `<section class="tvc ingame"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clogo">${logo()}</div><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div></div>
+    <aside class="tvcside rail"><div class="lined rjoin"><small>JOIN</small><b>${esc(tvCode)}</b>${svg ? `<div class="rq">${svg}</div>` : ''}</div>
+      <div class="kick">${tally}</div><div class="rseats">${PLAYERS.map(p => `<div class="rs${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span><span class="nm">${esc(p.n)}</span>${mark(p)}</div>`).join('')}</div>
+      <div class="kick rfoot">${S.pins.length} PINNED<br>${S.strings.length} THREADS</div></aside></section>`;
 }
 
 /* ---------- multiplayer ---------- */
