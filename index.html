@@ -256,7 +256,8 @@ h1,h2,h3{margin:0}
 .paper.form .lined{background:repeating-linear-gradient(180deg,transparent 0 25px,#c3cee0 25px 26px);margin:0 -16px 0 -44px;padding:0 16px 0 44px}
 .paper.form .lined .sig{line-height:26px;font-size:30px;vertical-align:top}
 .sig{font:34px/1 'Mrs Saint Delafield',cursive;color:#1f3a7a}
-.bstamp{position:absolute;right:12px;bottom:8px;border:3px double #2c4fa3;color:#2c4fa3;border-radius:50%;width:80px;height:80px;display:grid;place-items:center;text-align:center;font:700 8.5px/1.3 Inter,sans-serif;letter-spacing:.5px;transform:rotate(-14deg);opacity:.75}
+.bstamp{position:absolute;right:12px;bottom:8px;border:3px double #2c4fa3;color:#2c4fa3;border-radius:50%;width:80px;height:80px;display:grid;place-items:center;text-align:center;font:700 7.5px/1.35 Inter,sans-serif;letter-spacing:.2px;transform:rotate(-14deg);opacity:.75}
+.lined + .bstamp{position:relative;right:auto;bottom:auto;width:68px;height:68px;font-size:6.5px;margin:-58px 10px 6px auto}
 .paper.official{background:#ebe6d8;font:15px/1.5 'Cormorant Garamond',serif;color:#1d1a14;padding:18px 18px 16px;position:relative;border-top:6px solid #1d1a14}
 .paper.official .crest{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;text-align:center}
 .paper.official .crest b{font:700 13px 'Cormorant Garamond',serif;letter-spacing:2px}
@@ -620,7 +621,7 @@ body.tvmode #present .pbtn{display:none}
 .tvb.cork .bc{box-shadow:0 12px 22px rgba(0,0,0,.5)}
 .tvcside{display:flex;flex-direction:column;min-height:0}
 .tvcside .kick{color:#d8c3a5;font-size:clamp(10px,.75vw,14px)}
-.lined{background:#F2EEE6;background-image:repeating-linear-gradient(#F2EEE6 0 27px,#d6dde8 27px 28px);color:#141414;box-shadow:0 10px 20px rgba(0,0,0,.6);position:relative}
+.tvcside .lined{background:#F2EEE6;background-image:repeating-linear-gradient(#F2EEE6 0 27px,#d6dde8 27px 28px);color:#141414;box-shadow:0 10px 20px rgba(0,0,0,.6);position:relative}
 .icard{display:block;width:100%;text-align:left;border:0;cursor:pointer;letter-spacing:normal;font-family:'Old Standard TT',serif;margin-top:1.7vh;padding:1.1vh .8vw 1.1vh calc(.8vw + clamp(56px,4vw,78px) + .8vw)}
 .icard .th{position:absolute;left:.8vw;top:1.1vh;bottom:1.1vh;width:clamp(56px,4vw,78px);background-size:cover;background-position:center}
 .icard small{display:block;font:600 clamp(8px,.55vw,10px) Cinzel,serif;letter-spacing:3px;color:#6a6458}
