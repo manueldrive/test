@@ -660,6 +660,19 @@ body.tvmode #present .pbtn{display:none}
 .tvinsc .apdoc .pin{position:absolute;left:50%;top:-8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3);z-index:3}
 .tvcap{position:absolute;left:0;right:0;bottom:0;height:8%;display:flex;align-items:center;justify-content:center;gap:1.4vw;background:linear-gradient(0deg,rgba(14,10,6,.92),rgba(14,10,6,.7));font:italic 400 clamp(15px,1.45vw,28px) 'Playfair Display',serif;color:#F2EEE6;z-index:11}
 .tvcap b{font:800 clamp(10px,.95vw,18px) Cinzel,serif;letter-spacing:5px;color:#FF3B4E;font-style:normal}
+ .tvlist .clist{display:flex;flex-direction:column;gap:.9vh;margin:1.6vh 0 1.4vh;flex:1 1 auto;min-height:0;overflow:auto}
+.tvlist .crow{flex:1 1 0;max-height:17vh;display:flex;gap:.8vw;align-items:stretch;text-align:left;width:100%;padding:.7vh .6vw .7vh .5vw;background:rgba(27,19,12,.7);border:1px solid #3a2a1c;border-left:4px solid transparent;color:#F2EEE6;cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
+.tvlist .crow:hover{background:rgba(40,28,18,.9)}
+.tvlist .crow.on{background:#2a1510;border-color:#5a2a22;border-left-color:#FF3B4E;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.tvlist .cthumb{flex:none;width:5vw;background-size:cover;background-position:center;border:1px solid #3a2a1c}
+.tvlist .crow.on .cthumb{width:6.2vw}
+.tvlist .ctxt{display:flex;flex-direction:column;justify-content:center;gap:.4vh;min-width:0}
+.tvlist .ctxt small{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;color:#a08c72}
+.tvlist .ctxt b{font:900 clamp(14px,1.08vw,21px)/1.1 'Playfair Display',serif}
+.tvlist .ctxt i{font:italic 400 clamp(11px,.8vw,15px)/1.3 'Playfair Display',serif;color:#d8d4cc}
+.tvlist .ctxt em{font:600 clamp(8px,.52vw,10px) Cinzel,serif;font-style:normal;letter-spacing:3px;color:#8d867a}
+.tvlist .crow.soon:not(.on) b{color:#a8a092}
+.tvlist .ometa{font:400 clamp(13px,.9vw,17px) 'Playfair Display',serif;color:#d8c3a5;text-align:center;margin-bottom:1vh}
 .tvone .ocard{position:relative;margin-top:2vh;flex:1 1 auto;max-height:56vh;min-height:30vh;box-shadow:0 30px 60px rgba(0,0,0,.6);border:1px solid #3a2a1c}
 .tvone .oimg{position:absolute;inset:0;background-size:cover;background-position:center}
 .tvone .ocard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,0) 35%,rgba(11,11,13,.95) 85%)}
@@ -1272,12 +1285,11 @@ function tventer() {
         <div class="tvtitle"><div class="kick">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1>${c.n}</h1><p>${c.line || ''}</p>${M ? '<div class="tvchap" id="tvchap"></div>' : '<div class="tvsoon">This case file is still being written.</div>'}</div>
         ${M ? `<div class="tvins"><div class="tvlab" id="tvlab"></div><div class="tvinsin"><div class="tvinsc" id="tvinset"></div></div></div>` : ''}</div>
       ${M ? '<div class="tvcap" id="tvcap"></div>' : ''}</div></div>
-    <aside class="tvcside tvone"><div class="kick">CHOOSE A CASE</div>
-      <div class="ocard"><div class="oimg" style="background-image:${ph(c)};${c.img ? 'filter:grayscale(1)' : ''}"></div>
-        <div class="otxt"><small>CASE ${c.no} · ${c.where}${c.soon ? ' · SOON' : ''}</small><b>${c.n}</b><p>${c.line || ''}</p></div>
-        <button class="oarr l" data-a="tvpick" data-v="${(k + n - 1) % n}" aria-label="Previous case">‹</button><button class="oarr r" data-a="tvpick" data-v="${(k + 1) % n}" aria-label="Next case">›</button></div>
-      <div class="odots">${CASES.map((x, i) => `<button data-a="tvpick" data-v="${i}" class="${i === k ? 'on' : ''}" aria-label="${esc(x.n)}"></button>`).join('')}</div>
-      <div class="ometa">${c.meta}</div>
+    <aside class="tvcside tvlist"><div class="kick">CHOOSE A CASE</div>
+      <div class="clist">${CASES.map((x, i) => `<button class="crow ${i === k ? 'on' : ''} ${x.soon ? 'soon' : ''}" data-a="tvpick" data-v="${i}" aria-pressed="${i === k}">
+        <span class="cthumb" style="background-image:${ph(x)};${x.img ? 'filter:grayscale(1)' : ''}"></span>
+        <span class="ctxt"><small>CASE ${x.no} · ${x.where}</small><b>${x.n}</b>${i === k ? `<i>${x.line || (x.soon ? 'This case file is still being written.' : '')}</i>` : ''}${x.soon ? '<em>COMING SOON</em>' : ''}</span></button>`).join('')}</div>
+      ${c.soon ? '' : `<div class="ometa">${c.meta}</div>`}
       ${c.soon ? '<button class="darkbtn" disabled>COMING SOON</button>' : `<button class="darkbtn" data-a="tvhost" data-v="${c.id}" style="background:#F2EEE6;color:#141414">${S.tvSwitch ? 'PLAY THIS CASE' : 'HOST THIS CASE'}</button>`}
       ${S.tvSwitch ? `<div class="tvcodelink"><button data-a="tvswitchx">Keep ${esc((CASES.find(x => x.id === roomData.meta.case) || CASES[0]).n)} · room ${esc(tvCode)}</button></div>` : corner}</aside></section>`;
 }
