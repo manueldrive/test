@@ -633,11 +633,12 @@ body.tvmode #present .pbtn{display:none}
 .icard.big p{margin:6px 0 0;font:italic 400 clamp(12px,.85vw,16px)/1.35 'Playfair Display',serif;color:#4A4740}
 .icard .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
 /* TV home: setting push-in + how-it-plays inset */
-.tvset{background:#0e0a06}
+.tvset{position:relative;width:100%;height:100%;overflow:hidden;background:#0e0a06}
+.tvframe.plain{padding:0;background:none;box-shadow:0 30px 60px rgba(0,0,0,.6);border-radius:6px;overflow:hidden}
 .tvbg{position:absolute;inset:-4%;background-size:cover;background-position:center 35%;filter:grayscale(1) contrast(1.1);will-change:transform}
 .tvshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,10,6,.88) 0,rgba(14,10,6,.55) 38%,rgba(14,10,6,.15) 62%,rgba(14,10,6,.45) 100%),linear-gradient(0deg,rgba(14,10,6,.85),transparent 45%)}
 .tvsc{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
-.tvsc .clogo{zoom:.5}
+.tvsc .clogo{position:absolute;zoom:.5;z-index:3}
 .tvtitle{position:absolute;left:64px;top:290px;width:540px}
 .tvtitle .kick{color:#FF3B4E;font-size:15px;letter-spacing:5px}
 .tvtitle h1{font:900 88px/.95 'Playfair Display',serif;margin:16px 0 18px;color:#F2EEE6}
@@ -1279,7 +1280,7 @@ function tventer() {
   const ph = x => x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`;
   const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
   attChap = -1;
-  return `<section class="tvc"><div class="tvframe"><div class="cork tvset" id="tvset">
+  return `<section class="tvc"><div class="tvframe plain"><div class="tvset" id="tvset">
       <div class="tvbg" id="tvbg" style="background-image:${ph(c)}"></div><div class="tvshade"></div>
       <div class="tvsc" id="tvsc"><div class="clogo" style="left:22px;top:18px">${logo()}</div>
         <div class="tvtitle"><div class="kick">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1>${c.n}</h1><p>${c.line || ''}</p>${M ? '<div class="tvchap" id="tvchap"></div>' : '<div class="tvsoon">This case file is still being written.</div>'}</div>
