@@ -712,6 +712,7 @@ body.tvmode #present .pbtn{display:none}
 /* in-game: slim rail */
 .tvc.ingame{grid-template-columns:1fr clamp(118px,8.2vw,168px);gap:1.4vw}
 .rail{gap:1.6vh;align-items:stretch}
+.rail .rlogo{display:block;width:118%;max-width:none;margin:-1vh -9% -1.4vh;pointer-events:none}
 .rail .rjoin{display:flex;flex-direction:column;align-items:center;padding:1.2vh .5vw 1vh;text-align:center}
 .rail .rjoin small{font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.3em;color:#ff6b7a}
 .rail .rjoin b{font:900 clamp(20px,1.6vw,32px)/1.1 'Playfair Display',serif;letter-spacing:.1em;color:#F2EEE6}
@@ -1344,8 +1345,8 @@ function tvboard() {
   /* once the case is running the join card shrinks to a slim rail so the board gets the screen */
   const mark = ph === 'game' ? (p => S.ready.has(p.id) ? '<i class="ok">✓</i>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<i class="ok">✓</i>' : '<i>…</i>') : () => '';
   const tally = ph === 'game' ? `${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? `${Object.keys(S.votes).length}/${PLAYERS.length} IN` : `${PLAYERS.length} DETECTIVES`;
-  return `<section class="tvc ingame"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clogo">${logo()}</div><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div></div>
-    <aside class="tvcside rail"><div class="rjoin"><small>JOIN</small><b>${esc(tvCode)}</b>${svg ? `<div class="rq">${svg}</div>` : ''}</div>
+  return `<section class="tvc ingame"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div></div>
+    <aside class="tvcside rail"><img class="rlogo" src="img/logo.svg" alt="Red Thread"><div class="rjoin"><small>JOIN</small><b>${esc(tvCode)}</b>${svg ? `<div class="rq">${svg}</div>` : ''}</div>
       <div class="kick">${tally}</div><div class="rseats">${PLAYERS.map(p => `<div class="rs${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span><span class="nm">${esc(p.n)}</span>${mark(p)}</div>`).join('')}</div>
       <div class="kick rfoot">${S.pins.length} PINNED<br>${S.strings.length} THREADS</div></aside></section>`;
 }
