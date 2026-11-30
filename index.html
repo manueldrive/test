@@ -634,7 +634,15 @@ body.tvmode #present .pbtn{display:none}
 .icard .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
 /* TV home: setting push-in + how-it-plays inset */
 .tvset{position:relative;width:100%;height:100%;overflow:hidden;background:#0e0a06}
-.tvframe.plain{padding:0;background:none;box-shadow:0 30px 60px rgba(0,0,0,.6);border-radius:6px;overflow:hidden}
+.pv .tvc{display:block;padding:0;background:#0b0907}.pv .tvcside,.pv .tvcap,.pv .tvtitle,.pv .clogo,.pv .tvbg,.pv .tvshade,.pv .tvlab{display:none!important}
+.pv .tvframe{position:fixed;inset:0;border-radius:0;box-shadow:none}.pv .tvins{transform:none;box-shadow:none;padding:0;background:none}.pv .tvset{background:#0b0907}
+.tvframe.plain{padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.tvframe.plain .tvset{overflow:visible;background:none}
+.tvframe.plain .tvbg{position:fixed;inset:-3%;-webkit-mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,.35) 68%,transparent 80%);mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,.35) 68%,transparent 80%)}
+.tvframe.plain .tvshade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(10,8,6,.7) 0,rgba(10,8,6,.3) 34%,rgba(10,8,6,.05) 52%,rgba(10,8,6,.55) 70%,#0a0806 80%),linear-gradient(0deg,rgba(10,8,6,.85),transparent 40%)}
+.tvc:has(.tvframe.plain){background:#0a0806}
+.tvframe.plain .tvcap{background:none}
+.tvc:has(.tvframe.plain) .tvcside{position:relative;z-index:2}
 .tvbg{position:absolute;inset:-4%;background-size:cover;background-position:center 35%;filter:grayscale(1) contrast(1.1);will-change:transform}
 .tvshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,10,6,.88) 0,rgba(14,10,6,.55) 38%,rgba(14,10,6,.15) 62%,rgba(14,10,6,.45) 100%),linear-gradient(0deg,rgba(14,10,6,.85),transparent 45%)}
 .tvsc{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
@@ -719,6 +727,7 @@ window.RT_FIREBASE = {
   appId: "1:167816448505:web:35d57633f3caea0ba71528"
 };
 </script>
+<script src="cases.js"></script>
 <script>
 {
 const IMG = n => 'img/' + n + '.jpg';
@@ -830,18 +839,7 @@ const TIPS = [
   ['Tie the thread', 'Connect two cards to show they’re linked. Everyone sees your thread in your colour.'],
   ['Three rounds, then the lineup', 'Name who did it, how, and why. You score a point for each one you get right.']
 ];
-const CASES = [
-  {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'2–6 detectives · 30 min · Medium', img:'cover-stoke-moran', line:'A locked room. A dying word. A whistle in the night.',
-   /* the TV slide for this case: everything it shows comes from the case's own files. Never the killer. */
-   slide:{victim:['victim-julia', 'Julia Stoner', 'Died at Stoke Moran'],
-     roles:{roylott:'Her stepfather', helen:'Her twin sister', croft:'The groundskeeper', price:'Her fiancé'},
-     evidence:['R1', 'A5'], docs:['D1', 'D4'], board:['P1', 'P2', 'R1', 'A6', 'A4'],
-     caps:{suspects:'Four people under one roof. Each had a reason.', evidence:'Seventeen clues across three rounds. Turn every one over.', documents:'A statement, an inquest, a will, a letter. Read between the lines.', board:'Pin what matters. Tie the threads. Name the killer.'}}},
-  {id:'redheaded', no:'0222', n:'The Red-Headed League', where:'LONDON · 1890', meta:'4–6 detectives · 35 min · Easy', soon:1, hue:'210deg', line:'A pawnbroker paid to copy the encyclopaedia. Why?'},
-  {id:'hound', no:'0223', n:'The Hound of the Baskervilles', where:'DARTMOOR · 1889', meta:'5–8 detectives · 45 min · Hard', soon:1, hue:'30deg', line:'A curse, a moor, and something that howls.'},
-  {id:'express', no:'0224', n:'Death on the Midnight Express', where:'CALAIS · 1931', meta:'4–6 detectives · 40 min · Medium', soon:1, hue:'350deg', line:'Snowbound. Twelve passengers. One knife.'},
-  {id:'lighthouse', no:'0225', n:'The Last Light at Gull Rock', where:'CORNWALL · 1952', meta:'3–5 detectives · 30 min · Medium', soon:1, hue:'190deg', line:'The lighthouse keeper never came down.'}
-];
+const CASES = window.RT_CASES;
 const SWATCH = ['#FF3B4E', '#5AA9FF', '#FF8A3D', '#7CE38B', '#F2EEE6'];
 function head(k) {
   return `<div class="hhead"><button class="back" data-a="home" aria-label="Back to title">‹</button><div class="hlogo">${logo()}</div><div class="kick hk">${k}</div></div>`;
@@ -1256,7 +1254,10 @@ function attClip(M, t, loopNo) {
   return h;
 }
 let attT0 = performance.now(), attCase = '', attLast = 0, attChap = -1;
-function attFit() { const set = $('#tvset'), sc = $('#tvsc'); if (!set || !sc) return; const w = set.clientWidth, h = set.clientHeight, k = Math.min(w / AW, h / AH); sc.style.transform = `translate(0,${(h - AH * k) / 2}px) scale(${k})`; }
+const PREVIEW = TVQ.has('preview'); /* ?board&preview&case=id: just the "inside the case" window, for the website */
+function attFit() { const set = $('#tvset'), sc = $('#tvsc'); if (!set || !sc) return; const w = set.clientWidth, h = set.clientHeight;
+  if (PREVIEW) { const k = Math.min(w / 620, h / 446); sc.style.transform = `translate(${(w - 620 * k) / 2 - 640 * k}px,${(h - 446 * k) / 2 - 250 * k}px) scale(${k})`; return; }
+  const k = Math.min(w / AW, h / AH); sc.style.transform = `translate(0,${(h - AH * k) / 2}px) scale(${k})`; }
 function attFrame(now) {
   requestAnimationFrame(attFrame);
   if (!TVMODE || S.screen !== 'tventer' || now - attLast < 33) return; attLast = now;
@@ -1520,7 +1521,9 @@ async function joinRoom(code) {
 async function boot() {
   try { net = makeNet(); } catch (e) { console.error(e); }
   if (net) watchConnection();
-  if (TVMODE) { document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render(); requestAnimationFrame(attFrame);
+  if (TVMODE) { const qc = CASES.findIndex(c => c.id === TVQ.get('case')); if (qc >= 0) S.tvPick = qc;
+    if (PREVIEW) { document.body.classList.add('tvmode', 'pv'); S.screen = 'tventer'; render(); requestAnimationFrame(attFrame); addEventListener('message', e => { const i = CASES.findIndex(c => c.id === (e.data && e.data.rtCase)); if (i >= 0) { S.tvPick = i; render(); $('#tvsc').dataset.fit = ''; } }); return; }
+    document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render(); requestAnimationFrame(attFrame);
     if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
     app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvHold = Date.now(); S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { S.tvEnd = false; S.tvSwitch = false; if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.tvPick = 0; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
     app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
