@@ -89,7 +89,7 @@ TP = catmull(pts)
 td = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in TP)
 # over zones: R and D columns, bounded at the letter gaps
 y0, y1 = top - 60, bot + 60
-overR = (pinL[0] - 30, RED[1].bounds[0] + 1.5); overD = (gapED, pinR[0] + 30)
+overR = (pinL[0] - 30, RED[0].bounds[2] + 12); overD = (gapED, pinR[0] + 30)
 
 # ---- extrusion ----
 def stack(name, d, n, c0, c1):
@@ -112,7 +112,7 @@ def svg(full=True):
     dR, dT = (7, 9), (5, 6.5)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB[0]:.1f} {VB[1]:.1f} {VB[2]:.1f} {VB[3]:.1f}" width="{VB[2]:.0f}" height="{VB[3]:.0f}" role="img" aria-label="Red Thread">',
          '<defs>',
-         f'<path id="r" d="{pathd(redU)}"/>', f'<path id="t" d="{pathd(thrU)}"/>', f'<path id="th" d="{td}"/>',
+         f'<path id="r" d="{pathd(redU)}"/>', f'<path id="t" d="{pathd(thrU)}"/>', f'<path id="e" d="{pathd(RED[1])}"/>', f'<path id="th" d="{td}"/>',
          '<linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF8F2"/><stop offset="1" stop-color="#E9E2D5"/></linearGradient>',
          '<linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4A5C"/><stop offset="1" stop-color="#E8293D"/></linearGradient>',
          '<radialGradient id="pin" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FF9AA4"/><stop offset=".35" stop-color="#FF3B4E"/><stop offset="1" stop-color="#8E1322"/></radialGradient>',
@@ -136,6 +136,9 @@ def svg(full=True):
     s.append('<g clip-path="url(#over)">')
     if full: s.append('<use href="#th" x="3" y="4.5" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" filter="url(#tsh)"/>')
     s.append(thread(4.2 if full else 5) + '</g>')
+    # the E sits on top of the thread, so it dives under it cleanly
+    if full: s.append(stack('e', dR, 34, hexrgb('#B3AA9B'), hexrgb('#3B352E')))
+    s.append('<use href="#e" fill="url(#gR)"/>')
     # pins
     for (x, y) in (pinL, pinR):
         if full:
