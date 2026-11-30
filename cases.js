@@ -1,7 +1,7 @@
 /* Red Thread case catalogue: shared by the game, the TV and the website. One entry per case package. */
 window.RT_CASES = [
   {id:'speckled', no:'0221', n:'The Speckled Band', where:'SURREY · 1883', meta:'2–6 detectives · 30 min · Medium', img:'cover-stoke-moran', line:'A locked room. A dying word. A whistle in the night.',
-   overview:{facts:['1 victim', '4 suspects', '17 clues', '3 rounds'], faces:['suspect-roylott', 'suspect-helen', 'suspect-croft', 'suspect-price']},
+   overview:{facts:['1 victim', '4 suspects', '14 clues', '3 rounds'], faces:['suspect-roylott', 'suspect-helen', 'suspect-croft', 'suspect-price']},
    /* the TV slide for this case: everything it shows comes from the case's own files. Never the killer. */
    slide:{victim:['victim-julia', 'Julia Stoner', 'Died at Stoke Moran'],
      roles:{roylott:'Her stepfather', helen:'Her twin sister', croft:'The groundskeeper', price:'Her fiancé'},
