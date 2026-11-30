@@ -24,6 +24,9 @@ a{color:inherit}
 .board{position:relative;max-width:1318px;margin:0 auto;padding:clamp(10px,1.8vw,26px);background:linear-gradient(135deg,#5a3a22,#3a2414 40%,#4a2e1a);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a1a0e}
 .toplogo{position:absolute;left:50%;top:0;z-index:5;transform:translate(-50%,-62%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.65))}
 .toplogo .tblock{margin-top:0!important}
+.topin .herologo{margin:0 auto 6px;width:max-content;zoom:1.25;filter:drop-shadow(0 14px 18px rgba(0,0,0,.7))}.herologo .tblock{margin:40px 0 34px!important}
+.herokick{margin-bottom:18px}
+@media (max-width:820px){.topin .herologo{zoom:.95}}
 #art svg.thr{z-index:0}
 #art .it{z-index:1}
 #art{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
@@ -269,9 +272,9 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
   <div class="links"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
 
 <header class="top" id="top"><img class="topimg" src="img/hero.jpg" alt="Four friends on a couch at night, phones in hand, the Red Thread murder board on the TV">
-  <div class="topin"><div class="kick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
-    <h1>Follow the thread.<br><em>Find the killer.</em></h1>
-    <p>A murder mystery for 2–6 detectives. The evidence is on your phone. The murder board is on your TV. The killer is in the details.</p>
+  <div class="topin"><h1 class="herologo" id="herologo" aria-label="Red Thread"></h1>
+    <div class="kick herokick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
+    <p>For 2–6 detectives. The evidence is on your phone. The murder board is on your TV. The killer is in the details.</p>
     <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn ghost" href="#how">How it plays</a></div>
     <small>Free in your browser. Phones join with a code, no app needed.</small></div></header>
 
@@ -317,7 +320,7 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
   <div class="plats2"><a class="plat live" href="../tv/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><div><b>Play in your browser</b><span>Open it on any laptop or smart TV browser, or cast it to the TV. Phones join from their own browser.</span></div><em>PLAY NOW →</em></a>
     <p class="next"><b>Next up:</b> Fire TV, Android TV and Google TV, then phone apps. Roku, Nintendo Switch and Apple TV are on the list.</p></div></div></div></section>
 
-<section class="last"><div class="wrap split"><div class="stxt"><div class="kick">YOUR MOVE</div><h2>Your TV is waiting.<br><em>So is the killer.</em></h2><p>Open Red Thread on the biggest screen in the room, pick a case and hand out the phones.</p><a class="btn red" href="../tv/">Play now</a></div><div class="simg"><img src="img/pov.jpg" alt="A hand holding a phone with a clue on it, the murder board on the TV behind"></div></div></section>
+<section class="last"><div class="wrap split"><div class="stxt"><div class="kick">YOUR MOVE</div><h2>Follow the thread.<br><em>Find the killer.</em></h2><p>Open Red Thread on the biggest screen in the room, pick a case and hand out the phones.</p><a class="btn red" href="../tv/">Play now</a></div><div class="simg"><img src="img/pov.jpg" alt="A hand holding a phone with a clue on it, the murder board on the TV behind"></div></div></section>
 
 <footer><div class="lg" id="flogo"></div><div>Red Thread · A murder mystery party game for 2–6 detectives</div></footer>
 <script src="../cases.js"></script>
@@ -359,6 +362,7 @@ paths.forEach(p=>p.setAttribute('d',''));
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();t00=performance.now();requestAnimationFrame(step);}},{threshold:.3}).observe(document.querySelector('.keyart'));
 document.getElementById('flogo').innerHTML = logo();
 document.getElementById('toplogo').innerHTML = logo();
+document.getElementById('herologo').innerHTML = logo();
 const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; const tl = document.getElementById('toplogo'); tl.style.zoom = Math.max(.42, c.clientWidth / 1318 * 1.25); document.querySelector('.keyart').style.paddingTop = (tl.getBoundingClientRect().height * .62 + 40) + 'px'; };
 fitArt(); addEventListener('resize', fitArt);
 if (document.fonts) document.fonts.ready.then(fitArt);
