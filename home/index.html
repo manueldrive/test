@@ -58,6 +58,11 @@ h2{font:900 clamp(30px,4vw,48px)/1.05 'Playfair Display',serif;margin:12px 0 30p
 .plat.live em{color:#ff6b7a}
 .phones{margin-top:22px;display:flex;align-items:center;gap:16px;padding:20px 22px;border:1px dashed rgba(216,195,165,.3);font:400 17px/1.45 'Playfair Display',serif;color:#d8d4cc}
 .phones svg{flex:none;width:34px;height:34px;stroke:#d02a3b;fill:none;stroke-width:1.6}
+.lroom{position:relative;padding:0;margin:40px 0 0}
+.lroom img{display:block;width:100%;height:clamp(320px,52vw,760px);object-fit:cover;object-position:center 40%}
+.lroom::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120c07 0%,rgba(18,12,7,0) 18%,rgba(18,12,7,0) 55%,rgba(18,12,7,.9) 92%,#120c07 100%)}
+.lroomcap{position:absolute;left:0;right:0;bottom:6%;z-index:1;text-align:center}
+.lroomcap h2{margin:10px 0 0;text-shadow:0 6px 20px rgba(0,0,0,.6)}
 footer{padding:40px 28px 60px;text-align:center;font:400 15px 'Playfair Display',serif;color:rgba(216,195,165,.5);border-top:1px solid rgba(216,195,165,.1)}
 footer .lg{display:inline-block;zoom:.45;margin-bottom:8px}
 @media (max-width:820px){.steps,.plats{grid-template-columns:1fr 1fr}.cases{grid-template-columns:1fr}.case.big{min-height:320px}.nav .links a:not(.btn){display:none}}
@@ -161,6 +166,7 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
     <p>Gather 2 to 6 detectives around one screen. Read the files, turn the evidence over, pin it all to the board and pull the threads together, then accuse.</p>
     <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn" href="#play">Where to play</a></div>
     <small>Free to try in your browser. Phones join with a code, no app needed.</small></div></header>
+<section class="lroom"><img src="livingroom.jpg" alt="Friends on a couch at night, phones in hand, the Red Thread murder board on the TV"><div class="lroomcap"><div class="kick" style="color:#ff6b7a">GAME NIGHT</div><h2>Your living room.<br>Your crime scene.</h2></div></section>
 <section id="how"><div class="wrap"><div class="kick">HOW IT WORKS</div><h2>One board. Everyone's phone.</h2>
   <div class="steps"><div class="step"><b>01</b><h3>Open the board</h3><p>Put Red Thread on the biggest screen in the room: a TV, a laptop, a projector. Pick a case.</p></div>
     <div class="step"><b>02</b><h3>Join with your phone</h3><p>Scan the code on screen. Your phone becomes your case file: documents, photos and evidence you can turn in 3D.</p></div>
