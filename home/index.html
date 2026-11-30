@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Red Thread · A murder mystery party game</title>
+<title>Red Thread · Follow the thread. Find the killer.</title>
 <meta name="description" content="A murder mystery party game for 2–6 detectives. Every clue on your phone. Every connection on the big screen.">
 <link rel="icon" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,67 @@ footer{padding:40px 28px 60px;text-align:center;font:400 15px 'Playfair Display'
 footer .lg{display:inline-block;zoom:.45;margin-bottom:8px}
 @media (max-width:820px){.steps,.plats{grid-template-columns:1fr 1fr}.cases{grid-template-columns:1fr}.case.big{min-height:320px}.nav .links a:not(.btn){display:none}}
 @media (max-width:520px){.steps,.plats{grid-template-columns:1fr}.hero{padding:16px 10px 0}}
+
+h1 em,h2 em{font-style:normal;color:#ff3b4e}
+.btn.ghost{background:transparent;color:#F2EEE6!important;border:1.5px solid rgba(242,238,230,.7)}
+/* hero photo */
+.top{position:relative;min-height:min(94vh,62vw);display:flex;align-items:flex-end;overflow:hidden}
+.topimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,7,.35) 0%,rgba(18,12,7,0) 28%,rgba(18,12,7,.7) 60%,#120c07 100%)}
+.topin{position:relative;z-index:1;width:100%;max-width:1200px;margin:0 auto;padding:0 28px 64px;text-align:center}
+.topin h1{font:900 clamp(44px,7vw,96px)/1 'Playfair Display',serif;margin:14px 0 18px;text-shadow:0 8px 30px rgba(0,0,0,.6)}
+.topin p{font:italic 400 clamp(18px,2vw,24px)/1.45 'Playfair Display',serif;color:#e4ddd2;max-width:680px;margin:0 auto 30px}
+.topin .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.topin small{display:block;margin-top:16px;font:400 15px 'Playfair Display',serif;color:rgba(216,195,165,.75)}
+/* how it plays: phones on a thread */
+.flow{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding-top:34px}
+.fthr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+.fthr path{fill:none;stroke:#ff3b4e;stroke-width:4;stroke-linecap:round}
+.pf{position:relative;width:78%;margin:0 auto 22px;aspect-ratio:585/1266;border-radius:28px;background:#0d0d0f;padding:7px;box-shadow:0 26px 50px rgba(0,0,0,.6),inset 0 0 0 2px #2c2c30}
+.pf img{display:block;width:100%;height:100%;object-fit:cover;border-radius:22px}
+.fs:nth-child(odd) .pf{transform:rotate(-2deg)}.fs:nth-child(even) .pf{transform:rotate(2deg)}
+.pin2{position:absolute;left:50%;top:-10px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 0 3px #141414,inset -4px -4px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.35),0 6px 8px rgba(0,0,0,.5);z-index:3}
+.fs b{display:block;font:800 30px Cinzel,serif;color:#d02a3b}
+.fs h3{font:900 24px 'Playfair Display',serif;margin:4px 0 8px}
+.fs p{margin:0;font:400 17px/1.5 'Playfair Display',serif;color:#cfc8bb}
+/* one screen, every phone */
+.dark{background:linear-gradient(180deg,#120c07,#1a0f0a 50%,#120c07)}
+.stagebox{position:relative;width:100%;aspect-ratio:1200/690}
+.stage{position:absolute;left:0;top:0;width:1200px;height:690px;transform-origin:0 0}
+.sthr{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+.tvset{position:absolute;left:300px;top:20px;width:600px;padding:12px 12px 20px;background:#0a0a0a;border-radius:10px;box-shadow:0 40px 80px rgba(0,0,0,.7),inset 0 0 0 2px #2a2a2a,0 0 120px rgba(255,170,90,.12)}
+.tvset img{display:block;width:100%;border-radius:3px}
+.sp{position:absolute;width:142px;aspect-ratio:585/1266;border-radius:20px;background:#0d0d0f;padding:5px;box-shadow:0 26px 40px rgba(0,0,0,.65),inset 0 0 0 2px #2c2c30;z-index:3}
+.sp img{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px}
+.sp .pin2{width:18px;height:18px;margin-left:-9px;top:-8px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.legend div{border-top:2px solid #d02a3b;padding-top:14px}
+.legend b{display:block;font:900 22px 'Playfair Display',serif;margin-bottom:6px}
+.legend span{font:400 17px/1.5 'Playfair Display',serif;color:#cfc8bb}
+/* feature tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{background:#1b130c;border:1px solid #3a2a1c;overflow:hidden}
+.tim{height:300px;overflow:hidden;background:#0d0d0f}
+.tim img{width:100%;height:100%;object-fit:cover;display:block}
+.tile h3{font:900 24px 'Playfair Display',serif;margin:20px 22px 8px}
+.tile p{margin:0 22px 24px;font:400 17px/1.5 'Playfair Display',serif;color:#cfc8bb}
+/* key art */
+.keyart{padding:120px 28px 70px;background:radial-gradient(ellipse at 30% 10%,#2a1c12,#120c07 70%)}
+/* accusation */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.simg{position:relative}
+.simg>img{display:block;width:100%;max-height:760px;object-fit:cover;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.vph{position:absolute;right:-80px;bottom:-44px;width:30%;aspect-ratio:585/1266;border-radius:24px;background:#0d0d0f;padding:6px;box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2c2c30;transform:rotate(5deg)}
+.vph img{display:block;width:100%;height:100%;object-fit:cover;border-radius:18px}
+.stxt p{font:400 19px/1.55 'Playfair Display',serif;color:#d8d0c4;margin:0 0 26px}
+.score{list-style:none;padding:0;margin:0;display:flex;gap:14px}
+.score li{flex:1;background:#1b130c;border:1px solid #3a2a1c;padding:16px;text-align:center}
+.score b{display:block;font:600 14px Cinzel,serif;letter-spacing:4px;color:#d8c3a5}
+.score span{font:900 34px 'Playfair Display',serif;color:#ff3b4e}
+/* closing */
+.last{padding-top:30px}
+.last .simg>img{max-height:720px}
+@media (max-width:820px){.top{display:block;min-height:0}.topimg{position:relative;display:block;height:78vw}.top::after{bottom:auto;height:78vw;background:linear-gradient(180deg,rgba(18,12,7,0) 55%,#120c07 100%)}.topin{margin-top:-36px;padding-bottom:40px}.topin h1{font-size:44px}.flow{grid-template-columns:1fr 1fr}.fthr{display:none}.legend,.tiles{grid-template-columns:1fr}.split{grid-template-columns:1fr}.vph{right:8px;bottom:-30px;width:30%}.last .simg{order:-1}}
 /* board pieces: the same look as the in-game murder board */
 .paper{background:#F2EEE6;color:#141414;padding:18px;font:12.5px/1.6 'IBM Plex Mono',monospace;box-shadow:0 14px 30px rgba(0,0,0,.6)}
 .paper h3{font:900 24px/1.1 'Playfair Display',serif;margin:4px 0 8px}
@@ -159,35 +220,68 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .board .cork{height:auto;aspect-ratio:1318/948}
 </style></head><body>
 <nav class="nav"><a class="mono" href="#top"><img src="../favicon.svg" alt="">RED THREAD</a>
-  <div class="links"><a href="#how">How it works</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
-<header class="hero" id="top"><div class="board"><div class="toplogo" id="toplogo"></div><div class="cork"><div id="art"></div></div></div>
-  <div class="wrap pitch"><div class="kick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
-    <h1>Every clue on your phone.<br>Every connection on the big screen.</h1>
-    <p>Gather 2 to 6 detectives around one screen. Read the files, turn the evidence over, pin it all to the board and pull the threads together, then accuse.</p>
-    <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn" href="#play">Where to play</a></div>
-    <small>Free to try in your browser. Phones join with a code, no app needed.</small></div></header>
-<section class="lroom"><img src="livingroom.jpg" alt="Friends on a couch at night, phones in hand, the Red Thread murder board on the TV"><div class="lroomcap"><div class="kick" style="color:#ff6b7a">GAME NIGHT</div><h2>Your living room.<br>Your crime scene.</h2></div></section>
-<section id="how"><div class="wrap"><div class="kick">HOW IT WORKS</div><h2>One board. Everyone's phone.</h2>
-  <div class="steps"><div class="step"><b>01</b><h3>Open the board</h3><p>Put Red Thread on the biggest screen in the room: a TV, a laptop, a projector. Pick a case.</p></div>
-    <div class="step"><b>02</b><h3>Join with your phone</h3><p>Scan the code on screen. Your phone becomes your case file: documents, photos and evidence you can turn in 3D.</p></div>
-    <div class="step"><b>03</b><h3>Pin, thread, accuse</h3><p>Three rounds to pin clues to the shared board and tie them together. Then everyone names the killer.</p></div></div></div></section>
-<section id="cases" style="padding-top:20px"><div class="wrap"><div class="kick">THE CASES</div><h2>A new house. A new body.</h2>
+  <div class="links"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
+
+<header class="top" id="top"><img class="topimg" src="img/hero.jpg" alt="Four friends on a couch at night, phones in hand, the Red Thread murder board on the TV">
+  <div class="topin"><div class="kick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
+    <h1>Follow the thread.<br><em>Find the killer.</em></h1>
+    <p>A murder mystery for 2–6 detectives. The evidence is on your phone. The murder board is on your TV. The killer is in the details.</p>
+    <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn ghost" href="#how">How it plays</a></div>
+    <small>Free in your browser. Phones join with a code, no app needed.</small></div></header>
+
+<section id="how"><div class="wrap"><div class="kick">HOW IT PLAYS</div><h2>Four steps from body to verdict.</h2>
+  <div class="flow" id="flow"><svg class="fthr" id="fthr"><path/></svg>
+    <div class="fs"><div class="pf"><span class="pin2"></span><img src="img/ph-brief.jpg" alt="The case briefing on a phone"></div><b>01</b><h3>Open the case</h3><p>Pick a mystery on the big screen. Everyone scans in with their phone.</p></div>
+    <div class="fs"><div class="pf"><span class="pin2"></span><img src="img/ph-ev3d.jpg" alt="A matchbox you can turn in 3D"></div><b>02</b><h3>Work the evidence</h3><p>Statements, letters, an inquest that doesn't add up. Turn the matchbox over in your hand.</p></div>
+    <div class="fs"><div class="pf"><span class="pin2"></span><img src="img/ph-board.jpg" alt="The shared murder board on a phone"></div><b>03</b><h3>Build the board</h3><p>Pin what matters. Tie the threads. Send a clue to the TV and the room leans in.</p></div>
+    <div class="fs"><div class="pf"><span class="pin2"></span><img src="img/ph-vote.jpg" alt="Naming the killer"></div><b>04</b><h3>Make the accusation</h3><p>Name the killer, the method and the motive. Get all three and the case is yours.</p></div>
+  </div></div></section>
+
+<section id="screens" class="dark"><div class="wrap"><div class="kick">ONE SCREEN. EVERY PHONE.</div><h2>Your clues stay in your hand.<br>The board belongs to everyone.</h2>
+  <div class="stagebox"><div class="stage" id="stage"><svg class="sthr" viewBox="0 0 1200 690" id="sthr"></svg>
+    <div class="tvset"><img src="img/tv.jpg" alt="The murder board on a TV"></div>
+    <div class="sp" style="left:40px;top:330px;transform:rotate(-7deg)"><span class="pin2"></span><img src="img/ph-doc.jpg" alt=""></div>
+    <div class="sp" style="left:230px;top:380px;transform:rotate(4deg)"><span class="pin2"></span><img src="img/ph-ev3d.jpg" alt=""></div>
+    <div class="sp" style="left:830px;top:380px;transform:rotate(-4deg)"><span class="pin2"></span><img src="img/ph-suspects.jpg" alt=""></div>
+    <div class="sp" style="left:1020px;top:330px;transform:rotate(7deg)"><span class="pin2"></span><img src="img/ph-files.jpg" alt=""></div>
+  </div></div>
+  <div class="legend"><div><b>On your phone</b><span>Your case file: every document, photo and piece of evidence, plus your own notes.</span></div>
+    <div><b>On the TV</b><span>The murder board, the clock and every thread the group ties.</span></div>
+    <div><b>Share to the room</b><span>Tap SHARE and the whole room sees what you're looking at, live.</span></div></div></div></section>
+
+<section id="feat"><div class="wrap"><div class="tiles">
+  <div class="tile"><div class="tim"><img src="img/ph-doc.jpg" alt="Helen's witness statement" style="object-position:50% 22%"></div><h3>Read between the lines</h3><p>Police statements, letters, a will. Every word was written by someone with something to hide.</p></div>
+  <div class="tile"><div class="tim"><img src="img/ph-ev3d.jpg" alt="A matchbox in 3D" style="object-position:50% 40%"></div><h3>Clues you can hold</h3><p>Spin the evidence, zoom in close. The detail that matters is easy to miss.</p></div>
+  <div class="tile"><div class="tim"><img src="img/ph-suspects.jpg" alt="Suspects and their alibis" style="object-position:50% 10%"></div><h3>Every alibi has a crack</h3><p>Four suspects, four stories. Only one of them is lying about the thing that counts.</p></div>
+</div></div></section>
+
+<section class="keyart"><div class="board"><div class="toplogo" id="toplogo"></div><div class="cork"><div id="art"></div></div></div></section>
+
+<section id="accuse"><div class="wrap split"><div class="simg"><img src="img/accuse.jpg" alt="A friend points across the table while another reads a witness statement"><div class="vph"><img src="img/ph-vote.jpg" alt=""></div></div>
+  <div class="stxt"><div class="kick">THE FINAL ROUND</div><h2>Point the finger.<br><em>Then prove it.</em></h2>
+    <p>When the clock runs out, everyone names who did it, how and why. Two points for each. Then the truth comes out.</p>
+    <ul class="score"><li><b>Who</b><span>+2</span></li><li><b>How</b><span>+2</span></li><li><b>Why</b><span>+2</span></li></ul></div></div></section>
+
+<section id="cases"><div class="wrap"><div class="kick">THE CASES</div><h2>Pick your poison.</h2>
   <div class="cases"><div class="case big"><i style="background-image:url(../img/cover-stoke-moran.jpg);filter:grayscale(1)"></i><div><div class="kick" style="font-size:11px">CASE 0221 · SURREY · 1883</div><b>The Speckled Band</b><p>A locked room. A dying word. A whistle in the night.</p></div></div>
     <div class="case"><i style="background-image:linear-gradient(135deg,hsl(210,20%,34%),hsl(210,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0222 · LONDON</div><b>The Red-Headed League</b><span class="soon">COMING SOON</span></div></div>
     <div class="case"><i style="background-image:linear-gradient(135deg,hsl(30,20%,34%),hsl(30,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0223 · DARTMOOR</div><b>The Hound of the Baskervilles</b><span class="soon">COMING SOON</span></div></div>
     <div class="case"><i style="background-image:linear-gradient(135deg,hsl(350,20%,34%),hsl(350,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0224 · CALAIS</div><b>Death on the Midnight Express</b><span class="soon">COMING SOON</span></div></div>
     <div class="case"><i style="background-image:linear-gradient(135deg,hsl(190,20%,34%),hsl(190,20%,12%))"></i><div><div class="kick" style="font-size:11px">CASE 0225 · CORNWALL</div><b>The Last Light at Gull Rock</b><span class="soon">COMING SOON</span></div></div></div></div></section>
-<section id="play" style="padding-top:20px"><div class="wrap"><div class="kick">WHERE TO PLAY</div><h2>Put the board on any screen.</h2>
+
+<section id="play" style="padding-top:20px"><div class="wrap"><div class="kick">WHERE TO PLAY</div><h2>Bring the board anywhere.</h2>
   <div class="plats">
-    <a class="plat live" href="../tv/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><b>Web browser</b><span>Any laptop or computer. Cast it to your TV.</span><em>PLAY NOW →</em></a>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/></svg><b>Fire TV</b><span>The board, right on your TV.</span><em>COMING SOON</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M12 9v5M9.5 11.5h5"/></svg><b>Android TV &amp; Google TV</b><span>The board, right on your TV.</span><em>COMING SOON</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>iPhone &amp; Android</b><span>Phones join in the browser. Store apps are planned.</span><em>JOIN IN BROWSER</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M10 9l4 2.5-4 2.5z"/></svg><b>Roku</b><span>Planned once the board takes off.</span><em>LATER</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg><b>Nintendo Switch</b><span>Planned once the board takes off.</span><em>LATER</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/><circle cx="12" cy="11.5" r="2.5"/></svg><b>Apple TV</b><span>Planned once the board takes off.</span><em>LATER</em></div>
-    <div class="plat"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Somewhere else?</b><span>Tell us where you want to play.</span><em>LET US KNOW</em></div></div>
-  <div class="phones"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div>Whatever screen holds the board, every detective plays on their own phone. Scan the code, type a name, and you're on the case.</div></div></div></section>
+    <a class="plat live" href="../tv/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><b>Web browser</b><span>Any laptop. Cast it to the TV.</span><em>PLAY NOW →</em></a>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/></svg><b>Fire TV</b><span>The board, built in.</span><em>COMING SOON</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M12 9v5M9.5 11.5h5"/></svg><b>Android TV &amp; Google TV</b><span>The board, built in.</span><em>COMING SOON</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>iPhone &amp; Android</b><span>Join in the browser today. Apps on the way.</span><em>JOIN IN BROWSER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8M10 9l4 2.5-4 2.5z"/></svg><b>Roku</b><span>On the list.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg><b>Nintendo Switch</b><span>On the list.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="1"/><path d="M8 21h8"/><circle cx="12" cy="11.5" r="2.5"/></svg><b>Apple TV</b><span>On the list.</span><em>LATER</em></div>
+    <div class="plat"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Somewhere else?</b><span>Tell us where you play.</span><em>LET US KNOW</em></div></div></div></section>
+
+<section class="last"><div class="wrap split"><div class="stxt"><div class="kick">YOUR MOVE</div><h2>Your TV is waiting.<br><em>So is the killer.</em></h2><p>Open Red Thread on the biggest screen in the room, pick a case and hand out the phones.</p><a class="btn red" href="../tv/">Play now</a></div><div class="simg"><img src="img/pov.jpg" alt="A hand holding a phone with a clue on it, the murder board on the TV behind"></div></div></section>
+
 <footer><div class="lg" id="flogo"></div><div>Red Thread · A murder mystery party game for 2–6 detectives</div></footer>
 <script src="logo.js"></script>
 <script>
@@ -219,13 +313,27 @@ document.getElementById('art').innerHTML=`<svg class="thr" viewBox="0 0 ${W} ${H
   return `<div class="it" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg)">${c?`<span class="tack" style="background:${c}"></span>`:''}${inner}</div>`}).join('');
 /* threads are tied one by one when the page opens: each drops from taut and swings to rest */
 const TS=ties.map(([a,b],i)=>{const A=pos[a],B=pos[b];return{A,B,r:rest(A,B),c:[(A[0]+B[0])/2,(A[1]+B[1])/2],v:[0,0],t0:500+i*260,on:false};});
-const paths=[...document.querySelectorAll('#art path')], t00=performance.now();
-(function step(now){let moving=false;TS.forEach((s,i)=>{const p=paths[i];if(now-t00<s.t0){p.setAttribute('d','');moving=true;return;}
+const paths=[...document.querySelectorAll('#art path')]; let t00=0;
+function step(now){let moving=false;TS.forEach((s,i)=>{const p=paths[i];if(now-t00<s.t0){p.setAttribute('d','');moving=true;return;}
   for(const j of[0,1]){s.v[j]=(s.v[j]+(s.r[j]-s.c[j])*.09)*.86;s.c[j]+=s.v[j];if(Math.abs(s.v[j])>.05||Math.abs(s.r[j]-s.c[j])>.3)moving=true;}
-  p.setAttribute('d',`M${s.A[0]} ${s.A[1]} Q${s.c[0].toFixed(1)} ${s.c[1].toFixed(1)} ${s.B[0]} ${s.B[1]}`);});if(moving)requestAnimationFrame(step);})(t00);
+  p.setAttribute('d',`M${s.A[0]} ${s.A[1]} Q${s.c[0].toFixed(1)} ${s.c[1].toFixed(1)} ${s.B[0]} ${s.B[1]}`);});if(moving)requestAnimationFrame(step);}
+paths.forEach(p=>p.setAttribute('d',''));
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();t00=performance.now();requestAnimationFrame(step);}},{threshold:.3}).observe(document.querySelector('.keyart'));
 document.getElementById('flogo').innerHTML = logo();
 document.getElementById('toplogo').innerHTML = logo();
-const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; const tl = document.getElementById('toplogo'); tl.style.zoom = Math.max(.42, c.clientWidth / 1318 * 1.25); document.querySelector('.hero').style.paddingTop = (tl.getBoundingClientRect().height * .62 + 24) + 'px'; };
+const fitArt = () => { const c = document.querySelector('.board .cork'), a = document.getElementById('art'); a.style.transform = `scale(${c.clientWidth / 1318})`; const tl = document.getElementById('toplogo'); tl.style.zoom = Math.max(.42, c.clientWidth / 1318 * 1.25); document.querySelector('.keyart').style.paddingTop = (tl.getBoundingClientRect().height * .62 + 40) + 'px'; };
 fitArt(); addEventListener('resize', fitArt);
 if (document.fonts) document.fonts.ready.then(fitArt);
+/* how-it-plays thread and the one-screen diagram: pinned threads with the same hang as the game */
+const hang=(A,B)=>{const[qx,qy]=rest(A,B);return `M${A[0]} ${A[1]} Q${qx} ${qy} ${B[0]} ${B[1]}`;};
+function drawFlow(){const f=document.getElementById('flow'),svg=document.getElementById('fthr');if(!f||getComputedStyle(svg).display==='none')return;const fb=f.getBoundingClientRect();
+  const P=[...f.querySelectorAll('.pin2')].map(p=>{const r=p.getBoundingClientRect();return[r.left+r.width/2-fb.left,r.top+r.height/2-fb.top];});
+  svg.setAttribute('viewBox',`0 0 ${fb.width} ${fb.height}`);let d='';for(let i=1;i<P.length;i++)d+=hang(P[i-1],P[i])+' ';svg.querySelector('path').setAttribute('d',d);}
+function drawStage(){const box=document.querySelector('.stagebox'),st=document.getElementById('stage');st.style.transform=`scale(${box.clientWidth/1200})`;
+  const k=box.clientWidth/1200,sb=st.getBoundingClientRect(),loc=e=>{const r=e.getBoundingClientRect();return[(r.left+r.width/2-sb.left)/k,(r.top+r.height/2-sb.top)/k];};
+  const tv=document.querySelector('.tvset').getBoundingClientRect(),T=[[(tv.left-sb.left)/k+60,(tv.bottom-sb.top)/k-30],[(tv.left-sb.left)/k+220,(tv.bottom-sb.top)/k-20],[(tv.right-sb.left)/k-220,(tv.bottom-sb.top)/k-20],[(tv.right-sb.left)/k-60,(tv.bottom-sb.top)/k-30]];
+  const cols=['#5AA9FF','#7CE38B','#FF8A3D','#FF3B4E'];
+  document.getElementById('sthr').innerHTML=[...st.querySelectorAll('.sp .pin2')].map((p,i)=>`<path d="${hang(loc(p),T[i])}" stroke="${cols[i]}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${T[i][0]}" cy="${T[i][1]}" r="9" fill="${cols[i]}" stroke="#141414" stroke-width="3"/>`).join('');
+  st.querySelectorAll('.sp .pin2').forEach((p,i)=>p.style.background=cols[i]);}
+const drawAll=()=>{drawFlow();drawStage();};drawAll();addEventListener('resize',drawAll);addEventListener('load',drawAll);if(document.fonts)document.fonts.ready.then(drawAll);
 </script></body></html>
