@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /play/
+Disallow: /tv/
+Disallow: /simulate/
+Disallow: /evidence/
+
+Sitemap: https://playredthread.com/sitemap.xml

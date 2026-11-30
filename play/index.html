@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Thread · Play</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@500;700;800&family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=UnifrakturMaguntia&family=Homemade+Apple&family=Mrs+Saint+Delafield&family=Cinzel:wght@600;800&family=Old+Standard+TT:ital@0;1&display=swap">
+<style>
+/* VOICE: a noir party game, tense but playful
+   IDEA: a case file passed around a table; the murder board is the shared heart
+   PICTURE: each screen is the working game itself (lobby, files, board, lineup)
+   COLOUR and TYPE: black, smoke, paper white; red string, amber lamp light, one colour per player; Playfair italic, Plex Mono, Inter
+   LAYOUT: phone column with a bottom tab bar during play */
+:root{color-scheme:dark;--bg:#0B0B0D;--panel:#151518;--line:#34343A;--ink:#ECE8DF;--mute:#A3A3AA;--red:#FF3B4E;--btn:#E3263A;--amber:#FFC23D;--paper:#ECE8DF;--pink:#141414}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050506}
+body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+a{color:inherit}
+#app{position:relative;width:100%;max-width:440px;height:100svh;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 16px 16px;overflow-y:auto;min-height:0}
+.serif{font-family:'Playfair Display',serif}.mono{font-family:'IBM Plex Mono',monospace}
+h1,h2,h3{margin:0}
+.big{font:italic 900 64px/.92 'Playfair Display',serif;letter-spacing:-2px}
+.big span{color:var(--red)}
+.lbl{font:12px 'IBM Plex Mono',monospace;letter-spacing:3px;color:var(--mute)}
+.amber{color:var(--amber)}
+.noir{position:relative;background:radial-gradient(ellipse at 50% 38%,#26262b 0%,#0b0b0d 62%)}
+.noir::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 16px,transparent 16px 34px),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%)}
+.noir>*{position:relative}
+.cz{font-family:Cinzel,serif;font-weight:800;letter-spacing:4px}
+.kick{font:700 12px 'Playfair Display',serif;letter-spacing:4px;color:#BDB8AE}
+.back{width:44px;height:44px;border:1px solid #3a3a40;background:rgba(11,11,13,.6);border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.hhead{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px}
+.hhead .back{position:absolute;left:0;top:0;z-index:3}
+.hlogo{zoom:.42;pointer-events:none}
+.hlogo .tblock{margin-top:0!important}
+.hhead .kick.hk{text-align:center;margin-top:14px}
+.hhead{margin-bottom:6px}
+.mini{display:flex;flex-direction:column;align-items:flex-start;font:900 19px/.92 'Playfair Display',serif;letter-spacing:.5px;margin-top:3px}.mini span{color:#F2EEE6;text-shadow:1px 1px 0 #a19c92,2px 2px 0 #68655d,3px 3px 0 #33312c,4px 6px 8px rgba(0,0,0,.8)}.mini span+span{color:var(--red);font-size:15px;margin-top:3px;letter-spacing:1px;text-shadow:1px 1px 0 #b72535,2px 2px 0 #821a26,3px 3px 0 #501017,4px 6px 8px rgba(0,0,0,.8)}
+.kick.hk{font:600 11px Cinzel,serif;letter-spacing:5px}
+.cbtn{min-height:58px;width:100%;border:0;background:#F2EEE6;color:#0b0b0d;font:900 17px 'Playfair Display',serif;letter-spacing:4px;display:flex;align-items:center;justify-content:center}
+.cbtn:disabled{background:#2a2a2e;color:#8a8a90;cursor:default}
+.ticket{position:relative;background:#F2EEE6;color:#0b0b0d;padding:16px 18px 14px;text-align:center;box-shadow:0 18px 36px rgba(0,0,0,.7);transform:rotate(-1.2deg);-webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket .rc{font:900 64px/1.15 'Playfair Display',serif;margin-bottom:2px;letter-spacing:14px;margin-right:-14px}
+.ticket small{display:block;font:400 14px 'Playfair Display',serif;color:#4A4740}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #4a4a50}
+.seg button{background:none;border:0;min-height:64px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#BDB8AE}
+.seg button+button{border-left:1px solid #4a4a50}
+.seg button b{font:900 15px 'Playfair Display',serif;letter-spacing:2px;color:inherit}
+.seg button small{font:400 12px 'Playfair Display',serif}
+.seg button[aria-pressed=true]{background:#F2EEE6;color:#0b0b0d}
+.det{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid #2c2c31}
+.det .pin{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.6)}
+.det b{font:900 21px 'Playfair Display',serif}
+.det em{margin-left:auto;font:700 11px 'Playfair Display',serif;letter-spacing:3px;font-style:normal;color:#8f8f96}
+.det.open{color:#6f6f76}.det.open .pin{background:none;border:1.5px dashed #5a5a60;box-shadow:none}
+.boxes{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.boxes span{height:82px;border:1.5px solid #6b6b72;background:rgba(11,11,13,.7);display:flex;align-items:center;justify-content:center;font:900 52px 'Playfair Display',serif;color:#F2EEE6}
+.boxes span.on{border-color:#F2EEE6;box-shadow:0 0 0 1px #F2EEE6}
+.boxes input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;text-transform:uppercase}
+.field{width:100%;min-height:56px;background:rgba(11,11,13,.7);border:1.5px solid #6b6b72;color:#F2EEE6;font:900 24px 'Playfair Display',serif;padding:0 14px}
+.field:focus{outline:none;border-color:#F2EEE6}
+.tipC{flex:none;padding:6px 0 4px;height:214px;display:flex;flex-direction:column}
+.tCrow{display:flex;align-items:center;margin-bottom:14px}
+.tCrow i{flex:1;height:2px;background:#3a3a40}
+.tCpin{padding:0;cursor:pointer;position:relative;width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:900 13px 'Playfair Display',serif;color:#F2EEE6;border:1.5px solid #3a3a40;background:#3a3a40}
+.tCpin::after{content:"";position:absolute;inset:-8px}
+.tCpin:not(.on):hover{border-color:#F2EEE6;color:#F2EEE6}
+.tCpin.done{}
+.tCpin.on{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 0 14px rgba(255,59,78,.6)}
+.tCrow .tCpin.done+i{background:var(--red);box-shadow:0 0 6px rgba(255,59,78,.6)}
+.tipC h3{font:900 30px/1.02 'Playfair Display',serif;margin:0 0 6px;color:#F2EEE6}
+.tipC p{margin:0;font:400 16px/1.45 'Playfair Display',serif;color:#BDB8AE;flex:1}
+.tipC button{align-self:flex-start;margin-top:8px;background:none;border:0;padding:8px 0;font:600 12px Cinzel,serif;letter-spacing:3px;color:var(--red);text-transform:uppercase;cursor:pointer}
+.tipA{position:relative;flex:none;margin-top:8px;height:232px;display:flex;flex-direction:column;background:#F2EEE6;color:#0b0b0d;padding:22px 18px 16px;transform:rotate(-1.2deg);box-shadow:0 16px 30px rgba(0,0,0,.65);background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(90,140,200,.25) 25px 26px),linear-gradient(180deg,transparent 0 40px,rgba(255,59,78,.5) 40px 41.5px,transparent 41.5px);font-family:'Special Elite',monospace}
+.tpin{position:absolute;left:50%;top:-8px;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.6)}
+.tAhead{display:flex;justify-content:space-between;align-items:center;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#4A4740}
+.tAhead button{background:none;border:0;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#b3202e;padding:10px 0 10px 16px;margin:-10px 0}
+.tipA h3{font:24px/1.1 'Special Elite',monospace;margin:12px 0 4px;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+.tipA p{margin:0;font:15px/26px 'Special Elite',monospace;color:#2e2c28;flex:1;overflow:hidden}
+.tdots{display:flex;gap:5px}.tdots i{width:7px;height:7px;border-radius:50%;background:#cfc8b8}.tdots i.on{background:var(--red)}
+.tnext{align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:40px;margin-top:6px;padding:0 14px;border:1.5px solid #0b0b0d;background:#0b0b0d;color:#F2EEE6;font:13px 'Special Elite',monospace;letter-spacing:2px;cursor:pointer}
+.tnext b{font:16px monospace;color:var(--red)}
+.tip{background:rgba(11,11,13,.72);color:#F2EEE6;padding:16px 18px;border:1px solid #3a3a40;border-left:3px solid var(--red)}
+.bf{scrollbar-width:none}
+.bftab{flex:none;overflow:visible;min-height:auto}.bftab .rv{animation:none;opacity:1;transform:none}.bftab .bfhero{height:230px}
+.bfsheet{margin:-18px -16px -18px;flex:none;overflow:visible;border-radius:12px 12px 0 0}.bfsheet .rv{animation:none;opacity:1;transform:none}.bfsheet .bfhero{height:240px}
+.bfhero{position:relative;height:min(46svh,380px);flex:none;overflow:hidden}
+.bfhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 40%;filter:grayscale(1) contrast(1.1) brightness(.85);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 45%,transparent 100%)}
+.bfhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.7) 0,transparent 25%,transparent 50%,rgba(11,11,13,.55) 80%,rgba(11,11,13,0) 100%)}
+.bftop{position:absolute;z-index:2;left:20px;right:20px;top:18px;display:flex;justify-content:space-between}
+.bftitle{position:absolute;z-index:2;left:20px;right:20px;bottom:10px}
+.bftitle h1{font:900 50px/.92 'Playfair Display',serif;letter-spacing:-1px;color:#F2EEE6;margin:6px 0 0;text-shadow:0 4px 22px rgba(0,0,0,.85)}
+.bfbody{position:relative;padding:14px 20px 24px;display:flex;flex-direction:column;gap:20px}
+.bfvic{display:flex;gap:18px;align-items:center}
+.polaroid{position:relative;margin:4px 0 0;flex:none;width:108px;background:#F2EEE6;padding:7px 7px 0;transform:rotate(-4deg);box-shadow:0 14px 26px rgba(0,0,0,.7)}
+.polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;filter:grayscale(1)}
+.polaroid figcaption{font:700 12px 'Playfair Display',serif;color:#0b0b0d;text-align:center;padding:6px 0 7px}
+.ppin{position:absolute;z-index:1;left:50%;top:-7px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:var(--red);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.6)}
+.bfvic h2{font:900 26px/1.05 'Playfair Display',serif;color:#F2EEE6;margin:4px 0 6px}
+.bfvic p{margin:0;font:400 15px/1.45 'Playfair Display',serif;color:#BDB8AE}
+.bffacts{list-style:none;margin:0;padding:0;border-top:1px solid #2c2c31}
+.bffacts li{display:flex;align-items:baseline;gap:12px;min-height:46px;border-bottom:1px solid #2c2c31;padding-top:12px}
+.bffacts b{width:76px;flex:none;font:700 11px 'Playfair Display',serif;letter-spacing:3px;color:#8f8f96;text-transform:uppercase}
+.bffacts span{font:900 19px 'Playfair Display',serif;color:#F2EEE6}
+.bfquote{margin:0;border-left:3px solid var(--red);padding:2px 0 2px 16px}
+.bfquote q{display:block;margin-top:6px;font:italic 900 30px/1.08 'Playfair Display',serif;color:#F2EEE6;quotes:"“" "”"}
+.bfnext{display:flex;gap:14px;align-items:center;background:rgba(11,11,13,.72);border:1px solid #3a3a40;padding:12px}
+.bfnext img{width:58px;height:58px;flex:none;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:50%;border:2px solid #B48CFF}
+.bfnext p{margin:0;font:400 15px/1.45 'Playfair Display',serif;color:#BDB8AE}.bfnext b{color:#F2EEE6}.bfnext em{color:#F2EEE6;font-style:italic;font-weight:700}
+.bfask{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bfask span{min-height:58px;display:flex;align-items:center;justify-content:center;border:1.5px solid #F2EEE6;font:900 20px 'Playfair Display',serif;letter-spacing:4px;color:#F2EEE6}
+.bfrules{margin:-6px 0 0;font:400 14px/1.45 'Playfair Display',serif;color:#8f8f96;text-align:center}
+.rvl{scrollbar-width:none}
+.rv{opacity:0;transform:translateY(14px);animation:rvIn .7s cubic-bezier(.2,.7,.2,1) var(--d,0s) forwards}
+@keyframes rvIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rv{animation:none;opacity:1;transform:none}.gstamp{animation:none!important;opacity:.92}}
+.rhero{position:relative;height:min(78svh,620px);flex:none;overflow:hidden}
+.rhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:grayscale(1) contrast(1.15) brightness(.82);-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,#000 50%,transparent 100%)}
+.rhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.75) 0,transparent 22%,transparent 50%,rgba(11,11,13,.55) 80%,rgba(11,11,13,0) 100%)}
+.rtop{position:absolute;z-index:2;left:20px;right:20px;top:18px;display:flex;justify-content:space-between}
+.rname{position:absolute;z-index:2;left:20px;right:20px;bottom:18px}
+.rname h1{font:900 46px/.95 'Playfair Display',serif;letter-spacing:-1px;margin:6px 0 8px;color:#F2EEE6;text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.rname p{margin:0;font:400 16px 'Playfair Display',serif;color:#d8d4cc}
+.gstamp{position:absolute;z-index:3;right:16px;top:36%;font:900 64px 'Playfair Display',serif;letter-spacing:6px;color:var(--red);border:5px solid var(--red);padding:4px 16px 0;transform:rotate(-12deg);opacity:0;background:rgba(11,11,13,.25);text-shadow:0 0 18px rgba(255,59,78,.5);animation:gStamp .45s cubic-bezier(.3,1.6,.5,1) 1.1s forwards;box-shadow:inset 0 0 0 2px rgba(255,59,78,.35)}
+@keyframes gStamp{0%{opacity:0;transform:rotate(-12deg) scale(2.4)}100%{opacity:.92;transform:rotate(-12deg) scale(1)}}
+.rbody{position:relative;padding:8px 18px 28px;display:flex;flex-direction:column;gap:14px}
+.beat{border-left:3px solid var(--red);padding:4px 0 4px 14px}
+.beat .bk{font:700 12px 'Playfair Display',serif;letter-spacing:4px;color:#8f8f96}
+.beat .ba{font:900 28px/1.05 'Playfair Display',serif;color:#F2EEE6;margin-top:2px}
+.beat .bn{font:400 15px/1.4 'Playfair Display',serif;color:#BDB8AE;margin-top:4px}
+.rpin{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
+.rpin.miss{background:none;border:1.5px solid var(--c);box-shadow:none;opacity:.6}
+.rcount{font:400 13px 'Playfair Display',serif;color:#8f8f96;margin-left:4px}
+.rsnake{margin:12px -18px 0;position:relative}
+.rsnake img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.1)}
+.rsnake figcaption{position:relative;margin:-90px 18px 0;background:rgba(11,11,13,.86);border:1px solid #3a3a40;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
+.rsnake q{font:italic 900 26px/1.1 'Playfair Display',serif;color:#F2EEE6;quotes:"“" "”"}
+.rsnake p{margin:0;font:400 15px/1.45 'Playfair Display',serif;color:#BDB8AE}
+.rh{font:900 26px 'Playfair Display',serif;color:#F2EEE6;margin:18px 0 0}
+.rchain{list-style:none;margin:0;padding:0 0 0 0;position:relative;display:flex;flex-direction:column;gap:14px}
+.rchain::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:3px;background:var(--red);box-shadow:0 0 8px rgba(255,59,78,.6)}
+.rchain li{position:relative;display:flex;gap:14px;align-items:center}
+.rchain img{width:64px;height:64px;flex:none;object-fit:cover;border:2px solid #F2EEE6;filter:grayscale(.4);box-shadow:0 8px 16px rgba(0,0,0,.6);background:#1c1c20}
+.rchain li>div{display:flex;flex-direction:column;gap:1px}
+.rchain b{font:900 18px/1.15 'Playfair Display',serif;color:#F2EEE6}
+.rchain p{margin:0;font:400 14px/1.4 'Playfair Display',serif;color:#BDB8AE}
+.rnext{margin:6px 0 0;font:italic 700 17px/1.4 'Playfair Display',serif;color:#F2EEE6;border-top:1px solid #2c2c31;padding-top:14px}
+.rboard{border-top:1px solid #2c2c31}
+.rrow{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #2c2c31}
+.rrow .pin{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
+.rrow b{font:900 20px 'Playfair Display',serif;color:#F2EEE6}
+.rrank{width:18px;font:700 14px 'Playfair Display',serif;color:#8f8f96}
+.rbest{font:700 10px 'Playfair Display',serif;letter-spacing:2px;color:#0b0b0d;background:#F2EEE6;padding:3px 6px}
+.rpts{margin-left:auto;font:900 26px 'Playfair Display',serif;color:#F2EEE6}.rpts small{font-size:13px;color:#8f8f96}
+.rrow.top .rpts{color:var(--red)}
+.cases{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;margin-top:clamp(28px,6svh,64px)}
+@media (max-height:760px){.tblock{zoom:.82}}
+.ckick{display:flex;justify-content:space-between;padding:0 24px 10px;font:600 11px Cinzel,serif;letter-spacing:4px;color:#BDB8AE}
+.ckick span+span{letter-spacing:2px;color:#8f8f96}
+.ctrack{flex:1;min-height:300px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ctrack::-webkit-scrollbar{display:none}
+.ccard{position:relative;flex:none;width:min(76vw,300px);max-height:470px;scroll-snap-align:center;border:1.5px solid #F2EEE6;color:#F2EEE6;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 18px 34px rgba(0,0,0,.65);background:linear-gradient(180deg,rgba(11,11,13,.35) 0,rgba(11,11,13,0) 30%,rgba(11,11,13,.55) 55%,#0b0b0d 92%),var(--img,linear-gradient(165deg,hsl(var(--h) 14% 22%),#0b0b0d 70%)) 38% 50%/cover}
+.ccard.soon{border-color:#34343a;box-shadow:none}
+.ctop{position:relative;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.cno{font:600 10px Cinzel,serif;letter-spacing:4px;color:#d8d4cc}
+.cpin{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.6)}
+.csoon{font:600 9px Cinzel,serif;letter-spacing:3px;color:#F2EEE6;border:1px solid rgba(242,238,230,.6);padding:3px 6px 2px}
+.cghost{position:absolute;right:-10px;top:38%;font:900 120px 'Playfair Display',serif;color:rgba(242,238,230,.06);letter-spacing:-4px;line-height:1}
+.ctext{position:relative;padding:0 14px 14px;display:flex;flex-direction:column;gap:4px}
+.cwhere{font:600 10px Cinzel,serif;letter-spacing:3px;color:#BDB8AE}
+.ctext b{font:900 28px/1.02 'Playfair Display',serif;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+.cmeta{font:400 13px 'Playfair Display',serif;color:#BDB8AE}
+.ccard.soon .ctext b{color:#9a9aa0}
+.cbtns{display:grid;gap:8px;margin-top:10px}
+.cbtns .cbtn{min-height:50px;font-size:15px}
+.cbtn.ghostc{background:rgba(11,11,13,.6);color:#F2EEE6;border:1.5px solid #F2EEE6}
+.ccard.nope{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sw{display:flex;gap:12px}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset -3px -3px 0 rgba(0,0,0,.28)}
+.sw button[aria-pressed=true]{border-color:#F2EEE6;outline:2px solid #0b0b0d;outline-offset:-5px}
+.blinds{background:repeating-linear-gradient(-22deg,rgba(0,0,0,.6) 0 16px,transparent 16px 34px),radial-gradient(ellipse at 78% 8%,rgba(255,194,61,.28),transparent 55%),var(--bg)}
+.tag{position:relative;background:var(--paper);color:#141414;border-radius:6px;padding:14px 18px 14px 54px;transform:rotate(-1.5deg);box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.tag::before{content:"";position:absolute;left:18px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px #CFC9BC}
+.code{font:800 64px/1 Inter;letter-spacing:10px}
+.btn{min-height:60px;border:0;border-radius:4px;background:var(--btn);color:#fff;font-weight:800;letter-spacing:3px;font-size:16px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn.ghost{background:none;border:1px solid #6B6B72;color:var(--ink);letter-spacing:2px;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.list{border-top:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:56px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.opt[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 24px rgba(255,194,61,.15)}
+.opt b{font:italic 700 20px/1.05 'Playfair Display',serif}
+.opt small{color:var(--mute);font-size:12px;line-height:1.35}
+/* game shell */
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.top h2{font:italic 900 22px/1 'Playfair Display',serif}
+.timer{margin-left:auto;font:600 22px 'IBM Plex Mono',monospace;color:var(--amber);text-shadow:0 0 14px rgba(255,194,61,.45)}
+.timer.low{color:var(--red);text-shadow:0 0 14px rgba(255,59,78,.5)}
+.netbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:#141417;border:1px solid #3a3a40;border-radius:20px;padding:7px 14px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:1px;white-space:nowrap;color:#e9e5dc;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.netbar .spin{width:10px;height:10px;border-radius:50%;border:2px solid #FF3B4E;border-right-color:transparent;animation:nspin .8s linear infinite}
+@keyframes nspin{to{transform:rotate(360deg)}}
+.hbar{flex:none;display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 10px 0 12px;background:#08080a;border-bottom:1px solid #1d1d22;font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:1.5px;color:#55555c}
+.hbar>span{display:flex;align-items:center;gap:8px}
+.hbar img{width:18px;height:18px;border-radius:4px;opacity:.85}
+.hbar button{background:none;border:0;height:26px;padding:0 6px;font:inherit;letter-spacing:inherit;color:#6f6f77}
+.hbar button b{font-weight:400;margin-left:3px}
+.tvnav{position:fixed;left:1.4vw;bottom:1.3vh;z-index:30;display:flex;gap:10px;align-items:center;opacity:.28;transition:opacity .2s;font:600 clamp(10px,.62vw,13px) 'IBM Plex Mono',monospace;letter-spacing:2px;color:#cfcac0}
+.tvnav:hover,.tvnav:focus-within,.tvnav.open{opacity:1}
+.tvnav button{background:rgba(10,10,12,.7);border:1px solid #3a3a40;border-radius:3px;color:#e9e5dc;font:inherit;letter-spacing:inherit;padding:.55em 1em;cursor:pointer}
+.tvnav.open{background:rgba(10,10,12,.92);border:1px solid #3a3a40;border-radius:4px;padding:.6em .8em}
+.tvnav.open span{color:#FF3B4E;margin-right:6px}
+.skip{border:1px solid var(--line);background:none;border-radius:4px;height:32px;padding:0 8px;font:11px 'IBM Plex Mono',monospace;color:var(--mute)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:#0e0e10}
+.tabs button{background:none;border:0;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute);min-height:58px;position:relative}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--red)}
+.tabs .n{position:absolute;top:6px;right:22%;background:var(--amber);color:#141414;border-radius:999px;font:600 10px 'IBM Plex Mono',monospace;padding:0 5px}
+.lock{opacity:.45}
+.paper{background:var(--paper);color:#141414;padding:18px;font:12.5px/1.6 'IBM Plex Mono',monospace;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.paper h3{font:900 24px/1.1 'Playfair Display',serif;margin:4px 0 8px}
+.paper p{margin:0 0 10px}
+.paper .hdr{display:flex;justify-content:space-between;border-bottom:2px solid #141414;padding-bottom:6px;font-weight:600;font-size:11px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.ev .im{aspect-ratio:1;background:#1c1c20 center/cover;display:grid;place-items:center;filter:grayscale(.35)}
+.ev .cap{padding:8px 10px 10px;line-height:1.2}
+.ev .cap small{display:block;font:11px 'IBM Plex Mono',monospace;color:var(--mute)}
+.ev .cap b{font:700 16px 'Playfair Display',serif}
+.ev .d3{position:absolute;z-index:1;right:0;margin:8px;background:rgba(11,11,13,.8);border:1px solid #6b6b72;color:#ECE8DF;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:2px;padding:1px 6px}
+.evh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+.evlater{margin:-4px 0 4px;font-size:11px;color:var(--mute)}
+.ev .new{position:absolute;z-index:1;margin:8px;background:var(--amber);color:#141414;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:2px;padding:2px 6px}
+.sus{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;text-align:left;width:100%}
+.sus img{width:84px;height:104px;object-fit:cover;object-position:top;filter:grayscale(1)}
+.sus b{font:900 20px 'Playfair Display',serif}
+.sus p{margin:2px 0 0;font-size:13px;color:#cfcfd4;line-height:1.4}
+/* documents: each one its own physical object */
+.paper.form{background:#f3f1e8;font:13px/26px 'Special Elite',monospace;padding:16px 16px 44px 44px;position:relative}
+.paper.form::before{content:"";position:absolute;left:32px;top:0;bottom:0;width:1.5px;background:#d9898f}
+.paper.form .fhead{border:1.5px solid #2b2b2b;margin:0 0 6px;font:11px/1.4 Inter,sans-serif;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.paper.form .fhead div{padding:4px 6px;border-bottom:1px solid #2b2b2b}.paper.form .fhead div:nth-child(odd){border-right:1px solid #2b2b2b}
+.paper.form .fhead b{display:block;font-size:9px;letter-spacing:1px;color:#555}
+.paper.form .ftitle{font:700 12px Inter,sans-serif;letter-spacing:3px;text-align:center;line-height:26px}
+.paper.form p{margin:0}
+.paper.form .lined{background:repeating-linear-gradient(180deg,transparent 0 25px,#c3cee0 25px 26px);margin:0 -16px 0 -44px;padding:0 16px 0 44px}
+.paper.form .lined .sig{line-height:26px;font-size:30px;vertical-align:top}
+.sig{font:34px/1 'Mrs Saint Delafield',cursive;color:#1f3a7a}
+.bstamp{position:absolute;right:12px;bottom:8px;border:3px double #2c4fa3;color:#2c4fa3;border-radius:50%;width:80px;height:80px;display:grid;place-items:center;text-align:center;font:700 7.5px/1.35 Inter,sans-serif;letter-spacing:.2px;transform:rotate(-14deg);opacity:.75}
+.lined + .bstamp{position:relative;right:auto;bottom:auto;width:68px;height:68px;font-size:6.5px;margin:-58px 10px 6px auto}
+.paper.official{background:#ebe6d8;font:15px/1.5 'Cormorant Garamond',serif;color:#1d1a14;padding:18px 18px 16px;position:relative;border-top:6px solid #1d1a14}
+.paper.official .crest{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;text-align:center}
+.paper.official .crest b{font:700 13px 'Cormorant Garamond',serif;letter-spacing:2px}
+.paper.official .crest small{font:italic 13px 'Cormorant Garamond',serif}
+.paper.official table{font:14px 'Cormorant Garamond',serif;margin:6px 0 10px}.paper.official td{border-bottom:1px solid #b9b19c;padding:3px 4px}.paper.official td:first-child{font-variant:small-caps;letter-spacing:1px;width:38%;color:#5a5240}
+.paper.official p{margin:0 0 8px}
+.rstamp{display:inline-block;border:3px solid #b3202e;color:#b3202e;font:700 15px Inter,sans-serif;letter-spacing:4px;padding:3px 10px;transform:rotate(-5deg);opacity:.85}
+.paper.will{background:radial-gradient(ellipse at 50% 40%,#f2e5c2 30%,#dcc38c 100%);font:15px/1.55 'Cormorant Garamond',serif;color:#2a1d0e;padding:22px 22px 18px;position:relative;box-shadow:inset 0 0 0 6px #f0e2bd,inset 0 0 0 7px #8a6a3a,inset 0 0 0 10px #f0e2bd,inset 0 0 0 11px #8a6a3a,0 14px 30px rgba(0,0,0,.6)}
+.paper.will h3{font:32px/1.1 'UnifrakturMaguntia',serif;text-align:center;margin:6px 0 2px}
+.paper.will .of{text-align:center;font:italic 14px 'Cormorant Garamond',serif;margin-bottom:10px}
+.paper.will p{text-align:justify;margin:0 0 8px}
+.paper.will p.first::first-letter{float:left;font:700 50px/.8 'Cormorant Garamond',serif;padding:4px 6px 0 0;color:#7a1414}
+.paper.will .wit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;font:12px 'Cormorant Garamond',serif}
+.paper.will .wit div{border-top:1px solid #6a5030;padding-top:2px}
+.seal{position:absolute;right:18px;bottom:14px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#d2453f,#8a1411 70%);box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 0 0 6px rgba(0,0,0,.15);display:grid;place-items:center;font:italic 700 26px 'Cormorant Garamond',serif;color:#f1c7a8}
+.paper.letter{background:linear-gradient(180deg,transparent 49.6%,rgba(120,100,70,.18) 50%,transparent 50.6%),radial-gradient(circle at 88% 10%,transparent 26px,rgba(140,95,40,.22) 28px,rgba(140,95,40,.08) 33px,transparent 35px),#f7f1e3;font:14px/2 'Homemade Apple',cursive;color:#253463;padding:20px 20px 18px;transform:rotate(.8deg)}
+.paper.letter p{margin:0 0 6px}
+.paper.letter .date{text-align:right;font-size:12px;margin-bottom:6px}
+.paper.letter h3{font:16px/2 'Homemade Apple',cursive;margin:0}
+/* board */
+.board{position:relative;flex:1;min-height:380px;border:8px solid #4a2e1a;border-radius:4px;outline:1px solid #2a1a0e;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 26px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5);touch-action:none}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.board>svg path{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.55))}
+.board{--cw:84px}
+.bc{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));width:var(--cw);background:#ece5d4;color:#141414;padding:5px 5px 0;box-shadow:0 8px 16px rgba(0,0,0,.55);border:0;text-align:left;cursor:grab;touch-action:none;user-select:none;--fs:8.5px;font-size:var(--fs)}
+.bc img{display:block;width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;filter:grayscale(1);pointer-events:none}
+.bc .cap{display:block;font:600 1em/1.25 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#2a2620;padding:.45em .1em .6em}
+.bc .cap small{display:block;font:400 .92em 'IBM Plex Mono',monospace;letter-spacing:0;text-transform:none;color:#6a6255}
+.bc .pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.35);z-index:3}
+.bc.sel{outline:3px solid var(--amber);outline-offset:2px}
+/* victim: mourning band and stamp */
+.bc.vic{overflow:hidden}
+.bc.vic .band{position:absolute;right:-30%;top:9%;width:75%;height:9%;background:#111;transform:rotate(45deg)}
+.bc.vic .st{position:absolute;left:10%;top:52%;font:800 1.5em Cinzel,serif;letter-spacing:.2em;color:rgba(176,30,44,.88);border:2px solid rgba(176,30,44,.8);padding:0 .4em;transform:rotate(-8deg)}
+/* photos: glossy print, caption on the border */
+.bc.pol{width:calc(var(--cw)*1.15);background:#fafaf6}
+.bc.pol img{aspect-ratio:4/3;object-position:center}
+.bc.pol .cap{text-transform:none;font-weight:400;letter-spacing:0;color:#3a3630}
+.bc.pol .cap b{font-weight:600}
+/* evidence: photographed on a grey backdrop with a scale and a number card */
+.bc .shot{display:block;position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 40%,#e9e7e2,#b9b6ae 95%);overflow:hidden}
+.bc .shot img{position:absolute;left:12%;top:8%;width:76%;height:68%;object-fit:contain;aspect-ratio:auto;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.bc .shot img.flat{left:10%;width:80%;filter:grayscale(.2) drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.bc .ruler{position:absolute;left:3%;bottom:3.5%;width:60%;aspect-ratio:2/1;height:auto;background:url(img/scale.svg) 0 100%/contain no-repeat;border:0;pointer-events:none}
+.bc .num{position:absolute;right:7%;bottom:5%;background:#f2c230;color:#141414;font:700 1em Inter,sans-serif;padding:.1em .4em;border:1px solid #6a5410}
+/* documents: the real page, shrunk, bigger than the photos */
+.bc.docm{width:calc(var(--cw)*1.5);padding:0;background:none;box-shadow:none}
+.bc.docm .dwrap{display:block;position:relative;height:0;padding-bottom:133%;overflow:hidden;box-shadow:0 8px 16px rgba(0,0,0,.55);pointer-events:none}
+.bc.docm .dscale{position:absolute;left:0;top:0;width:358px;transform-origin:0 0}
+.bc.docm .dscale .paper{width:358px;max-width:none;margin:0}
+.bc.docm .clip{position:absolute;left:14%;top:-9px;width:9px;height:26px;border:2px solid #9aa0a6;border-radius:6px;border-bottom-color:transparent;z-index:2}
+/* player notes: a sticky note in the writer's colour */
+.bc.note{width:calc(var(--cw)*1.1);min-height:calc(var(--cw)*.95);background:var(--tint);padding:1.3em .9em 1.8em;font:400 calc(var(--fs)*1.25)/1.45 'Homemade Apple',cursive;color:#2a241a;overflow-wrap:anywhere}
+.bc.note .who{position:absolute;right:.7em;bottom:.5em;font:600 .62em Cinzel,serif;letter-spacing:.15em;color:rgba(0,0,0,.45)}
+.btools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:48px;font-weight:700;font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--red);color:#fff;background:#2a1418}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#3a3a42 0%,#141418 45%,#08080a 80%);animation:fade .25s}
+.stamp{border:4px solid var(--red);color:var(--red);font:600 34px 'IBM Plex Mono',monospace;letter-spacing:6px;padding:2px 14px;transform:rotate(-10deg);animation:stamp .35s cubic-bezier(.2,1.6,.5,1)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:15;background:#111114;border-top:1px solid var(--line);border-radius:12px 12px 0 0;padding:18px 16px 18px;max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:12px;animation:up .25s;box-shadow:0 -20px 40px rgba(0,0,0,.6)}
+.scrim{position:absolute;inset:0;z-index:14;background:rgba(0,0,0,.55)}
+.toast{position:absolute;left:12px;right:12px;top:64px;z-index:12;background:rgba(21,21,24,.96);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:center;animation:drop .25s}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40%);opacity:0}}@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+@keyframes stamp{from{transform:rotate(-10deg) scale(2.2);opacity:0}}
+.vote{scrollbar-width:none}
+.vtext{width:100%;resize:none;background:rgba(11,11,13,.7);border:1.5px solid #34343a;color:#F2EEE6;font:400 17px/1.4 'Playfair Display',serif;padding:10px 12px}
+.vtext:focus{outline:none;border-color:#F2EEE6}.vtext::placeholder{color:#6f6f76}
+.ck{gap:14px;scrollbar-width:none}
+.ckq{font:900 30px/1.08 'Playfair Display',serif;margin:0;color:#F2EEE6}
+.ckhint{margin:0;font:400 15px/1.45 'Playfair Display',serif;color:#BDB8AE}
+.ckopts{display:grid;gap:8px}.ckopts.two{grid-template-columns:1fr 1fr}
+.ckopts .q{min-height:52px;font-size:16px}
+.ckbar{height:4px;background:#2c2c31;position:relative;overflow:hidden;flex:none}.ckbar i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width 1s linear}
+.ckres{border:1.5px solid #34343a;background:rgba(11,11,13,.6);padding:14px 14px 12px}.ckres.ok{border-color:#5BD39A}
+.ckpts{font:900 44px/1 'Playfair Display',serif;color:#5BD39A}.ckpts.zero{color:#8f8f96}
+.ckwho{display:flex;flex-direction:column;border-top:1px solid #2c2c31}
+.ckwho div{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #2c2c31;font:900 18px 'Playfair Display',serif;color:#F2EEE6}
+.ckwho em{margin-left:auto;font:700 11px Cinzel,serif;letter-spacing:3px;font-style:normal}
+.ckdot{width:12px;height:12px;border-radius:50%;flex:none}
+.ths{display:flex;flex-direction:column;gap:12px}
+.thcard{border:1.5px solid #34343a;background:rgba(11,11,13,.6);padding:12px;display:flex;flex-direction:column;gap:10px}
+.thcard>.row b{font:900 19px 'Playfair Display',serif;color:#F2EEE6}
+.th{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;border-left:3px solid #4a4a50;padding-left:10px}
+.th.yes{border-left-color:#5BD39A}.th.no{border-left-color:var(--red)}
+.th q{font:400 italic 16px/1.35 'Playfair Display',serif;color:#F2EEE6;quotes:"“" "”"}
+.thm{grid-column:2;font:700 10px Cinzel,serif;letter-spacing:2px}.th.yes .thm{color:#5BD39A}.th.no .thm{color:var(--red)}
+.tho{grid-column:2;justify-self:start;margin-top:4px;min-height:34px;padding:0 10px;background:transparent;border:1px solid #4a4a50;color:#BDB8AE;font:700 10px Cinzel,serif;letter-spacing:2px;cursor:pointer}
+.tho[aria-pressed=true]{border-color:#F2EEE6;color:#F2EEE6}
+.rvdone .rv{animation:none!important;opacity:1!important;transform:none!important}.rvdone .gstamp{animation:none!important;opacity:.92}
+.vh{font:900 40px/1 'Playfair Display',serif;margin:0;color:#F2EEE6}
+.vstep{display:flex;align-items:center;gap:10px;margin-top:4px}
+.vnum{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:900 12px 'Playfair Display',serif;border:1.5px solid #4a4a50;color:#BDB8AE}
+.vnum.ok{background:var(--red);border-color:var(--red);color:#fff}
+.lineup{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 10px 12px;border:1px solid #2c2c31;background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(242,238,230,.09) 23px 24px),#111114}
+.lu{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#BDB8AE;cursor:pointer}
+.luimg{position:relative;display:block;width:100%;aspect-ratio:3/5.2;overflow:hidden;border:1.5px solid #34343a;background:#0b0b0d}
+.luimg img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;filter:grayscale(1) brightness(.62) contrast(1.05);transition:filter .2s}
+.lu .pl{margin-top:-18px;position:relative;min-width:24px;height:22px;display:flex;align-items:center;justify-content:center;background:#F2EEE6;color:#0b0b0d;font:900 13px 'Playfair Display',serif;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.lu b{font:900 15px 'Playfair Display',serif;line-height:1.1;text-align:center}
+.lu[aria-pressed=true] .luimg{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.lu[aria-pressed=true] .luimg img{filter:grayscale(.15) brightness(1)}
+.lu[aria-pressed=true] .pl{background:var(--c);color:#0b0b0d}
+.lu[aria-pressed=true] b{color:#F2EEE6}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{border:1.5px solid #34343a;background:rgba(11,11,13,.6);min-height:52px;padding:8px 12px;font:400 15px/1.25 'Playfair Display',serif;color:#d8d4cc;text-align:left;cursor:pointer}
+.q[aria-pressed=true]{border-color:#F2EEE6;background:#F2EEE6;color:#0b0b0d;font-weight:900}
+.q:disabled,.lu:disabled{cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font:11px 'IBM Plex Mono',monospace;color:var(--mute);letter-spacing:1px}
+.ok{color:#5BD39A}.no{color:var(--red)}
+.tvwrap{position:absolute;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px;gap:10px}
+.tv{aspect-ratio:16/9;width:100%;border:6px solid #4a2e1a;outline:1px solid #2a1a0e;border-radius:4px;position:relative;overflow:hidden}
+.tvcork{background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* show the room: one detective's 3D view, followed live on every other phone */
+#present{position:fixed;inset:0;z-index:60;background:#0b0b0d;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
+#present .phd{display:flex;align-items:center;gap:8px}
+#present .live{font:600 11px/1 Cinzel,'Old Standard TT',serif;letter-spacing:3px;color:#FF3B4E;display:flex;align-items:center;gap:6px}
+#present .live i{width:8px;height:8px;border-radius:50%;background:#FF3B4E;animation:livep 1.4s infinite}
+@keyframes livep{50%{opacity:.25}}
+#present h2{font:900 28px/1.05 'Playfair Display',serif;margin:0}
+#present .who{font:400 14px 'Playfair Display',serif;color:#BDB8AE;margin:0}
+#present iframe{flex:1;min-height:0;width:100%;border:0;border-radius:6px;background:#08080a;pointer-events:none}
+#present .pbtn{appearance:none;border:1.5px solid #F2EEE6;background:transparent;color:#F2EEE6;font:700 13px/1 'Old Standard TT',serif;letter-spacing:4px;padding:15px;border-radius:2px;cursor:pointer}
+#present.mini{inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;background:#141417;border:1px solid #2c2c32;border-radius:6px;padding:10px 12px;flex-direction:row;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#present.mini iframe,#present.mini h2,#present.mini .pbtn.pback,#present.mini .phd{display:none}
+#present.mini .who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF3B4E;margin-right:8px;vertical-align:1px;animation:livep 1.4s infinite}
+#present.mini .who{flex:1;font-size:13px;color:#F2EEE6}
+#present.mini .pbtn{padding:10px 12px;font-size:11px;letter-spacing:3px}
+#present:not(.mini) .pbtn.watch{display:none}
+.showing{display:flex;align-items:center;gap:8px;border:1px solid #FF3B4E;border-radius:4px;padding:10px 12px;font:400 13px/1.3 'Old Standard TT',serif;color:#F2EEE6}
+.showing i{width:8px;height:8px;flex:none;border-radius:50%;background:#FF3B4E;animation:livep 1.4s infinite}
+
+/* sheet actions on one row */
+.sfoot{position:sticky;bottom:-18px;margin:0 -16px -18px;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(17,17,20,0),#111114 18px)}
+.sbar{display:flex;gap:8px}
+.sbar .btn{min-height:54px;font-size:13px;letter-spacing:2px;padding:0 10px;width:auto;flex:1}
+.sbar .btn.pin{flex:1.5}
+.sbar .btn.live{border-color:#FF3B4E;color:#FF3B4E}
+.sbar .btn.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF3B4E;animation:livep 1.4s infinite}
+/* zoomable photo (pinch, scroll-wheel or double-tap) */
+.pz{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:4/3;background:#08080a;touch-action:none}
+.pz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-drag:none}
+.pz .zh{position:absolute;right:8px;bottom:8px;font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:1px;color:#BDB8AE;background:rgba(0,0,0,.55);padding:5px 7px;border-radius:3px;pointer-events:none}
+#present .pz{flex:none;width:100%;aspect-ratio:4/3;pointer-events:none;margin:auto 0}
+#present .pdoc{flex:1;min-height:0;overflow:hidden;border-radius:4px;display:flex;justify-content:center;align-items:flex-start}
+#present .pdoc .paper{width:358px;flex:none;box-sizing:border-box;transform-origin:top center}
+#present.mini .pz,#present.mini .pdoc{display:none}
+#present .pdesc{display:none}
+
+/* ---------- the TV board: a full-screen, watch-only view of the room ---------- */
+body.tvmode{overflow:hidden}
+.tvs{position:fixed;inset:0;display:grid;grid-template-columns:1fr clamp(260px,22vw,380px);gap:clamp(14px,1.6vw,28px);padding:clamp(14px,2vw,36px);background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 40% 30%,#26262b 0%,#0b0b0d 70%);color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
+.tvs .tvmain{display:flex;flex-direction:column;gap:clamp(10px,1.2vw,18px);min-height:0}
+.tvs .tvhead{display:flex;align-items:center;gap:18px}
+.tvs .tvhead h1{font:900 clamp(26px,2.6vw,48px)/1 'Playfair Display',serif;margin:0}
+.tvs .tvhead .kick{font-size:clamp(11px,.85vw,15px)}
+.tvs .timer{font:600 clamp(28px,3vw,56px)/1 'IBM Plex Mono',monospace;color:var(--amber);margin-left:auto}
+.tvs .timer.low{color:#FF3B4E}
+.tvs .board.tvb{flex:1;min-height:0;border-radius:8px}
+.tvb{--cw:clamp(110px,8.2vw,165px)}
+.tvb .bc{padding:7px 7px 0;cursor:default;--fs:clamp(10px,.72vw,14px)}
+.tvb .bc.docm{padding:0}
+.tvb .bc .pin{width:16px;height:16px;margin-left:-8px;top:-8px}
+.tvb #strs path{stroke-width:3.5px}
+.tvside{display:flex;flex-direction:column;gap:14px;min-height:0}
+.tvcode{background:#F2EEE6;color:#0b0b0d;text-align:center;padding:16px 14px 14px;transform:rotate(-1.2deg);box-shadow:0 18px 36px rgba(0,0,0,.7)}
+.tvcode .kick{color:#4A4740;font-size:clamp(10px,.75vw,13px)}
+.tvcode .rc{font:900 clamp(44px,4.4vw,84px)/1.05 'Playfair Display',serif;letter-spacing:.18em;margin-right:-.18em}
+.tvcode small{font:400 clamp(11px,.8vw,14px) 'Playfair Display',serif;color:#4A4740}
+.tvppl{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.tvp{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #2c2c32;border-radius:4px;background:rgba(20,20,23,.85);font:700 clamp(15px,1.15vw,22px) 'Playfair Display',serif}
+.tvp .pin{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d}
+.tvp .st{margin-left:auto;font:600 clamp(10px,.7vw,12px)/1 Cinzel,serif;letter-spacing:2px;color:#8f8f96}
+.tvp .st.ok{color:#7CE38B}
+.tvp.off{opacity:.4}
+.tvbig{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.tvbig h2{font:900 clamp(40px,5vw,96px)/1 'Playfair Display',serif;margin:0}
+.tvbig p{font:400 clamp(16px,1.4vw,26px)/1.4 'Playfair Display',serif;color:#BDB8AE;margin:0;max-width:40ch}
+.tvcover{width:min(70%,900px);aspect-ratio:16/9;object-fit:cover;filter:grayscale(1) contrast(1.05);box-shadow:0 30px 60px rgba(0,0,0,.7)}
+.tvlu{display:flex;gap:clamp(12px,1.4vw,26px);justify-content:center}
+.tvlu figure{margin:0;width:clamp(120px,11vw,210px)}
+.tvlu img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+.tvlu figcaption{font:900 clamp(16px,1.3vw,24px) 'Playfair Display',serif;margin-top:8px}
+.tvrank{display:flex;flex-direction:column;gap:8px;width:min(640px,90%)}
+.tvrank .tvp b{flex:1;text-align:left}
+.tvrank .pts{font:900 clamp(22px,1.8vw,34px) 'Playfair Display',serif}
+.tventer{position:fixed;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 50% 38%,#26262b 0%,#0b0b0d 62%);color:#F2EEE6}
+.tventer form{display:flex;flex-direction:column;align-items:center;gap:22px}
+.tventer input{font:900 72px/1 'Playfair Display',serif;letter-spacing:.3em;text-align:center;width:6ch;background:#F2EEE6;color:#0b0b0d;border:0;padding:10px 0 10px .3em;text-transform:uppercase}
+body.tvmode #present{inset:0;padding:clamp(18px,2vw,36px);display:grid;grid-template-columns:1fr minmax(260px,24vw);grid-template-rows:auto auto auto 1fr;column-gap:clamp(18px,2vw,36px);row-gap:12px}
+body.tvmode #present .phd,body.tvmode #present .who,body.tvmode #present h2,body.tvmode #present .pdesc{grid-column:2}
+body.tvmode #present .pdesc{display:block;margin:0;align-self:start;font:400 clamp(16px,1.3vw,24px)/1.45 'Playfair Display',serif;color:#BDB8AE}
+body.tvmode #present h2{font-size:clamp(30px,3vw,56px)}
+body.tvmode #present .who{font-size:clamp(16px,1.3vw,24px)}
+body.tvmode #present iframe,body.tvmode #present .pz,body.tvmode #present .pdoc{grid-column:1;grid-row:1/5;height:100%;margin:0}
+body.tvmode #present .pz{aspect-ratio:auto}
+body.tvmode #present .pz img{object-fit:contain}
+body.tvmode #present .pbtn{display:none}
+
+.tvqr{display:flex;align-items:center;gap:clamp(16px,2vw,36px)}
+.qr{background:#F2EEE6;padding:clamp(8px,.7vw,14px);line-height:0;box-shadow:0 18px 36px rgba(0,0,0,.7);transform:rotate(1.4deg)}
+.qr svg{width:100%;height:100%;display:block}
+.qr small{display:block;line-height:1.2;margin-top:6px;text-align:center;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:2px;color:#4A4740}
+
+.tvcases{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,1.6vh,22px)}
+.tvtrack{flex:1;min-height:0;display:flex;gap:clamp(12px,1.2vw,22px);align-items:stretch}
+.tvtrack .ccard{flex:1 1 0;min-width:0;width:auto;max-width:340px;max-height:none;scroll-snap-align:none}
+.tvtrack .ccard .ctext b{font-size:clamp(22px,1.9vw,36px)}
+.tvtrack .ccard .cmeta{font-size:clamp(12px,.9vw,16px)}
+.tvtrack .ccard.pick{box-shadow:0 0 0 3px #FF3B4E,0 24px 44px rgba(0,0,0,.7)}
+.tvtrack .ccard.dim{opacity:.35}
+.tvtop{display:flex;align-items:center;gap:22px}
+.tvtop .tblock{margin:0!important}
+.tvside .tvcode.qrside{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+.tvside .tvcode.qrside .qrw{width:min(100%,240px);line-height:0}
+.tvlink{background:none;border:0;padding:6px 0;color:#8f8f96;font:400 clamp(12px,.85vw,15px) 'Playfair Display',serif;text-decoration:underline;cursor:pointer;align-self:flex-start}
+
+/* TV join board: the case as a hero, other cases in a rail, joining as a pinned evidence tag */
+.tvh{position:fixed;inset:0;overflow:hidden;color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 clamp(16px,1.6vw,30px),transparent clamp(16px,1.6vw,30px) clamp(34px,3.4vw,64px)),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%),radial-gradient(ellipse at 40% 30%,#26262b 0%,#0b0b0d 70%)}
+.tvh .hart{position:absolute;left:0;top:0;width:73%;height:72%;background:var(--art) center 30%/cover;filter:grayscale(1) contrast(1.1)}
+.tvh .hshade{position:absolute;left:0;top:0;width:73%;height:72%;background:linear-gradient(90deg,#0b0b0d 0,rgba(11,11,13,.82) 34%,rgba(11,11,13,.15) 70%,rgba(11,11,13,.85) 100%),linear-gradient(0deg,#0b0b0d 0,transparent 30%)}
+.tvh .hlogo{position:absolute;left:4.2%;top:5.5%;zoom:.7}
+.tvh .hcopy{position:absolute;left:5%;top:30%;width:50%}
+.tvh .hcopy h1{font:900 clamp(56px,6vw,124px)/.95 'Playfair Display',serif;margin:1.4vh 0 1.8vh}
+.tvh .hcopy p{font:italic 400 clamp(18px,1.55vw,32px)/1.35 'Playfair Display',serif;color:#d8d4cc;margin:0 0 3.2vh}
+.tvh .hcopy .kick{font-size:clamp(11px,.8vw,16px)}
+.tvh .hrow{display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap}
+.tvh .hrow .cbtn{width:auto;min-height:0;padding:clamp(14px,1.1vw,22px) clamp(22px,1.8vw,36px);font-size:clamp(13px,.95vw,18px);letter-spacing:.35em}
+.tvh .hstatus{margin-top:2.4vh;font:400 clamp(14px,1.1vw,22px)/1.4 'Playfair Display',serif;color:#BDB8AE}
+.tvh .hrail{position:absolute;left:4.2%;right:29%;bottom:5.2%;display:flex;gap:1.15vw}
+.tvh .hrail>div{flex:1;min-width:0;height:18.5vh;border:1px solid #34343a;padding:1.7vh .95vw;display:flex;flex-direction:column;justify-content:space-between}
+.tvh .hrail .k{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tvh .hrail .k span:first-child{font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:.3em;color:#BDB8AE}
+.tvh .hrail .soonb{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;border:1px solid rgba(242,238,230,.5);padding:3px 7px 2px;color:#d8d4cc}
+.tvh .hrail small{display:block;font:600 clamp(8px,.58vw,11px) Cinzel,serif;letter-spacing:3px;color:#BDB8AE}
+.tvh .hrail b{font:900 clamp(15px,1.35vw,27px)/1.05 'Playfair Display',serif;color:#9a9aa0}
+.tvh .hrail>.on{border-color:#F2EEE6}.tvh .hrail .on b{color:#F2EEE6}
+.tvh .hside{position:absolute;right:3.6%;top:8.3%;width:22%;display:flex;flex-direction:column;bottom:4%}
+:is(.tvh,.tvs,.tvc) .etag{background:#F2EEE6;color:#0b0b0d;padding:2.8vh 1.6vw;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,0,.7);position:relative;text-align:center}
+:is(.tvh,.tvs,.tvc) .etag .tpin{position:absolute;left:50%;top:-10px;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs,.tvc) .etag .kick{color:#4A4740;font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs,.tvc) .etag .qrw{width:min(78%,290px);margin:1.8vh auto;line-height:0}
+:is(.tvh,.tvs,.tvc) .etag .rc{font:900 clamp(52px,5vw,100px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+:is(.tvh,.tvs,.tvc) .etag small{display:block;margin-top:.8vh;font:600 clamp(8px,.6vw,12px) Cinzel,serif;letter-spacing:3px;color:#4A4740}
+:is(.tvh,.tvs,.tvc) .seats{margin-top:4.2vh}
+:is(.tvh,.tvs,.tvc) .seats .kick{font-size:clamp(10px,.75vw,15px)}
+:is(.tvh,.tvs,.tvc) .seat{display:flex;align-items:center;gap:14px;font:700 clamp(17px,1.35vw,27px) 'Playfair Display',serif;padding:1.25vh 0;border-bottom:1px solid #2c2c32}
+:is(.tvh,.tvs,.tvc) .seat .pin{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0b0b0d,inset -3px -3px 0 rgba(0,0,0,.3)}
+:is(.tvh,.tvs,.tvc) .seat small{margin-left:auto;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:3px;color:#8f8f96}
+:is(.tvh,.tvs,.tvc) .seat.empty{color:#55555c;font:italic 400 clamp(15px,1.15vw,23px) 'Playfair Display',serif}
+:is(.tvh,.tvs,.tvc) .seat.empty .pin{background:none;box-shadow:inset 0 0 0 1.5px #55555c}
+:is(.tvh,.tvs,.tvc) .seat.off{opacity:.45}
+.tvh .tvlink{margin-top:auto}
+
+/* before hosting: a slim side panel, the case gets the room */
+.tvh.browse .hart,.tvh.browse .hshade{width:85%}
+.tvh.browse .hrail{right:17.5%}
+.tvh.browse .hside{width:12.5%;right:2.6%}
+.tvh.browse .etag{padding:2.2vh .9vw;transform:rotate(1.5deg)}
+.tvh.browse .etag .kick{font-size:clamp(9px,.62vw,12px);letter-spacing:.25em}
+.tvh.browse .etag p{font-size:clamp(12px,.82vw,16px)!important;margin:1vh 0!important}
+.tvh.browse #tvin{font-size:clamp(24px,2vw,40px)!important;letter-spacing:.18em!important;padding:8px 0 8px .18em!important}
+.tvh.browse .etag .cbtn{font-size:clamp(11px,.72vw,14px);letter-spacing:.25em;padding:12px!important}
+
+.tvh.browse .hart,.tvh.browse .hshade{width:100%}
+.tvh.browse .hshade{background:linear-gradient(90deg,#0b0b0d 0,rgba(11,11,13,.82) 30%,rgba(11,11,13,.1) 65%,rgba(11,11,13,.35) 100%),linear-gradient(0deg,#0b0b0d 0,transparent 30%)}
+.tvh.browse .hrail{right:4.2%}
+.tvcodelink{position:absolute;right:3.6%;top:5.5%;display:flex;align-items:center;gap:10px;font:400 clamp(12px,.8vw,15px) 'Playfair Display',serif;color:rgba(242,238,230,.45)}
+.tvcodelink button{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tvcodelink input{font:900 clamp(18px,1.3vw,26px)/1 'Playfair Display',serif;letter-spacing:.2em;width:5.2em;text-align:center;background:rgba(242,238,230,.08);border:1px solid rgba(242,238,230,.25);color:#F2EEE6;padding:6px 0 6px .2em;text-transform:uppercase}
+.tvcodelink .go{border:1px solid rgba(242,238,230,.35)!important;text-decoration:none!important;padding:7px 12px!important;letter-spacing:3px;font:600 clamp(10px,.65vw,12px) Cinzel,serif!important;color:#F2EEE6!important}
+
+/* landing: a Red Thread pitch slide, then the cases cycle on their own */
+.tvh .hcopy,.tvh .hart{animation:tvfade .7s ease both}
+@keyframes tvfade{from{opacity:0}to{opacity:1}}
+.tvh .hcopy{animation-name:tvrise}
+@keyframes tvrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brandart{position:absolute;animation:tvfade .9s ease both}
+.brandart .pol{position:absolute;width:clamp(120px,10vw,200px);background:#F2EEE6;padding:8px 8px 10px;box-shadow:0 18px 34px rgba(0,0,0,.7);color:#141414;font:900 clamp(12px,.95vw,18px)/1.1 'Playfair Display',serif;animation:drift 9s ease-in-out infinite alternate}
+.brandart .pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+.brandart .pol span{display:block;margin-top:6px}
+.brandart .pol small{display:block;font:500 clamp(8px,.55vw,11px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:2px}
+.brandart .pol i{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.brandart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
+.brandart svg path{stroke:#FF3B4E;stroke-width:3;fill:none;stroke-dasharray:1400;stroke-dashoffset:1400;animation:tie 2.4s ease forwards}
+@keyframes tie{to{stroke-dashoffset:0}}
+@keyframes drift{from{translate:0 0}to{translate:0 -8px}}
+.tvh .bsteps{display:flex;gap:2.2vw;margin:3.4vh 0 3.6vh}
+.tvh .bsteps div{max-width:15vw}
+.tvh .bsteps b{display:block;font:900 clamp(16px,1.25vw,25px)/1.15 'Playfair Display',serif;margin-top:.6vh}
+.tvh .bsteps small{display:block;font:400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#BDB8AE;margin-top:.6vh}
+.tvh .bsteps .n{font:600 clamp(10px,.7vw,13px) Cinzel,serif;letter-spacing:.3em;color:#FF3B4E}
+.tvdots{position:absolute;right:4.2%;bottom:calc(5.2% + 18.5vh + 2.2vh);display:flex;gap:8px}
+.tvdots span{width:26px;height:3px;background:rgba(242,238,230,.2)}
+.tvdots span.on{background:#FF3B4E}
+
+/* pre-host: left markets the game, right lists the cases */
+.tvs .pitch{position:relative;flex:1;min-height:0}
+.tvs .pitch .brandart{inset:16% 0 6% 46%}
+.tvs .pitch .pcopy{position:absolute;left:1%;top:27%;width:46%}
+.tvs .pitch .pcopy h1{font:900 clamp(40px,3.5vw,74px)/1 'Playfair Display',serif;margin:1.6vh 0 0}
+.tvs .pitch .bsteps{display:flex;flex-direction:column;gap:2.2vh;margin:4vh 0 0}
+.tvs .pitch .bsteps b{display:block;font:900 clamp(16px,1.25vw,25px)/1.15 'Playfair Display',serif}
+.tvs .pitch .bsteps small{display:block;font:400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#BDB8AE;margin-top:.4vh}
+.tvs .pitch .bsteps .n{font:600 clamp(10px,.7vw,13px) Cinzel,serif;letter-spacing:.3em;color:#FF3B4E;margin-right:10px}
+.tvcaselist{display:flex;flex-direction:column;gap:1vh}
+.tvcase{display:flex;gap:12px;align-items:stretch;padding:8px;border:1px solid #2c2c32;background:rgba(20,20,23,.85);text-align:left;color:#F2EEE6;cursor:pointer;width:100%}
+.tvcase .th{width:clamp(54px,4.4vw,84px);flex:none;aspect-ratio:4/5;background-size:cover;background-position:center;filter:grayscale(1)}
+.tvcase .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.tvcase .tx small{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:.25em;color:#BDB8AE}
+.tvcase .tx b{font:900 clamp(15px,1.15vw,23px)/1.05 'Playfair Display',serif}
+.tvcase .tx em{font:400 clamp(11px,.75vw,14px) 'Playfair Display',serif;color:#8f8f96;font-style:normal}
+.tvcase .bd{align-self:center;font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;border:1px solid rgba(242,238,230,.4);padding:3px 7px 2px;color:#d8d4cc}
+.tvcase.play .bd{background:#FF3B4E;border-color:#FF3B4E;color:#fff}
+.tvcase.soon .tx b{color:#9a9aa0}
+.tvcase.sel{border-color:#F2EEE6;box-shadow:0 0 0 1px #F2EEE6}
+.tvcase.soon.sel{border-color:#6b6b72;box-shadow:none}
+.tvs .tvcodelink{position:static;margin-top:auto;justify-content:flex-start;flex-wrap:wrap}
+/* lobby stage: the murder board waiting for the case */
+.tvstage{display:grid;place-items:center}
+.tvstage .casepin{position:relative;width:clamp(240px,20vw,380px);background:#F2EEE6;color:#141414;padding:12px 12px 16px;transform:rotate(-2deg);box-shadow:0 26px 50px rgba(0,0,0,.7)}
+.tvstage .casepin img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.tvstage .casepin i{position:absolute;left:50%;top:-10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.tvstage .casepin small{display:block;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.25em;color:#6a6458;margin-top:10px}
+.tvstage .casepin b{display:block;font:900 clamp(22px,1.8vw,36px)/1.05 'Playfair Display',serif;margin-top:4px}
+.tvstage .casepin p{margin:6px 0 0;font:italic 400 clamp(13px,.95vw,18px)/1.35 'Playfair Display',serif;color:#4A4740}
+.tvs .sidectl{margin-top:2vh}
+.tvs .etag .rc{font-size:clamp(40px,3.5vw,74px)!important}
+.tvs .etag{padding:2.6vh 1.2vw}
+.tvs .sidectl .cbtn{width:100%;min-height:0;padding:clamp(14px,1vw,20px);font-size:clamp(13px,.9vw,17px);letter-spacing:.3em}
+
+/* ---------- TV · cork board edition ---------- */
+.tvc{position:fixed;inset:0;display:grid;grid-template-columns:1fr 22.5%;gap:2.6vw;padding:3.7vh 2.6vw;background:radial-gradient(ellipse at 30% 20%,#2a1c12,#140d08 75%);color:#F2EEE6;font-family:'Old Standard TT',Georgia,serif}
+.tvframe{position:relative;min-height:0;padding:1.35vw;background:linear-gradient(135deg,#5a3a22,#3a2414 40%,#4a2e1a);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a1a0e}
+.cork{position:relative;width:100%;height:100%;overflow:hidden;background-color:#b5854f;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.55%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .28 0 0 0 0 .16 0 0 0 0 .06 0 0 0 1.4 -.45%27/%3E%3C/filter%3E%3Crect width=%27260%27 height=%27260%27 filter=%27url(%23n)%27/%3E%3C/svg%3E'),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%272.2%27 numOctaves=%271%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .95 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.6 -1%27/%3E%3C/filter%3E%3Crect width=%27120%27 height=%27120%27 filter=%27url(%23m)%27/%3E%3C/svg%3E'),radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%);box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+.board.cork{border:0;border-radius:0;min-height:0}
+.cork .clogo{position:absolute;left:1.6%;top:1.6%;zoom:.5;z-index:3}
+.cork .clabel{position:absolute;right:2%;top:2.4%;z-index:3;display:flex;gap:12px;align-items:center}
+.cork .clabel span{background:#F2EEE6;color:#141414;padding:10px 16px;font:600 clamp(11px,.8vw,15px) Cinzel,serif;letter-spacing:3px;box-shadow:0 8px 16px rgba(0,0,0,.4);transform:rotate(1.5deg)}
+.cork .clabel .timer{font:600 clamp(26px,2.4vw,46px)/1 'IBM Plex Mono',monospace;color:#141414;background:#F6D86B;transform:rotate(-2deg);padding:8px 14px;margin:0}
+.cork .clabel .timer.low{color:#b0303c}
+.cork .cpol{position:absolute;background:#F2EEE6;color:#141414;padding:.45vw .45vw .55vw;box-shadow:0 16px 30px rgba(0,0,0,.55)}
+.cork .cpol img{display:block;width:100%;object-fit:cover;filter:grayscale(1)}
+.cork .cpol b{display:block;font:900 clamp(12px,.9vw,17px)/1.1 'Playfair Display',serif;margin-top:5px}
+.cork .cpol small{display:block;font:500 clamp(8px,.55vw,10px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:2px}
+.cork .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+.cork .cnote{position:absolute;padding:14px 14px 16px;background:#F6D86B;color:#2a241a;font:italic 400 clamp(13px,1vw,19px)/1.25 'Homemade Apple','Playfair Display',serif;box-shadow:0 12px 24px rgba(0,0,0,.5)}
+.cork .ctoast{position:absolute;left:3%;bottom:4%;display:flex;align-items:center;gap:10px;background:rgba(14,14,17,.92);padding:10px 16px;font:400 clamp(13px,.95vw,17px) 'Playfair Display';color:#F2EEE6;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.cork .ctoast i{width:11px;height:11px;border-radius:50%}
+.cork svg.thr{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));pointer-events:none}
+.cork .tags{position:absolute;left:24%;top:7%;display:flex;gap:10px;z-index:2}
+.cork .tags div{position:relative;background:#F2EEE6;color:#141414;padding:12px 18px 10px;font:700 clamp(15px,1.15vw,22px) 'Playfair Display',serif;box-shadow:0 10px 20px rgba(0,0,0,.45)}
+.cork .chint{position:absolute;left:0;right:0;bottom:3%;text-align:center;font:400 clamp(14px,1.1vw,20px) 'Playfair Display',serif;color:#4a3a26}
+.cork .casepin{position:absolute;left:50%;top:50%;width:clamp(240px,19vw,360px);transform:translate(-50%,-50%) rotate(-2deg);background:#F2EEE6;color:#141414;padding:12px 12px 16px;box-shadow:0 26px 50px rgba(0,0,0,.6)}
+.cork .casepin img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.cork .casepin small{display:block;font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.25em;color:#6a6458;margin-top:10px}
+.cork .casepin b{display:block;font:900 clamp(22px,1.8vw,34px)/1.05 'Playfair Display',serif;margin-top:4px}
+.cork .casepin p{margin:6px 0 0;font:italic 400 clamp(13px,.9vw,17px)/1.35 'Playfair Display',serif;color:#4A4740}
+.tvb.cork .bc{box-shadow:0 12px 22px rgba(0,0,0,.5)}
+.tvcside{display:flex;flex-direction:column;min-height:0}
+.tvcside .kick{color:#d8c3a5;font-size:clamp(10px,.75vw,14px)}
+.tvcside .lined{background:#F2EEE6;background-image:repeating-linear-gradient(#F2EEE6 0 27px,#d6dde8 27px 28px);color:#141414;box-shadow:0 10px 20px rgba(0,0,0,.6);position:relative}
+.icard{display:block;width:100%;text-align:left;border:0;cursor:pointer;letter-spacing:normal;font-family:'Old Standard TT',serif;margin-top:1.7vh;padding:1.1vh .8vw 1.1vh calc(.8vw + clamp(56px,4vw,78px) + .8vw)}
+.icard .th{position:absolute;left:.8vw;top:1.1vh;bottom:1.1vh;width:clamp(56px,4vw,78px);background-size:cover;background-position:center}
+.icard small{display:block;font:600 clamp(8px,.55vw,10px) Cinzel,serif;letter-spacing:3px;color:#6a6458}
+.icard b{display:block;font:900 clamp(15px,1.1vw,21px)/1.05 'Playfair Display',serif;margin-top:3px}
+.icard.soon{opacity:.75}
+.icard.big{padding:.8vw}
+.icard.big .ph{height:clamp(110px,15vh,180px);background-size:cover;background-position:center;filter:grayscale(1)}
+.icard.big small{margin-top:10px}
+.icard.big b{font-size:clamp(20px,1.6vw,30px)}
+.icard.big p{margin:6px 0 0;font:italic 400 clamp(12px,.85vw,16px)/1.35 'Playfair Display',serif;color:#4A4740}
+.icard .tack{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3)}
+/* TV home: setting push-in + how-it-plays inset */
+.tvset{position:relative;width:100%;height:100%;overflow:hidden;background:#0e0a06}
+.pv .tvc{display:block;padding:0;background:#0b0907}.pv .tvcside,.pv .tvcap,.pv .tvtitle,.pv .clogo,.pv .tvbg,.pv .tvshade,.pv .tvlab{display:none!important}
+.pv .tvframe{position:fixed;inset:0;border-radius:0;box-shadow:none}.pv .tvins{transform:none;box-shadow:none;padding:0;background:none}.pv .tvset{background:#0b0907}
+.tvframe.plain{padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.tvframe.plain .tvset{overflow:visible;background:none}
+.tvframe.plain .tvbg{position:fixed;inset:-3%;-webkit-mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,.35) 68%,transparent 80%);mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,.35) 68%,transparent 80%)}
+.tvframe.plain .tvshade{position:fixed;inset:0;background:linear-gradient(90deg,rgba(10,8,6,.7) 0,rgba(10,8,6,.3) 34%,rgba(10,8,6,.05) 52%,rgba(10,8,6,.55) 70%,#0a0806 80%),linear-gradient(0deg,rgba(10,8,6,.85),transparent 40%)}
+.tvc:has(.tvframe.plain){background:#0a0806}
+.tvframe.plain .tvcap{background:none}
+.tvc:has(.tvframe.plain) .tvcside{position:relative;z-index:2}
+.tvbg{position:absolute;inset:-4%;background-size:cover;background-position:center 35%;filter:grayscale(1) contrast(1.1);will-change:transform}
+.tvshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,10,6,.88) 0,rgba(14,10,6,.55) 38%,rgba(14,10,6,.15) 62%,rgba(14,10,6,.45) 100%),linear-gradient(0deg,rgba(14,10,6,.85),transparent 45%)}
+.tvsc{position:absolute;left:0;top:0;width:1318px;height:948px;transform-origin:0 0}
+.tvsc .clogo{position:absolute;zoom:.5;z-index:3}
+.tvtitle{position:absolute;left:64px;top:290px;width:540px}
+.tvtitle .kick{color:#FF3B4E;font-size:15px;letter-spacing:5px}
+.tvtitle h1{font:900 88px/.95 'Playfair Display',serif;margin:16px 0 18px;color:#F2EEE6}
+.tvtitle p{font:italic 400 27px/1.35 'Playfair Display',serif;color:#d8d4cc;margin:0}
+.tvchap{margin-top:34px;display:flex;flex-direction:column;gap:12px}
+.tvchap div{display:flex;align-items:center;gap:14px;font:600 13px Cinzel,serif;letter-spacing:4px;color:rgba(242,238,230,.35)}
+.tvchap span{width:14px;height:2px;background:rgba(242,238,230,.3);transition:width .3s}
+.tvchap .on{color:#F2EEE6}.tvchap .on span{width:34px;background:#FF3B4E}
+.tvsoon{margin-top:30px;font:600 13px Cinzel,serif;letter-spacing:4px;color:#d8c3a5}
+.tvins{position:absolute;left:640px;top:250px;width:640px;height:466px;background:#0e0e11;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.75),0 0 0 1px rgba(242,238,230,.18);transform:rotate(1deg)}
+.tvlab{position:absolute;left:0;top:-40px;display:flex;align-items:center;gap:10px;font:600 14px Cinzel,serif;letter-spacing:4px;color:#F2EEE6;background:rgba(14,10,6,.75);padding:7px 12px}
+.tvlab i{width:9px;height:9px;border-radius:50%;background:#FF3B4E}.tvlab em{font-style:normal;color:#ff6b7a}
+.tvinsin{position:relative;width:620px;height:446px;overflow:hidden;background-color:#b5854f;background-image:radial-gradient(ellipse at 40% 35%,#c79661,#8a5c31 90%)}
+.tvinsc{position:absolute;left:0;top:0;width:1318px;height:948px;transform:scale(.4704);transform-origin:0 0;color:#F2EEE6}
+.tvinsc .apol{position:absolute;--fs:15px;padding:8px 8px 0;transform-origin:50% 0;cursor:default}
+.tvinsc .apol .pin{width:16px;height:16px;margin-left:-8px;top:-8px}
+.athr{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));z-index:2}
+.tv3d{position:absolute;left:0;right:0;top:9%;bottom:24%;pointer-events:none;z-index:2}
+.tv3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:none;background:transparent}
+.tvinsc .apdoc{position:absolute;width:358px;transform-origin:50% 0}
+.tvinsc .apdoc .paper{box-shadow:0 24px 40px rgba(0,0,0,.6)}
+.tvinsc .apdoc .pin{position:absolute;left:50%;top:-8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;box-shadow:0 0 0 2px #141414,inset -3px -3px 0 rgba(0,0,0,.3);z-index:3}
+.tvcap{position:absolute;left:0;right:0;bottom:0;height:8%;display:flex;align-items:center;justify-content:center;gap:1.4vw;background:linear-gradient(0deg,rgba(14,10,6,.92),rgba(14,10,6,.7));font:italic 400 clamp(15px,1.45vw,28px) 'Playfair Display',serif;color:#F2EEE6;z-index:11}
+.tvcap b{font:800 clamp(10px,.95vw,18px) Cinzel,serif;letter-spacing:5px;color:#FF3B4E;font-style:normal}
+ .tvlist .clist{display:flex;flex-direction:column;gap:.9vh;margin:1.6vh 0 1.4vh;flex:1 1 auto;min-height:0;overflow:auto}
+.tvlist .crow{flex:1 1 0;max-height:17vh;display:flex;gap:.8vw;align-items:stretch;text-align:left;width:100%;padding:.7vh .6vw .7vh .5vw;background:rgba(27,19,12,.7);border:1px solid #3a2a1c;border-left:4px solid transparent;color:#F2EEE6;cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
+.tvlist .crow:hover{background:rgba(40,28,18,.9)}
+.tvlist .crow.on{background:#2a1510;border-color:#5a2a22;border-left-color:#FF3B4E;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.tvlist .cthumb{flex:none;width:5vw;background-size:cover;background-position:center;border:1px solid #3a2a1c}
+.tvlist .crow.on .cthumb{width:6.2vw}
+.tvlist .ctxt{display:flex;flex-direction:column;justify-content:center;gap:.4vh;min-width:0}
+.tvlist .ctxt small{font:600 clamp(8px,.55vw,11px) Cinzel,serif;letter-spacing:3px;color:#a08c72}
+.tvlist .ctxt b{font:900 clamp(14px,1.08vw,21px)/1.1 'Playfair Display',serif}
+.tvlist .ctxt i{font:italic 400 clamp(11px,.8vw,15px)/1.3 'Playfair Display',serif;color:#d8d4cc}
+.tvlist .ctxt em{font:600 clamp(8px,.52vw,10px) Cinzel,serif;font-style:normal;letter-spacing:3px;color:#8d867a}
+.tvlist .crow.soon:not(.on) b{color:#a8a092}
+.tvlist .ometa{font:400 clamp(13px,.9vw,17px) 'Playfair Display',serif;color:#d8c3a5;text-align:center;margin-bottom:1vh}
+.tvone .ocard{position:relative;margin-top:2vh;flex:1 1 auto;max-height:56vh;min-height:30vh;box-shadow:0 30px 60px rgba(0,0,0,.6);border:1px solid #3a2a1c}
+.tvone .oimg{position:absolute;inset:0;background-size:cover;background-position:center}
+.tvone .ocard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,0) 35%,rgba(11,11,13,.95) 85%)}
+.tvone .otxt{position:absolute;left:1.2vw;right:1.2vw;bottom:2.2vh;z-index:1}
+.tvone .otxt small{display:block;font:600 clamp(9px,.62vw,12px) Cinzel,serif;letter-spacing:4px;color:#d8c3a5}
+.tvone .otxt b{display:block;font:900 clamp(22px,2.3vw,44px)/1 'Playfair Display',serif;margin:.8vh 0 1vh}
+.tvone .otxt p{margin:0;font:italic 400 clamp(13px,1vw,19px)/1.35 'Playfair Display',serif;color:#d8d4cc}
+.tvone .oarr{position:absolute;top:50%;z-index:2;width:clamp(36px,2.7vw,52px);height:clamp(36px,2.7vw,52px);margin-top:calc(clamp(36px,2.7vw,52px) / -2);border-radius:50%;border:0;background:#F2EEE6;color:#141414;font:700 clamp(16px,1.15vw,22px) serif;box-shadow:0 8px 18px rgba(0,0,0,.5);cursor:pointer}
+.tvone .oarr.l{left:calc(clamp(36px,2.7vw,52px) / -2.4)}.tvone .oarr.r{right:calc(clamp(36px,2.7vw,52px) / -2.4)}
+.tvone .odots{display:flex;gap:10px;justify-content:center;margin:2vh 0 1.3vh}
+.tvone .odots button{width:10px;height:10px;border-radius:5px;border:0;padding:0;background:rgba(216,195,165,.35);cursor:pointer;transition:width .2s}
+.tvone .odots button.on{width:30px;background:#FF3B4E}
+.tvone .ometa{font:400 clamp(13px,.9vw,17px) 'Playfair Display',serif;color:#d8c3a5;text-align:center;margin-bottom:.4vh}
+.darkbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:1.2vh;background:#141414;color:#F2EEE6;border:0;font:700 clamp(12px,.85vw,16px) 'Old Standard TT',serif;letter-spacing:.35em;padding:clamp(12px,1vw,18px)}
+.darkbtn:disabled{background:#3a3631;color:#8d867a}
+.wanted{padding:2.4vh 1.2vw;text-align:center;transform:rotate(-1.5deg)}
+.wanted .rc{font:900 clamp(44px,3.8vw,80px)/1 'Playfair Display',serif;letter-spacing:.16em;margin-right:-.16em}
+.wanted .qrw{width:min(78%,260px);margin:1.6vh auto;line-height:0}
+.wanted .qrw svg{width:100%;height:auto;display:block}
+.wanted em{display:block;font:500 clamp(10px,.7vw,13px) 'IBM Plex Mono',monospace;color:#6a6458;margin-top:.8vh;font-style:normal}
+.tvcside .seat{border-color:#3a2a1c}
+.tvcside .bigbtn{margin-top:auto;width:100%;min-height:0;padding:clamp(14px,1.1vw,22px);font-size:clamp(13px,.9vw,17px);letter-spacing:.3em}
+.tvcside .tvlink{color:#a08c72}
+.tvcside .tvcodelink{position:static;margin-top:auto;color:rgba(216,195,165,.55)}
+.tvcside .tvcodelink input{color:#F2EEE6}
+/* in-game: slim rail */
+.tvc.ingame{grid-template-columns:1fr clamp(118px,8.2vw,168px);gap:1.4vw}
+.rail{gap:1.6vh;align-items:stretch}
+.rail .rlogo{display:block;width:118%;max-width:none;margin:-1vh -9% -1.4vh;pointer-events:none}
+.rail .rjoin{display:flex;flex-direction:column;align-items:center;padding:1.2vh .5vw 1vh;text-align:center}
+.rail .rjoin small{font:600 clamp(9px,.6vw,12px) Cinzel,serif;letter-spacing:.3em;color:#ff6b7a}
+.rail .rjoin b{font:900 clamp(20px,1.6vw,32px)/1.1 'Playfair Display',serif;letter-spacing:.1em;color:#F2EEE6}
+.rail .rq{width:82%;margin-top:1.2vh;line-height:0;background:#000;padding:8%}.rail .rq svg{width:100%;height:auto;display:block;filter:invert(1)}
+.rail .kick{font-size:clamp(9px,.62vw,12px)!important;letter-spacing:.18em;text-align:center}
+.rseats{display:flex;flex-direction:column;gap:.7vh;min-height:0;overflow:hidden}
+.rs{display:flex;align-items:center;gap:.5vw;padding:.6vh .4vw;border-bottom:1px solid #3a2a1c;font:400 clamp(12px,.85vw,17px) 'Playfair Display',serif;color:#F2EEE6;min-width:0}
+.rs .pin{position:static;flex:none;width:clamp(9px,.7vw,13px);height:clamp(9px,.7vw,13px);border-radius:50%;margin:0;box-shadow:0 0 0 2px #141414}
+.rs .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs i{font-style:normal;color:#a08c72;font-size:.85em}.rs i.ok{color:#7CE38B}
+.rs.off{opacity:.4}
+.rail .rfoot{margin-top:auto;color:#a08c72!important;line-height:1.7}
+.minicode{display:flex;gap:12px;align-items:center;padding:1.4vh .8vw}
+.minicode .rc{font:900 clamp(30px,2.6vw,52px)/1 'Playfair Display',serif;letter-spacing:.14em}
+.minicode .mq{width:clamp(72px,5.4vw,108px);flex:none;line-height:0;background:#fff;padding:5px}.minicode .mq svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="vendor/qrcode.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* Red Thread lives under its own branch of the shared bao-buddy database: redthread/rooms/<CODE> */
+window.RT_FIREBASE = {
+  apiKey: "AIzaSyDMxcuNZmdic9AZIL5uQwvGdxKnGW2Uq_c",
+  authDomain: "bao-buddy.firebaseapp.com",
+  databaseURL: "https://bao-buddy-default-rtdb.firebaseio.com",
+  projectId: "bao-buddy",
+  appId: "1:167816448505:web:35d57633f3caea0ba71528"
+};
+</script>
+<script src="cases.js"></script>
+<script>
+{
+const IMG = n => 'img/' + n + '.jpg';
+const VIEWER = 'evidence/';
+const PLAYERS = [{id:'me', n:'You', c:'#FF3B4E'}];
+const SUS = [
+  {id:'roylott', n:'Dr. Grimesby Roylott', s:'Roylott', img:'suspect-roylott', c:'#FF3B4E', who:'Julia\'s stepfather. Ex-doctor back from India. Violent temper; keeps Indian animals loose on the grounds.', alibi:'"Asleep in my room all night." (The room next to Julia\'s.)'},
+  {id:'helen', n:'Helen Stoner', s:'Helen', img:'suspect-helen', c:'#B48CFF', who:'Julia\'s twin sister. Brought the case to you.', alibi:'Woke to Julia\'s scream and found her in the hall.'},
+  {id:'croft', n:'Silas Croft', s:'Croft', img:'suspect-croft', c:'#3FD0C9', who:'Groundskeeper. Julia reported him for selling the estate\'s firewood.', alibi:'"In my cottage all night." Muddy boots by the back door.'},
+  {id:'price', n:'Major Edmund Price', s:'Price', img:'suspect-price', c:'#FFC23D', who:'Julia\'s fiancé. Overheard arguing with her the week before.', alibi:'Took the evening train home to Harrow.'}
+];
+const ROUNDS = [
+  {n:'The locked room', q:'How did anyone get in? Was it Croft, or Price?'},
+  {n:'Something in the walls', q:'The room was changed on purpose. And who gains from the will?'},
+  {n:'The room next door', q:'What is Roylott keeping in his room?'}
+];
+const P = (a) => a.map(x => `<p>${x}</p>`).join('');
+const ITEMS = [
+  {id:'D1', kind:'doc', r:1, tag:'D-1', n:'Helen\'s statement', sub:'Witness statement', style:'form', body:`<div class="ftitle">SURREY CONSTABULARY<br>STATEMENT OF WITNESS</div><div class="fhead"><div><b>NAME</b>Helen Stoner</div><div><b>AGE</b>30</div><div><b>ADDRESS</b>Stoke Moran Manor</div><div><b>TAKEN BY</b>Sgt. W. Hale</div></div><div class="lined"><p>On the night Julia died, a storm was blowing. Julia came to my room before bed and asked if I ever heard a low, clear whistle in the night, around three. I said no. She said she had heard it for several nights.</p><p>Later I woke to a terrible scream. I opened my door and heard a soft whistle, then a clanging sound, like metal falling. Julia staggered out of her room. She cried, "It was the band! The speckled band!" and pointed toward the doctor's room. She died within minutes.</p><p>Julia always locked her door and barred her shutters at night. My stepfather keeps a cheetah and a baboon loose on the grounds.</p><p>Signed: <span class="sig">Helen Stoner</span></p></div><div class="bstamp">RECEIVED<br>SURREY<br>CONSTABULARY</div>`},
+  {id:'D2', kind:'doc', r:1, tag:'D-2', n:'Inquest summary', sub:'Coroner', style:'official', body:`<div class="crest"><svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true"><path d="M19 2l15 6v12c0 10-7 17-15 20C11 37 4 30 4 20V8z" fill="none" stroke="#1d1a14" stroke-width="1.5"/><path d="M19 10v22M11 18h16" stroke="#1d1a14" stroke-width="1.5"/></svg><b>CORONER'S COURT · COUNTY OF SURREY</b><small>Summary of Inquest held at Leatherhead</small></div><table><tr><td>Deceased</td><td>Julia Stoner, spinster, aged 30</td></tr><tr><td>Place of death</td><td>Stoke Moran Manor, west wing</td></tr><tr><td>Finding</td><td><span class="rstamp">OPEN VERDICT</span></td></tr></table><p>No marks of violence upon the body, save two small dark marks above the left ankle, taken to be scratches. No poison found in tests. The bedroom door was locked from within; the window shutters barred with iron bars, checked each night. Walls and floor found solid. The chimney is wide, but barred with four large staples.</p><p>The deceased was found in her nightdress. In her right hand, the charred stump of a match; in her left, a matchbox.</p><p>The Court is unable to name a cause of death. Death from fright is possible.</p><p style="text-align:right;margin:0">J. Whitmore, <i>H.M. Coroner</i> <span class="sig" style="font-size:28px;color:#1d1a14">J Whitmore</span></p>`},
+  {id:'D3', kind:'doc', r:2, tag:'D-3', n:'Mrs. Stoner\'s will', sub:'Extract', style:'will', body:`<h3>Last Will &amp; Testament</h3><div class="of">of Mrs. Margaret Stoner, widow, of Stoke Moran</div><p class="first">I give and bequeath my whole income of one thousand pounds a year unto my husband, Doctor Grimesby Roylott, <b>so long as my daughters shall reside with him</b>.</p><p>Upon the marriage of either daughter, the said daughter shall receive a yearly portion of the said income for her own sole use and benefit.</p><div class="wit"><div><span class="sig" style="font-size:24px;color:#2a1d0e">E. Farrow</span><br>Witness</div><div><span class="sig" style="font-size:24px;color:#2a1d0e">T. Lyle</span><br>Witness</div></div><div class="seal">S</div>`},
+  {id:'D4', kind:'doc', r:2, tag:'D-4', n:'Julia\'s letter', sub:'Found in her desk', style:'letter', body:`<div class="date">Stoke Moran, Tuesday</div><h3>Dearest Helen,</h3><p>Strange things this week. Workmen came and fitted a new ventilator high in my wall, and a bell-rope beside my bed, though I never asked for either. The ventilator opens into the doctor's room, not outside. Some nights I smell his cigars through it.</p><p>And that whistle again, at three in the morning. You must hear it too?</p><p style="text-align:right">Your loving sister,<br>Julia</p>`},
+  {id:'P1', kind:'photo', r:1, tag:'Photo 1', n:'Julia\'s bedroom', img:'photo-1-bedroom', d:'The bolted bed, the bell-rope dangling to the pillow, the vent high above.'},
+  {id:'P2', kind:'photo', r:1, tag:'Photo 2', n:'The window', img:'photo-2-window', d:'Heavy shutters, barred with iron from the inside. Checked every night.'},
+  {id:'P3', kind:'photo', r:3, tag:'Photo 3', n:'Roylott\'s room', img:'photo-3-roylott-room', d:'The room next door: the iron safe, the vent high in the wall, the lash on the bedpost.'},
+  {id:'R1', kind:'ev', k3d:'boots', r:1, tag:'R-1', n:'Muddy boots', img:'R-1-muddy-boots', d:'Croft\'s work boots by the back door, caked in wet mud.', v3d:1},
+  {id:'R2', kind:'ev', k3d:'ticket', r:1, tag:'R-2', n:'Train ticket', img:'ticket-front', back:'ticket-back', paper:1, d:'Found in Price\'s coat. Third class, Leatherhead to Waterloo, punched by the guard.', v3d:1},
+  {id:'A7', kind:'ev', k3d:'matchbox', r:1, tag:'A-7', n:'Matchbox', icon:'box', d:'Found in Julia\'s left hand, with one burnt match.', v3d:1},
+  {id:'R3', kind:'ev', k3d:'will', r:2, tag:'R-3', n:'Helen\'s copy of the will', img:'will-front', back:'will-back', paper:1, d:'Her copy of her mother\'s will, stamped by the solicitors, with her own pencil marks.', v3d:1},
+  {id:'A2', kind:'photo', r:2, tag:'A-2', n:'Bell-rope', img:'A-2-bell-rope', d:'Hangs to the pillow. Pulled, it rings nothing: the wire isn\'t attached. Hooked just under the ventilator.'},
+  {id:'A3', kind:'photo', r:2, tag:'A-3', n:'Bolted bed', img:'A-3-bolted-bed', d:'Bolted to the floor, so it can\'t be moved away from the rope.'},
+  {id:'A1', kind:'photo', r:2, tag:'A-1', n:'Ventilator', img:'A-1-ventilator', d:'A small vent high in Julia\'s wall. It opens into Roylott\'s room, not outside.'},
+  {id:'A4', kind:'ev', k3d:'saucer', r:3, tag:'A-4', n:'Saucer of milk', img:'A-4-saucer', d:'On top of the iron safe in Roylott\'s room. He keeps no cat.', v3d:1},
+  {id:'A5', kind:'ev', k3d:'lash', r:3, tag:'A-5', n:'Looped dog lash', img:'A-5-dog-lash', d:'By Roylott\'s bed, its end tied into a small loop.', v3d:1},
+  {id:'A6', kind:'photo', r:3, tag:'A-6', n:'Iron safe', img:'A-6-iron-safe', d:'A heavy safe in Roylott\'s room. Its door clangs shut.'}
+];
+const ICON = {
+  ticket:'<path d="M3 7h12l-2 3 2 3-2 3H3z"/><path d="M7 7v9" stroke-dasharray="2 2"/>',
+  box:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M14 7v10"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 13h7M9 16h4"/>',
+  vent:'<rect x="5" y="5" width="14" height="14"/><path d="M5 9h14M5 13h14M5 17h14"/>'
+};
+const svgI = k => `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ECE8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const HOW = ['Poisoned drink', 'A snake sent through the vent', 'A hidden passage', 'Frightened by the cheetah'];
+const WHY = ['To keep the family money', 'Jealousy', 'Revenge for being reported', 'A lovers\' quarrel'];
+const ANSWER = {who:'roylott', how:1, why:0};
+const CHECKS = [
+  {q:'Could anyone have come in through the door or the window?', opts:['Yes, through the door', 'No, the room was sealed', 'Yes, through the window', 'Through the chimney'], ans:1,
+   bq:'Who can you rule out?', bopts:['Helen', 'Croft', 'Price', 'Nobody yet'], bans:2, labels:['Sealed room', 'Price ruled out'],
+   title:'The room was sealed.', why:'Locked door, barred shutters, a chimney stapled shut. Whoever killed Julia never walked in. And Price was on the train to Harrow.'},
+  {q:'What was changed in Julia’s room before she died?', opts:['New paint and wallpaper', 'A vent and a bell-rope', 'A lock on the window', 'Nothing at all'], ans:1,
+   bq:'Whose money depends on Julia never marrying?', bopts:['Helen', 'Roylott', 'Price', 'Croft'], bans:1, labels:['The vent and rope', 'Roylott’s money'],
+   title:'Someone rebuilt her room.', why:'A vent into Roylott’s room and a bell-rope that rings nothing, both fitted weeks before. And her wedding would have cost him a share of the income.'},
+  {q:'What is Roylott keeping in his room?', opts:['Stolen jewels', 'Something alive', 'A second will', 'Nothing unusual'], ans:1,
+   bq:'What was the clang Helen heard?', bopts:['A dropped poker', 'The iron safe shutting', 'The bell-rope falling', 'A window bar'], bans:1, labels:['Something alive', 'The safe’s clang'],
+   title:'Something lives in the safe.', why:'Milk on the safe, a lash tied into a loop, and an iron door that clangs shut at night.'}
+];
+const CHECK_SECS = 30;
+const KEYS = {how:/snake|serpent|adder|viper|cobra|reptile|swamp/i, why:/money|\bwill\b|inherit|income|fortune|wealth|cash|£|pound|estate|\bshare|\brich|greed|\bgain|\bpaid|\bpay|financ/i};
+const autoOk = (field, text) => KEYS[field].test(text || '');
+const ROUND_SECS = 480;
+
+const S = {screen:'title', case:'speckled', mode:'tv', joined:['me'], round:1, t:ROUND_SECS, tab:'files', seen:new Set(), pins:[], strings:[], tie:false, sel:null, ready:new Set(), vote:{who:null, how:'', why:''}, ck:{a:null, b:null}, votes:{}, host:'me', phase:null, code:'', endsAt:0, sheet:null, ov:null, toast:null, tv:false};
+const P_ = id => PLAYERS.find(p => p.id === id) || {id, n:'Detective', c:'#8f8f96'};
+const unlocked = () => ITEMS.filter(i => i.r <= S.round);
+const newCount = kinds => unlocked().filter(i => kinds.includes(i.kind) && !S.seen.has(i.id)).length;
+const $ = s => document.querySelector(s);
+const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('#app');
+let timerId = null, toastId = null, tipId = null;
+
+/* ---------- renderers ---------- */
+function render() {
+  pendingRender = false;
+  const f = {title, lobby, join, joined, brief, game, check, checkres, vote, reveal, tvboard, tventer}[S.screen];
+  const ae = document.activeElement, keep = ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? {id:ae.id, v:ae.value, s:ae.selectionStart} : null;
+  app.innerHTML = hostBar() + f() + overlays();
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+  if ((S.screen === 'game' && S.tab === 'board') || (S.screen === 'tvboard' && ['game', 'vote', 'reveal'].includes(S.phase))) drawStrings();
+  const pzi = document.querySelector('.sheet .pz img'); if (pzi) { pzi.style.transform = zoomCss(zs); const h = document.querySelector('.sheet .pz .zh'); if (h) h.style.opacity = zs.s > 1.02 ? 0 : 1; }
+}
+function logo() {
+  return `<div class="tblock" style="position: relative; margin-top: clamp(26px,6svh,72px); flex: none; display: flex; justify-content: center"><img src="img/logo.svg" alt="Red Thread" width="440" height="268" style="display:block;width:440px;height:268px;max-width:none;margin:-44px -75px -38px;pointer-events:none"></div>`;
+}
+function title() {
+  return `<section class="scr" style="position:relative;padding:clamp(20px,6svh,92px) 0 clamp(12px,2.5svh,28px);scrollbar-width:none;gap:0;align-items:stretch;overflow-x:hidden;overflow-y:auto;background:radial-gradient(ellipse at 50% 38%,#26262b 0%,#0b0b0d 62%);color:#F2EEE6;font-family:'Old Standard TT',serif"><div style="position:absolute;inset:0;background:repeating-linear-gradient(-22deg,rgba(0,0,0,.25) 0 16px,transparent 16px 34px),radial-gradient(ellipse at 78% 8%,rgba(235,235,240,.08),transparent 55%)"></div>
+  <div style="position: absolute; left: -120px; top: -40px; width: 300px; height: 900px; background: linear-gradient(90deg, transparent, rgba(255,250,235,0.07), transparent); transform: rotate(24deg); transform-origin: top"></div>
+  <div style="position: absolute; right: -140px; top: -40px; width: 300px; height: 900px; background: linear-gradient(90deg, transparent, rgba(255,250,235,0.06), transparent); transform: rotate(-20deg); transform-origin: top"></div>
+
+  <div style="position: relative; text-align: center; flex: none; font: 600 13px 'Cinzel', serif; letter-spacing: 6px; color: #BDB8AE">A PARTY MURDER MYSTERY</div>
+
+  ${logo()}
+  <div class="cases" aria-label="Choose a case">
+    <div class="ctrack" id="ctrack">${CASES.map(c => `<article class="ccard${c.soon ? ' soon' : ''}" ${c.soon ? `data-a="case" data-v="${c.id}" aria-disabled="true"` : ''} style="${c.img ? `--img:url(${IMG(c.img)})` : `--h:${c.hue}`}">
+      <div class="ctop"><span class="cno">CASE ${c.no}</span>${c.soon ? '<span class="csoon">COMING SOON</span>' : '<span class="cpin"></span>'}</div>
+      ${c.img ? '' : `<span class="cghost">${c.no}</span>`}
+      <div class="ctext"><span class="cwhere">${c.where}</span><b>${c.n}</b><span class="cmeta">${c.meta}</span>
+      ${c.soon ? '' : `<div class="cbtns"><button class="cbtn" data-a="host">HOST</button><button class="cbtn ghostc" data-a="join">JOIN</button></div>`}</div></article>`).join('')}</div>
+  </div>
+</section>`;
+}
+const TIPS = [
+  ['Read the files', 'Each round unlocks new statements, letters and reports. Anything marked NEW is fresh.'],
+  ['Turn the evidence over', 'Spin every object in 3D. Some details only show up when you tap the right spot.'],
+  ['Pin what matters', 'Pin a clue and it lands on the murder board, on the TV and on every phone.'],
+  ['Tie the thread', 'Connect two cards to show they’re linked. Everyone sees your thread in your colour.'],
+  ['Three rounds, then the lineup', 'Name who did it, how, and why. You score a point for each one you get right.']
+];
+const CASES = window.RT_CASES;
+const SWATCH = ['#FF3B4E', '#5AA9FF', '#FF8A3D', '#7CE38B', '#F2EEE6'];
+function head(k) {
+  return `<div class="hhead"><button class="back" data-a="home" aria-label="Back to title">‹</button><div class="hlogo">${logo()}</div><div class="kick hk">${k}</div></div>`;
+}
+function seats(host) {
+  const list = S.joined.map(P_);
+  const rows = list.map(p => `<div class="det"><span class="pin" style="background:${p.c}"></span><b>${esc(p.n)}${p.id === 'me' && host !== 'me' ? ' <span style="font:700 11px Playfair Display;letter-spacing:2px;color:#8f8f96">(YOU)</span>' : ''}</b><em>${p.id === host ? 'HOST' : p.on === false ? 'AWAY' : 'READY'}</em></div>`);
+  for (let i = list.length; i < 6; i++) rows.push(`<div class="det open"><span class="pin"></span><span style="font:400 16px 'Playfair Display'">${i < 2 ? 'waiting for a detective…' : 'open seat'}</span></div>`);
+  return `<div class="row" style="justify-content:space-between;margin-top:2px"><span class="kick">DETECTIVES</span><span class="kick" style="letter-spacing:2px">${list.length} / 6</span></div><div style="border-top:1px solid #2c2c31;margin-top:-6px">${rows.join('')}</div>`;
+}
+function lobby() {
+  const ok = S.joined.length >= 2;
+  return `<section class="scr noir" style="gap:16px">${head('HOSTING · CASE 0221')}
+    <div class="ticket"><div class="kick" style="color:#4A4740">ROOM CODE</div><div class="rc">${esc(S.code)}</div><small>Friends tap <b style="font:900 12px 'Playfair Display';letter-spacing:1px">JOIN WITH A CODE</b> and enter this</small></div>
+    ${roomData && roomData.meta.tv ? `<p style="margin:0;text-align:center;font:400 15px/1.4 'Playfair Display';color:#BDB8AE">The murder board is on the TV. You hold the host controls: open the case when everyone's in.</p>` : `<div><div class="kick" style="margin-bottom:8px">WHERE DOES THE BOARD LIVE?</div>
+    <div class="seg">${[['tv', 'ON THE TV', 'board on the big screen'], ['phones', 'PHONES ONLY', 'everyone holds the board']].map(([k, a, b]) => `<button data-a="mode" data-v="${k}" aria-pressed="${S.mode === k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>
+    ${S.mode === 'tv' ? `<p style="margin:-4px 0 0;text-align:center;font:400 14px/1.4 'Playfair Display';color:#BDB8AE">On the TV or a laptop, open <b style="color:#F2EEE6">${esc(JOIN_URL)}tv</b> and enter <b style="color:#F2EEE6;letter-spacing:2px">${esc(S.code)}</b></p>` : ''}`}
+    ${seats('me')}
+    <div class="grow"></div>
+    <button class="cbtn" data-a="start" ${ok ? '' : 'disabled'}>${ok ? 'OPEN THE CASE' : 'WAITING FOR A DETECTIVE…'}</button>
+    <p style="margin:-6px 0 0;text-align:center;font:400 13px 'Playfair Display';color:#8f8f96">Best with 4 to 6 detectives · about 30 minutes</p></section>`;
+}
+function join() {
+  const me = P_('me'), code = S.code || '';
+  return `<section class="scr noir" style="gap:18px">${head(S.hosting ? 'HOST A CASE' : 'JOIN A CASE')}
+    ${S.hosting ? '' : `<div><label class="kick" for="jc" style="display:block;margin-bottom:10px">ROOM CODE</label>
+    <div class="boxes">${[0, 1, 2, 3].map(i => `<span class="${i === code.length ? 'on' : ''}">${esc(code[i] || '')}</span>`).join('')}<input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code)}" aria-label="Room code, 4 letters"></div>
+    <p id="jerr" style="margin:8px 0 0;font:400 14px 'Playfair Display';color:${S.joinErr ? 'var(--red)' : '#8f8f96'}">${S.joinErr ? 'No case with that code. Check the TV or the host’s phone.' : 'It’s on the TV or the host’s phone.'}</p></div>`}
+    <div><label class="kick" for="jn" style="display:block;margin-bottom:10px">YOUR DETECTIVE NAME</label><input id="jn" class="field" maxlength="14" placeholder="e.g. Jess" value="${esc(S.name || '')}"></div>
+    <div><div class="kick" style="margin-bottom:10px">YOUR THREAD</div><div class="sw">${SWATCH.map(c => `<button data-a="swatch" data-v="${c}" style="background:${c}" aria-pressed="${me.c === c}" aria-label="Thread colour"></button>`).join('')}</div></div>
+    <div class="grow"></div>
+    <button class="cbtn" id="jgo" data-a="dojoin" ${(S.hosting || code.length === 4) && (S.name || '').trim() ? '' : 'disabled'}>${S.busy ? 'CONNECTING…' : S.hosting ? 'OPEN A ROOM' : 'JOIN THE CASE'}</button></section>`;
+}
+function joined() {
+  const me = P_('me');
+  return `<section class="scr noir" style="gap:16px">${head('CASE 0221')}
+    <div class="tipC" aria-live="polite"><div class="tCrow">${TIPS.map((_, i) => `<button class="tCpin${i === S.tip ? ' on' : i < S.tip ? ' done' : ''}" data-a="tipgo" data-v="${i}" aria-label="Rule ${i + 1}: ${TIPS[i][0]}" aria-current="${i === S.tip}">${i + 1}</button>`).join('<i></i>')}</div>
+      <h3>${TIPS[S.tip][0]}</h3><p>${TIPS[S.tip][1]}</p><button data-a="tipnext" aria-label="Next tip">${S.tip === TIPS.length - 1 ? 'Back to the first clue' : 'Next clue'} ›</button></div>
+    ${seats(S.host)}
+    <div class="grow"></div>
+
+    <p style="margin:0;text-align:center;font:400 15px 'Playfair Display';color:#BDB8AE">Waiting for ${esc(P_(S.host).n)} to open the case…</p></section>`;
+}
+function brief(inSheet) {
+  return `<section class="scr noir bf${inSheet === 'tab' ? ' bftab' : inSheet ? ' bfsheet' : ''}" style="padding:0;gap:0">
+    <div class="bfhero"><img src="${IMG('cover-stoke-moran')}" alt="Stoke Moran manor at night in a storm">
+      <div class="bftop rv" style="--d:.1s"><span class="kick">CASE 0221</span><span class="kick" style="letter-spacing:2px">SURREY · 1883</span></div>
+      <div class="bftitle rv" style="--d:.25s"><div class="kick" style="color:#d8d4cc">STOKE MORAN MANOR</div><h1>The Speckled Band</h1></div></div>
+    <div class="bfbody">
+      <div class="bfvic rv" style="--d:.45s">
+        <figure class="polaroid"><span class="ppin"></span><img src="${IMG('victim-julia')}" alt="Julia Stoner"><figcaption>Julia Stoner</figcaption></figure>
+        <div><div class="kick" style="color:var(--red)">THE VICTIM</div><h2>Julia Stoner, 30</h2><p>Found dead in her bedroom two years ago, two weeks before her wedding.</p></div></div>
+      <ul class="bffacts rv" style="--d:.6s">
+        <li><b>Door</b><span>locked from the inside</span></li>
+        <li><b>Shutters</b><span>barred with iron</span></li>
+        <li><b>Body</b><span>no wound, no poison</span></li>
+      </ul>
+      <blockquote class="bfquote rv" style="--d:.75s"><div class="kick">HER LAST WORDS</div><q>It was the band! The speckled band!</q></blockquote>
+      <div class="bfnext rv" style="--d:.9s"><img src="${IMG('suspect-helen')}" alt="Helen Stoner"><p>Her twin sister <b>Helen</b> has started hearing the same low whistle at night, just as Julia did. <em>She may be next.</em></p></div>
+      <div class="rv" style="--d:1.05s"><div class="kick" style="margin-bottom:10px">YOUR JOB: FIND OUT</div>
+        <div class="bfask"><span>WHO</span><span>HOW</span><span>WHY</span></div></div>
+      <p class="bfrules rv" style="--d:1.15s">Three rounds of eight minutes. New files open each round. Then the lineup.</p>
+      ${inSheet === 'tab' ? '' : inSheet ? '<button class="cbtn" data-a="close">BACK TO THE CASE</button>' : S.host === 'me' ? '<button class="cbtn rv" style="--d:1.25s" data-a="begin">START THE CLOCK</button>' : `<p class="bfrules" style="margin:0">Waiting for ${esc(P_(S.host).n)} to start the clock…</p>`}
+    </div></section>`;
+}
+function game() {
+  const nf = newCount(['doc']), ne = newCount(['ev', 'photo']);
+  const tab = (k, label, ic, n) => `<button role="tab" aria-selected="${S.tab === k}" data-a="tab" data-v="${k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${label}${n ? `<span class="n">${n}</span>` : ''}</button>`;
+  const mm = String(Math.floor(S.t / 60)), ss = String(S.t % 60).padStart(2, '0');
+  return `<div class="top"><h2>Round ${S.round}</h2><span class="mono" style="font-size:11px;color:var(--mute)">${ROUNDS[S.round - 1].n.toUpperCase()}</span>
+    <span class="timer ${S.t < 60 ? 'low' : ''}">${mm}:${ss}</span>${S.host === 'me' ? '<button class="skip" data-a="skip" title="Host only">SKIP ▸</button>' : ''}</div>
+    ${S.tab === 'brief' ? `<section class="scr" style="padding:0;gap:0">${brief('tab')}</section>` : `<section class="scr" style="padding-top:14px">${{files, evidence, board, suspects}[S.tab]()}</section>`}
+    <nav class="tabs" role="tablist">${tab('brief', 'Briefing', '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>', 0)}${tab('files', 'Files', '<path d="M3 7h6l2 2h10v10H3z"/>', nf)}${tab('evidence', 'Evidence', '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', ne)}${tab('suspects', 'Suspects', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', 0)}${tab('board', 'Board', '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>', 0)}</nav>`;
+}
+function readyBar() {
+  const n = S.ready.size, last = S.round === 3;
+  return `<button class="btn ghost" data-a="ready" ${S.ready.has('me') ? 'disabled' : ''}>${S.ready.has('me') ? `WAITING FOR OTHERS · ${n}/${S.joined.length} READY` : (last ? 'READY FOR THE LINEUP' : 'READY FOR NEXT ROUND')}${!S.ready.has('me') && n ? ` · ${n}/${S.joined.length}` : ''}</button>`;
+}
+function files() {
+  const docs = ITEMS.filter(i => i.kind === 'doc');
+  return `<p class="mono" style="margin:0;font-size:12px;color:var(--amber)">${ROUNDS[S.round - 1].q}</p>
+    <div class="list">${docs.map(d => d.r <= S.round ? `<button class="li" data-a="open" data-v="${d.id}"><span class="mono" style="font-size:12px;color:var(--mute);width:34px">${d.tag}</span><span class="grow"><b class="serif" style="font-size:20px">${d.n}</b><br><small style="color:var(--mute)">${d.sub}</small></span>${!S.seen.has(d.id) ? '<span class="mono" style="background:var(--amber);color:#141414;font-size:10px;padding:2px 6px">NEW</span>' : ''}${pinned(d.id) ? pinDot(pinned(d.id).by) : ''}</button>` : `<div class="li lock"><span class="mono" style="font-size:12px;width:34px">${d.tag}</span><span class="grow"><b class="serif" style="font-size:20px">Sealed</b><br><small>Opens in round ${d.r}</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3AA" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`).join('')}</div>
+    <div class="grow"></div>${readyBar()}`;
+}
+function evidence() {
+  const tile = e => `<button class="ev" data-a="open" data-v="${e.id}" style="position:relative">${!S.seen.has(e.id) ? '<span class="new">NEW</span>' : ''}<div class="im" style="${e.k3d ? `background-image:url(${IMG('3d-' + e.k3d)});filter:none` : e.img ? `background-image:url(${IMG(e.img)})` : ''}">${e.k3d || e.img ? '' : svgI(e.icon)}</div><div class="cap"><small>${e.tag}</small><b>${e.n}</b></div></button>`;
+  const group = (kind, title, note) => { const all = ITEMS.filter(i => i.kind === kind), open = all.filter(i => i.r <= S.round), later = all.length - open.length;
+    return `<div class="evh"><span class="lbl">${title}</span><span class="mono" style="font-size:11px;color:var(--mute)">${note}</span></div>
+      <div class="grid">${open.map(tile).join('')}</div>${later ? `<p class="mono evlater">+${later} more in later rounds</p>` : ''}`; };
+  return `${group('ev', 'EVIDENCE', '')}${group('photo', 'AT THE SCENE', '')}
+    ${readyBar()}`;
+}
+function suspects() {
+  return SUS.map(s => `<button class="sus" data-a="opensus" data-v="${s.id}"><img src="${IMG(s.img)}" alt=""><div><div class="row"><span class="dot" style="background:${s.c}"></span><b>${s.s}</b>${pinned(s.id) ? pinDot(pinned(s.id).by) : ''}</div><p>${s.who}</p><p class="mono" style="font-size:11px;color:var(--mute);margin-top:6px">ALIBI: ${s.alibi}</p></div></button>`).join('') + readyBar();
+}
+const pinned = id => S.pins.find(p => p.id === id);
+const pinDot = by => `<span title="pinned" class="dot" style="background:${P_(by).c};box-shadow:0 0 0 2px #141414,0 0 0 3px ${P_(by).c}"></span>`;
+const CUTS = ['matchbox', 'saucer', 'lash', 'boots'];
+function card(p) {
+  const it = ITEMS.find(i => i.id === p.id), s = SUS.find(x => x.id === p.id), v = p.id === 'victim', pc = P_(p.by).c;
+  const pin = `<span class="pin" style="background:${pc}"></span>`, at = (cls, name, inner, style = '') => `<button class="bc ${cls} ${S.sel === p.key ? 'sel' : ''}" data-k="${p.key}" style="left:${p.x}%;top:${p.y}%;--r:${p.r}deg;${style}" aria-label="${name}">${pin}${inner}</button>`;
+  if (p.note) return at('note', esc(p.note), `${esc(p.note)}<span class="who">${esc(P_(p.by).n).toUpperCase()}</span>`, `--tint:color-mix(in srgb,${pc} 32%,#f6f0dc)`);
+  if (v) return at('vic', 'Julia Stoner, victim', `<img src="${IMG('victim-julia')}" alt=""><span class="band"></span><span class="st">VICTIM</span><span class="cap">Julia Stoner</span>`);
+  if (s) return at('', s.s, `<img src="${IMG(s.img)}" alt=""><span class="cap">${s.s}<small>Suspect</small></span>`);
+  if (it.kind === 'doc') return at('docm', it.n, `${['form', 'official'].includes(it.style) ? '<span class="clip"></span>' : ''}<span class="dwrap"><span class="dscale"><span class="paper ${it.style || ''}" style="display:block">${it.body}</span></span></span>`);
+  if (it.kind === 'ev') { const src = CUTS.includes(it.k3d) ? `img/cut-${it.k3d}.png` : it.img ? IMG(it.img) : IMG('3d-' + it.k3d);
+    return at('pol', it.n, `<span class="shot"><img src="${src}" alt=""${CUTS.includes(it.k3d) ? '' : ' class="flat"'}><span class="ruler"></span><span class="num">${(it.tag.split('-')[1] || it.tag)}</span></span><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`); }
+  return at('pol', it.n, `<img src="${IMG(it.img)}" alt=""><span class="cap"><b>${it.tag}</b> · ${it.n}</span>`);
+}
+function fitBoardDocs() { document.querySelectorAll('.bc.docm .dwrap').forEach(w => { const sc = w.firstElementChild; if (w.clientWidth) sc.style.transform = `scale(${w.clientWidth / DOC_W})`; }); }
+function board() {
+  return `<div class="board" id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div>
+    <div class="btools"><button class="chip" data-a="tie" aria-pressed="${S.tie}">${S.tie ? (S.sel ? 'Tap the second card' : 'Tap the first card') : 'Tie a thread'}</button><button class="chip" data-a="note">Add a note</button>${S.mode === 'tv' ? '<button class="chip" data-a="tvview" title="Preview the TV">TV</button>' : '<button class="chip" data-a="undo" title="Undo my last string">Undo</button>'}</div>
+    <p class="mono" style="margin:0;font-size:11px;color:var(--mute)">${S.pins.length < 2 ? 'Pin files, evidence and suspects to see them here' : `${S.strings.length} threads · drag cards to arrange`} · ${S.mode === 'tv' ? 'mirrored on the TV' : 'synced to every phone'}</p>`;
+}
+/* threads hang like real string: longer ones sag more, the low end pulls the curve toward it,
+   and when a card moves (or a thread is first tied) the thread swings and settles on a spring */
+function threadRest(A, B) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, sag = Math.min(L * .13, 120) + 3, t = .5 + .22 * Math.max(-1, Math.min(1, dy / L));
+  return [A[0] + dx * t, A[1] + dy * t + sag * 2];
+}
+const TH = {}; let thSeeded = false, thRaf = 0;
+function drawStrings() {
+  const svg = $('#strs'); if (!svg) return; fitBoardDocs();
+  const sb = svg.getBoundingClientRect(); if (!sb.width) return;
+  svg.setAttribute('viewBox', `0 0 ${sb.width} ${sb.height}`); svg.removeAttribute('preserveAspectRatio');
+  const at = k => { const el = document.querySelector(`.bc[data-k="${k}"] .pin`); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - sb.left, r.top + r.height / 2 - sb.top]; };
+  const live = {};
+  S.strings.forEach(([a, b, by]) => { const A = at(a), B = at(b); if (!A || !B) return; const id = a + '|' + b, rest = threadRest(A, B);
+    let st = TH[id]; if (!st) { st = TH[id] = thSeeded ? {c:[(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], v:[0, 0]} : {c:rest.slice(), v:[0, 0]}; }
+    Object.assign(st, {A, B, rest, col:by ? P_(by).c : 'var(--red)'}); live[id] = 1; });
+  Object.keys(TH).forEach(id => { if (!live[id]) delete TH[id]; });
+  thSeeded = true;
+  svg.innerHTML = Object.keys(TH).map(id => `<path data-t="${id}" style="stroke:${TH[id].col}"/>`).join('');
+  thPaint(); if (!thRaf) thRaf = requestAnimationFrame(thStep);
+}
+function thPaint() { const svg = $('#strs'); if (!svg) return; svg.querySelectorAll('path').forEach(p => { const st = TH[p.dataset.t]; if (st) p.setAttribute('d', `M${st.A[0].toFixed(1)} ${st.A[1].toFixed(1)} Q${st.c[0].toFixed(1)} ${st.c[1].toFixed(1)} ${st.B[0].toFixed(1)} ${st.B[1].toFixed(1)}`); }); }
+function thStep() {
+  thRaf = 0; let moving = false;
+  for (const id in TH) { const st = TH[id]; for (const i of [0, 1]) { st.v[i] = (st.v[i] + (st.rest[i] - st.c[i]) * .09) * .86; st.c[i] += st.v[i]; if (Math.abs(st.v[i]) > .05 || Math.abs(st.rest[i] - st.c[i]) > .3) moving = true; else st.c[i] = st.rest[i]; } }
+  thPaint(); if (moving) thRaf = requestAnimationFrame(thStep);
+}
+addEventListener('resize', () => { if ($('#strs')) drawStrings(); });
+document.fonts && document.fonts.ready.then(() => { if ($('#strs')) drawStrings(); });
+function vote() {
+  const v = S.vote, locked = !!S.votes.me, done = v.who && (v.how || '').trim().length > 2 && (v.why || '').trim().length > 2;
+  const step = (n, label, ok) => `<div class="vstep"><span class="vnum${ok ? ' ok' : ''}">${ok ? '✓' : n}</span><span class="kick">${label}</span></div>`;
+  return `<section class="scr noir vote" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><span class="kick">THE LINEUP</span><span class="kick" style="letter-spacing:2px">${Object.keys(S.votes).length} / ${S.joined.length} VOTED</span></div>
+    <h1 class="vh">Name the killer</h1>
+    ${step(1, 'WHO DID IT?', !!v.who)}
+    <div class="lineup">${SUS.map((s, i) => `<button class="lu" data-a="who" data-v="${s.id}" aria-pressed="${v.who === s.id}" style="--c:${s.c}" ${locked ? 'disabled' : ''}><span class="luimg"><img src="${IMG(s.img)}" alt=""></span><span class="pl">${i + 1}</span><b>${s.s}</b></button>`).join('')}</div>
+    ${step(2, 'HOW DID THEY DO IT?', (v.how || '').trim().length > 2)}
+    <textarea id="vhow" class="vtext" maxlength="120" rows="2" placeholder="In your own words…" ${locked ? 'disabled' : ''}>${esc(v.how || '')}</textarea>
+    ${step(3, 'WHY?', (v.why || '').trim().length > 2)}
+    <textarea id="vwhy" class="vtext" maxlength="120" rows="2" placeholder="What did they have to gain?" ${locked ? 'disabled' : ''}>${esc(v.why || '')}</textarea>
+    <div class="grow"></div>
+    ${locked ? `<button class="cbtn" disabled>LOCKED IN · ${S.joined.length - Object.keys(S.votes).length} TO GO</button>` : `<button class="cbtn" id="vlock" data-a="lock" ${done ? '' : 'disabled'}>${done ? 'ACCUSE ' + SUS.find(s => s.id === v.who).s.toUpperCase() : 'NAME WHO, HOW AND WHY'}</button>`}</section>`;
+}
+/* ---------- round checkpoints ---------- */
+function myCheck(r) { return ((roomData && roomData.checks) || {})['r' + r]?.[ME] || null; }
+function check() {
+  const c = CHECKS[S.round - 1], mine = myCheck(S.round), pick = mine || S.ck, left = Math.max(0, Math.round(((roomData && roomData.meta.checkEnds) || 0) - net.now()) / 1000);
+  const answered = Object.keys(((roomData && roomData.checks) || {})['r' + S.round] || {}).length;
+  const opts = (list, key) => list.map((o, i) => `<button class="q" data-a="ck" data-k="${key}" data-v="${i}" aria-pressed="${pick[key] === i}" ${mine ? 'disabled' : ''}>${o}</button>`).join('');
+  return `<section class="scr noir ck"><div class="row" style="justify-content:space-between"><span class="kick" style="color:var(--red)">END OF ROUND ${S.round} · CHECKPOINT</span><span class="kick" id="cktime" style="letter-spacing:2px">0:${String(Math.ceil(left)).padStart(2, '0')}</span></div>
+    <div class="ckbar"><i id="ckbar" style="width:${Math.min(100, left / CHECK_SECS * 100)}%"></i></div>
+    <h1 class="ckq">${c.q}</h1>
+    <p class="ckhint">Answer on your own. Each right answer scores a point before the next round opens.</p>
+    <div class="ckopts">${opts(c.opts, 'a')}</div>
+    <div class="vstep" style="margin-top:6px"><span class="vnum">+</span><span class="kick">BONUS · ${c.bq.toUpperCase()}</span></div>
+    <div class="ckopts two">${opts(c.bopts, 'b')}</div>
+    <div class="grow"></div>
+    ${mine ? `<button class="cbtn" disabled>LOCKED IN · ${S.joined.length - answered} TO GO</button>` : `<button class="cbtn" data-a="cklock" ${pick.a !== null && pick.b !== null ? '' : 'disabled'}>LOCK IN</button>`}</section>`;
+}
+function ckPoints(pid, r) { const c = CHECKS[r - 1], x = ((roomData && roomData.checks) || {})['r' + r]?.[pid]; return x ? (x.a === c.ans) + (x.b === c.bans) : 0; }
+function checkres() {
+  const r = S.round, c = CHECKS[r - 1], mine = myCheck(r) || {}, pts = ckPoints(ME, r);
+  const rows = Object.entries(roomData.players || {}).map(([pid]) => ({pid, got:ckPoints(pid, r), total:[1, 2, 3].filter(n => n <= r).reduce((t, n) => t + ckPoints(pid, n), 0)})).sort((a, b) => b.total - a.total);
+  const last = r === 3;
+  return `<section class="scr noir ck"><div class="row" style="justify-content:space-between"><span class="kick" style="color:var(--red)">CHECKPOINT · ROUND ${r}</span><span class="kick" style="letter-spacing:2px">RESULTS</span></div>
+    <h1 class="ckq">${c.title}</h1><p class="ckhint">${c.why}</p>
+    <div class="ckres${pts ? ' ok' : ''}"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="kick">YOU SCORED</div><div class="ckpts${pts ? '' : ' zero'}">+${pts}</div></div>
+      <div class="kick" style="text-align:right;letter-spacing:2px;line-height:1.8">${c.labels[0].toUpperCase()} ${mine.a === c.ans ? '✓' : '✗'}<br>${c.labels[1].toUpperCase()} ${mine.b === c.bans ? '✓' : '✗'}</div></div></div>
+    <div class="kick" style="margin-top:4px">THE ROOM</div>
+    <div class="ckwho">${rows.map(x => { const p = P_(toLocal(x.pid)); return `<div><span class="ckdot" style="background:${p.c}"></span>${esc(p.n)}${x.pid === ME ? ' <span style="font:700 11px Cinzel;letter-spacing:2px;color:#8f8f96">(YOU)</span>' : ''}<em style="color:${x.got ? '#5BD39A' : '#8f8f96'}">+${x.got} · ${x.total} PT${x.total === 1 ? '' : 'S'}</em></div>`; }).join('')}</div>
+    <div class="grow"></div>
+    ${inCharge() ? `<button class="cbtn" data-a="nextround">${last ? 'TO THE LINEUP' : 'ON TO ROUND ' + (r + 1)}</button>` : `<p class="bfrules" style="margin:0">Waiting for ${esc(P_(S.host).n)} to open ${last ? 'the lineup' : 'round ' + (r + 1)}…</p>`}</section>`;
+}
+function flips(pid, field) { return Object.keys(((roomData && roomData.overrides) || {})[pid]?.[field] || {}); }
+function judged(pid, field, text) { const others = Math.max(1, Object.keys((roomData && roomData.players) || {}).length - 1); const flipped = flips(pid, field).length >= Math.floor(others / 2) + 1; return autoOk(field, text) !== flipped; }
+function score(x) { return 2 * ((x.who === ANSWER.who) + judged(x.pid, 'how', x.how) + judged(x.pid, 'why', x.why)); }
+function reveal() {
+  const all = Object.entries((roomData && roomData.votes) || {}).map(([pid, x]) => ({pid, p:toLocal(pid), ...x})).map(x => ({...x, ok:{who:x.who === ANSWER.who, how:judged(x.pid, 'how', x.how), why:judged(x.pid, 'why', x.why)}, ck:[1, 2, 3].reduce((t, n) => t + ckPoints(x.pid, n), 0)})).map(x => ({...x, pts:score(x)})).sort((a, b) => b.pts - a.pts);
+  const others = Math.max(1, all.length - 1), need = Math.floor(others / 2) + 1;
+  const theory = x => ['how', 'why'].map(f => { const n = flips(x.pid, f).length, mine = flips(x.pid, f).includes(ME); return `<div class="th ${x.ok[f] ? 'yes' : 'no'}"><span class="kick">${f.toUpperCase()}</span><q>${esc(x[f] || '…')}</q><span class="thm">${x.ok[f] ? '✓ COUNTS' : '✗ MISSES'}</span>${x.p === 'me' ? '' : `<button class="tho" data-a="overturn" data-v="${x.pid}" data-k="${f}" aria-pressed="${mine}">${mine ? 'UNDO' : 'OVERTURN'} · ${n}/${need}</button>`}</div>`; }).join('');
+  const pins = key => all.map(x => `<span class="rpin${x.ok[key] ? '' : ' miss'}" style="--c:${P_(x.p).c}" title="${esc(P_(x.p).n)}"></span>`).join('');
+  const got = key => all.filter(x => x.ok[key]).length;
+  const beat = (n, k, ans, note) => `<div class="beat rv" style="--d:${n * 0.12 + 0.5}s"><div class="bk">${k}</div><div class="ba">${ans}</div><div class="bn">${note}</div><div class="row" style="gap:6px;margin-top:10px">${pins(k.toLowerCase())}<span class="rcount">${got(k.toLowerCase())} of ${all.length} detectives</span></div></div>`;
+  const chain = [
+    ['A-1', 'A-1-ventilator', 'A vent cut through to his room', 'Fitted weeks before she died. It lets in no air, only a way between the rooms.'],
+    ['A-2', 'A-2-bell-rope', 'A bell-rope that rings nothing', 'Hooked under the vent and hanging to her pillow: a ladder down.'],
+    ['A-3', 'A-3-bolted-bed', 'A bed that cannot move', 'Bolted to the floor, right under the rope.'],
+    ['A-4', '3d-saucer', 'Milk on the safe', 'He keeps no cat. Something else was fed here.'],
+    ['A-5', '3d-lash', 'A lash tied into a loop', 'Not for a dog. For catching something by the neck.'],
+    ['A-6', 'A-6-iron-safe', 'The clang in the night', 'Helen heard a whistle, then metal shutting: the safe closing on it.']
+  ];
+  return `<section class="scr noir rvl${S.revealShown ? ' rvdone' : ''}" style="padding:0;gap:0">
+    <div class="rhero"><img src="${IMG('suspect-roylott')}" alt="Dr. Grimesby Roylott">
+      <div class="rtop rv" style="--d:.1s"><span class="kick">THE SEALED ENVELOPE</span><span class="kick" style="letter-spacing:2px">CASE 0221</span></div>
+      <span class="gstamp">GUILTY</span>
+      <div class="rname rv" style="--d:.3s"><div class="kick" style="color:#d8d4cc">THE KILLER WAS</div><h1>Dr. Grimesby Roylott</h1><p>Julia’s stepfather. He slept in the room next to hers.</p></div></div>
+    <div class="rbody">
+      ${beat(1, 'WHO', 'Dr. Grimesby Roylott', 'Her stepfather, in the room next door.')}
+      ${beat(2, 'HOW', 'A snake through the vent', 'A swamp adder, sent down the bell-rope onto her bed.')}
+      ${beat(3, 'WHY', 'To keep the family money', 'Her wedding would cut into the income he controlled.')}
+      <h2 class="rh">Your theories</h2><p class="ckhint" style="margin:-6px 0 0">The game marks each answer. Think it got one wrong? Overturn it: a majority of the room flips the call.</p>
+      <div class="ths">${all.map(x => `<div class="thcard"><div class="row" style="gap:10px"><span class="pin" style="background:${P_(x.p).c};width:12px;height:12px;border-radius:50%"></span><b>${esc(P_(x.p).n)}</b><span class="kick" style="margin-left:auto;letter-spacing:2px">ACCUSED ${esc((SUS.find(s => s.id === x.who) || {}).s || '?').toUpperCase()} ${x.ok.who ? '✓' : '✗'}</span></div>${theory(x)}</div>`).join('')}</div>
+      <figure class="rsnake rv" style="--d:.2s"><img src="${IMG('reveal-snake')}" onerror="this.onerror=null;this.src='${IMG('A-2-bell-rope')}'" alt="A speckled snake coiled on the bell-rope under the vent">
+        <figcaption><span class="kick" style="color:var(--red)">THE SPECKLED BAND</span><q>It was the band! The speckled band!</q><p>Julia wasn’t describing a ribbon. She saw the snake: a swamp adder, the deadliest in India, trained to come back to his whistle.</p></figcaption></figure>
+      <h2 class="rh">How he did it</h2>
+      <ol class="rchain">${chain.map(([t, im, h, d], i) => `<li class="rv" style="--d:${0.1 + i * 0.06}s"><img src="${IMG(im)}" onerror="this.onerror=null;this.style.visibility='hidden'" alt=""><div><span class="kick" style="letter-spacing:2px">${t}</span><b>${h}</b><p>${d}</p></div></li>`).join('')}</ol>
+      <p class="rnext">Helen was next. The same whistle had started outside her new room.</p>
+      <h2 class="rh">The detectives</h2>
+      <div class="rboard">${all.map((x, i) => `<div class="rrow${i === 0 ? ' top' : ''}"><span class="rrank">${i + 1}</span><span class="pin" style="background:${P_(x.p).c}"></span><b>${esc(P_(x.p).n)}</b>${i === 0 ? '<span class="rbest">BEST DETECTIVE</span>' : ''}<span class="rpts">${x.pts}<small>/6</small></span></div>`).join('')}</div>
+      ${S.host === 'me' ? '<button class="cbtn" data-a="again" style="margin-top:22px">PLAY AGAIN</button>' : `<p class="bfrules" style="margin:22px 0 0">${esc(P_(S.host).n)} can start another round.</p>`}<button class="cbtn" data-a="leave" style="margin-top:10px;border:1.5px solid #F2EEE6;background:transparent;color:#F2EEE6">LEAVE THE ROOM</button>
+    </div></section>`;
+}
+/* the host (and the TV) can end the case: a quiet strip, never in the way */
+const HOSTBAR_SCREENS = ['lobby', 'brief', 'game', 'check', 'checkres', 'vote', 'reveal'];
+function hostBar() {
+  if (TVMODE || !S.code || S.host !== 'me' || !HOSTBAR_SCREENS.includes(S.screen)) return '';
+  return `<div class="hbar"><span><img src="favicon.svg" alt="Red Thread">HOST · ROOM ${esc(S.code)}</span><button data-a="hmenu">${S.phase === 'lobby' ? 'CLOSE ROOM' : 'END CASE'} <b aria-hidden="true">✕</b></button></div>`;
+}
+function hostMenu() {
+  const inGame = S.phase && S.phase !== 'lobby';
+  S.sheet = `<div class="kick" style="color:var(--red)">HOST</div><h2 style="font:900 28px/1.1 'Playfair Display';margin:0;color:#F2EEE6">${inGame ? 'End this case?' : 'Close the room?'}</h2>
+    <p style="margin:0;font:400 15px/1.45 'Playfair Display';color:#BDB8AE">${inGame ? 'Everyone stops where they are. The lobby keeps your detectives, so you can open a new case.' : 'Every detective is sent back to the start.'}</p>
+    ${inGame ? '<button class="cbtn" data-a="hend">BACK TO THE LOBBY</button>' : ''}
+    <button class="cbtn" data-a="hclose" style="border:1.5px solid #F2EEE6;background:transparent;color:#F2EEE6">CLOSE THE ROOM</button>
+    <button class="chip" data-a="close">Keep playing</button>`;
+  render();
+}
+const resetToLobby = () => netUpdate('', {pins:null, strings:null, ready:null, votes:null, checks:null, overrides:null, present:null, 'meta/phase':'lobby', 'meta/round':1, 'meta/endsAt':0});
+function tvNav() {
+  if (!TVMODE || S.screen !== 'tvboard' || !roomData) return '';
+  const tvRoom = roomData.meta.tv, inGame = S.phase !== 'lobby';
+  if (S.tvEnd) return `<div class="tvnav open"><span>${tvRoom ? (inGame ? 'END THIS CASE FOR EVERYONE?' : 'CLOSE THIS ROOM?') : 'DISCONNECT THIS TV?'}</span>
+    ${tvRoom && inGame ? '<button data-a="tvend">BACK TO THE LOBBY</button>' : ''}${tvRoom ? '<button data-a="tvclose">CLOSE THE ROOM</button>' : '<button data-a="tvother">DISCONNECT</button>'}<button data-a="tvnavx">CANCEL</button></div>`;
+  return `<div class="tvnav">${tvRoom && !inGame ? '<button data-a="tvcases">CHANGE CASE</button>' : ''}<button data-a="tvnavopen">${tvRoom ? (inGame ? 'END CASE' : 'CLOSE ROOM') : 'DISCONNECT'} ✕</button></div>`;
+}
+let online = true, offTimer = null;
+function watchConnection() {
+  const set = up => { clearTimeout(offTimer); if (up) { if (!online) { online = true; render(); } } else offTimer = setTimeout(() => { online = false; render(); }, 2500); };
+  net.status(set); addEventListener('offline', () => set(false)); addEventListener('online', () => { net.wake(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') net.wake(); });
+}
+function overlays() {
+  let h = tvNav();
+  if (!online && (S.code || TVMODE)) h += `<div class="netbar"><span class="spin"></span>Reconnecting… seat saved</div>`;
+  if (S.toast) h += `<div class="toast"><span class="dot" style="background:${P_(S.toast.by).c}"></span><span>${S.toast.t}</span></div>`;
+  if (S.sheet) h += `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog">${S.sheet}</div>`;
+  if (S.ov) h += `<div class="ov">${S.ov}</div>`;
+  if (S.tv) h += tvView();
+  return h;
+}
+function tvView() {
+  return `<div class="tvwrap"><div class="lbl" style="text-align:center">TV PREVIEW · WHAT THE ROOM SEES</div><div class="tv">
+    <div class="tvcork" style="position:absolute;inset:0"></div>
+    <div style="position:absolute;left:3%;top:3%;display:flex;align-items:center;gap:6px"><img src="favicon.svg" alt="Red Thread" style="width:18px;height:18px;border-radius:4px"><span class="mono" style="font-size:8px;color:#2a1a0e;font-style:normal">ROUND ${S.round}</span></div>
+    <div style="position:absolute;right:3%;top:3%" class="mono amber">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:5%;top:12%;width:90%;height:84%">${S.strings.map(([a, b]) => { const A = S.pins.find(p => p.key === a), B = S.pins.find(p => p.key === b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#FF3B4E" stroke-width="0.8" vector-effect="non-scaling-stroke"/>` : ''; }).join('')}</svg>
+    <div style="position:absolute;left:5%;top:12%;width:90%;height:84%">${S.pins.map(p => { const s = SUS.find(x => x.id === p.id), it = ITEMS.find(i => i.id === p.id); const nm = p.id === 'victim' ? 'Julia' : s ? s.s : p.note ? esc(p.note) : it.n; return `<div style="position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%) rotate(${p.r}deg);background:${p.note ? 'var(--amber)' : 'var(--paper)'};color:#141414;font:900 8px 'Playfair Display';padding:3px 5px;box-shadow:0 4px 8px rgba(0,0,0,.6);border-top:2px solid ${P_(p.by).c}">${nm}</div>`; }).join('')}</div></div>
+    <button class="btn ghost" data-a="tvclose">BACK TO MY PHONE</button></div>`;
+}
+
+
+/* ---------- the TV board ----------
+   Open index.html?board=CODE (or /tv/) on a TV or laptop. It watches the room without joining it:
+   join code and detectives in the lobby, the live murder board during play, and anything a detective shares. */
+const TVQ = new URLSearchParams(location.search), TVMODE = TVQ.has('board');
+let tvCode = (TVQ.get('board') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4), tvOff = null;
+const JOIN_URL = location.host + location.pathname.replace(/index\.html$/, '');
+const joinLink = code => location.protocol + '//' + JOIN_URL + '?join=' + code;
+function qrSvg(text) { /* vendor/qrcode.js (MIT, Kazuhiko Arase); quietly absent if it didn't load */
+  if (!window.qrcode) return '';
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to join room"><path d="${d}" fill="#0b0b0d"/></svg>`; } catch (e) { return ''; }
+}
+const qrBox = (code, size, label) => { const svg = qrSvg(joinLink(code)); return svg ? `<div class="qr" style="width:${size}">${svg}${label ? `<small>${label}</small>` : ''}</div>` : ''; };
+function tvApply(d) {
+  roomData = d && d.meta ? d : null; if (!roomData) { S.screen = 'tventer'; S.tvSwitch = false; S.tvEnd = false; S.tvMsg = 'That room has closed.'; tvCode = ''; if (tvOff) { tvOff(); tvOff = null; } syncPresent(); render(); return; }
+  const m = d.meta; PLAYERS.length = 0;
+  Object.entries(d.players || {}).sort((a, b) => (a[1].j || 0) - (b[1].j || 0)).forEach(([id, p]) => PLAYERS.push({id:toLocal(id), n:p.n || 'Detective', c:p.c || '#8f8f96', on:p.on !== false}));
+  S.joined = PLAYERS.map(p => p.id); S.host = toLocal(m.host); S.phase = m.phase; S.round = m.round || 1;
+  S.pins = Object.entries(d.pins || {}).map(([k, p]) => ({key:k, id:p.id, note:p.note || '', by:toLocal(p.by), x:p.x, y:p.y, r:p.r || 0}));
+  S.strings = Object.entries(d.strings || {}).map(([k, x]) => [x.a, x.b, toLocal(x.by), k]);
+  S.votes = Object.fromEntries(Object.entries(d.votes || {}).map(([k, v]) => [toLocal(k), v]));
+  S.ready = new Set(Object.keys((d.ready || {})['r' + S.round] || {}).map(toLocal));
+  S.endsAt = m.endsAt || 0; S.t = Math.max(0, Math.round((S.endsAt - net.now()) / 1000));
+  if (m.phase !== 'lobby') S.tvSwitch = false;
+  S.screen = S.tvSwitch ? 'tventer' : 'tvboard'; S.code = tvCode; tvPresence(); syncPresent(); render();
+}
+let tvSeen = '';
+function tvPresence() { /* tells the phones a TV is showing this room, so shared items only go up on the TV */
+  if (!tvCode || tvSeen === tvCode) return; tvSeen = tvCode;
+  const path = 'redthread/rooms/' + tvCode + '/tvs/' + ME;
+  net.set(path, true); net.onLeave(path, null); net.onConnect(() => { if (tvSeen === tvCode && roomData) { net.set(path, true); net.onLeave(path, null); } });
+}
+function tvWatch(code) {
+  tvCode = code; S.code = code; S.tvMsg = ''; tvSeen = '';
+  try { history.replaceState(null, '', location.pathname + '?board=' + code); } catch (e) {}
+  if (tvOff) tvOff(); tvOff = net.watch('redthread/rooms/' + code, tvApply);
+}
+const TV_SLIDES = () => CASES.length + 1; /* slide 0 is the Red Thread pitch, then one per case */
+function tvBrand() {
+  const pols = [['suspect-roylott', 'Roylott', 'SUSPECT', 2, 6, -5, '#FF3B4E'], ['victim-julia', 'Julia Stoner', 'VICTIM', 36, 0, 3, '#8f8f96'], ['suspect-helen', 'Helen', 'SUSPECT', 70, 8, -2, '#7CE38B'], ['suspect-price', 'Price', 'SUSPECT', 16, 50, 4, '#5AA9FF'], ['suspect-croft', 'Croft', 'SUSPECT', 56, 52, -4, '#FFB15A']];
+  const cx = ([, , , x, y]) => [x + 6, y + 2];
+  const ties = [[0, 1], [1, 2], [0, 3], [1, 4], [3, 4]].map(([a, b], i) => { const [x1, y1] = cx(pols[a]), [x2, y2] = cx(pols[b]); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 10} ${x2} ${y2}" style="animation-delay:${0.5 + i * 0.35}s" vector-effect="non-scaling-stroke"/>`; }).join('');
+  return `<div class="brandart"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${ties}</svg>${pols.map(([img, n, sub, x, y, r, c], i) => `<div class="pol" style="left:${x}%;top:${y}%;rotate:${r}deg;animation-delay:-${i * 1.7}s"><i style="background:${c}"></i><img src="${IMG(img)}" alt=""><span>${n}</span><small>${sub}</small></div>`).join('')}</div>
+    <div class="pcopy"><div class="kick" style="color:#FF3B4E">A PARTY MURDER MYSTERY · 2 TO 6 DETECTIVES</div>
+      <h1>Every clue on your phone. Every connection on the board.</h1>
+      <div class="bsteps"><div><span class="n">01</span><b style="display:inline">Join with your phone</b><small>Scan the code. No app, no account.</small></div><div><span class="n">02</span><b style="display:inline">Investigate together</b><small>Read the files, turn the evidence, pin it to the TV.</small></div><div><span class="n">03</span><b style="display:inline">Name the killer</b><small>Who, how and why. Then the truth comes out.</small></div></div></div>`;
+}
+async function tvHost(caseId) {
+  if (S.tvSwitch && roomData && tvCode) { S.tvSwitch = false; S.tvEnd = false; await netUpdate('meta', {case:caseId || 'speckled'}); S.screen = 'tvboard'; render(); return; }
+  let code = '';
+  for (let i = 0; i < 6; i++) { const c = rid(4).toUpperCase().replace(/[0-9]/g, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]); if (!(await net.get('redthread/rooms/' + c + '/meta'))) { code = c; break; } }
+  if (!code) { S.tvMsg = 'Could not open a room. Try again.'; render(); return; }
+  /* the TV owns the room but isn't a player: the first detective to join gets the host controls */
+  S.tvMsg = ''; await net.set('redthread/rooms/' + code, {meta:{host:'', case:caseId || 'speckled', mode:'tv', tv:true, phase:'lobby', round:1, created:net.now()}});
+  tvWatch(code);
+}
+function tvAction(a) {
+  const m = roomData && roomData.meta; if (!m) return;
+  if (a === 'tvstart' && PLAYERS.length >= 2 && m.phase === 'lobby') netUpdate('meta', {phase:'brief'});
+  else if (a === 'tvbegin' && m.phase === 'brief') { netPush('pins', {id:'victim', by:m.host || 'tv', note:'', x:50, y:16, r:0}); netUpdate('meta', {phase:'game', round:1, endsAt:net.now() + ROUND_SECS * 1000}); }
+  else if (a === 'tvskip' && m.phase === 'game') { if (S.t > 20) netUpdate('meta', {endsAt:net.now() + 15000}); else netUpdate('meta', m.round >= 3 ? {phase:'vote'} : {round:m.round + 1, endsAt:net.now() + ROUND_SECS * 1000}); }
+  else if (a === 'tvagain' && m.phase === 'reveal') resetToLobby();
+  else if (a === 'tvnavopen') { S.tvEnd = true; render(); }
+  else if (a === 'tvnavx') { S.tvEnd = false; render(); }
+  else if (a === 'tvswitchx') { S.tvSwitch = false; S.screen = 'tvboard'; render(); }
+  else if (a === 'tvend' && m.tv) { S.tvEnd = false; resetToLobby(); }
+  else if (a === 'tvclose' && m.tv) { S.tvEnd = false; netRemove(); }
+  else if (a === 'tvcases' && m.tv && m.phase === 'lobby') { S.tvSwitch = true; S.tvPick = Math.max(0, CASES.findIndex(c => c.id === m.case)); S.screen = 'tventer'; render(); }
+}
+function tvPeople(status) {
+  return `<div class="tvppl">${PLAYERS.map(p => `<div class="tvp${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<span class="st">HOST</span>' : ''}${status ? status(p) : ''}</div>`).join('')}</div>`;
+}
+function tvCodeCard(big) {
+  const svg = big ? '' : qrSvg(joinLink(tvCode));
+  if (svg) return `<div class="tvcode" style="display:flex;align-items:center;gap:14px;text-align:left"><div style="flex:1;min-width:0"><div class="kick">ROOM CODE</div><div class="rc" style="font-size:clamp(34px,3.2vw,62px)">${esc(tvCode)}</div><small>Scan to join →</small></div><div style="width:clamp(70px,5.4vw,104px);flex:none;line-height:0">${svg}</div></div>`;
+  return `<div class="tvcode">${tvCodeInner(big)}</div>`;
+}
+function tvCodeInner(big) {
+  return `<div class="kick">${big ? 'JOIN AT ' + esc(JOIN_URL.toUpperCase()) : 'ROOM CODE'}</div><div class="rc">${esc(tvCode)}</div><small>${big ? 'Tap JOIN on the case, then enter this code' : esc(JOIN_URL)}</small></div>`;
+}
+
+/* ---------- TV · cork board edition ---------- */
+function tvSnapshot() { /* a frozen moment of play, shown before anyone hosts */
+  const items = [['victim-julia', 'Julia Stoner', 'VICTIM', 44, 8, 2, '#8f8f96', 11.5, 'p'], ['suspect-roylott', 'Roylott', 'SUSPECT', 12, 14, -4, '#FF3B4E', 10.5, 'p'], ['suspect-helen', 'Helen', 'SUSPECT', 74, 14, 3, '#7CE38B', 10.5, 'p'],
+    ['photo-1-bedroom', "Julia's bedroom", 'PHOTO 1', 30, 50, -2, '#5AA9FF', 15, 'w'], ['A-2-bell-rope', 'The bell-rope', 'A-2', 62, 52, 4, '#FF3B4E', 11.5, 'p'], ['3d-saucer', 'Saucer of milk', 'A-4', 82, 58, -3, '#7CE38B', 10, 'p'], ['A-1-ventilator', 'The ventilator', 'A-1', 6, 58, 3, '#5AA9FF', 11.5, 'p']];
+  const C = i => { const [, , , x, y, , , w] = items[i]; return [x + w / 2, y + 2]; };
+  const ties = [[0, 1, '#FF3B4E'], [3, 4, '#5AA9FF'], [4, 6, '#FF3B4E'], [1, 5, '#7CE38B'], [0, 3, '#5AA9FF']].map(([a, b, c]) => { const [x1, y1] = C(a), [x2, y2] = C(b); return `<path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 9} ${x2} ${y2}" stroke="${c}" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>`; }).join('');
+  return `<svg class="thr" viewBox="0 0 100 100" preserveAspectRatio="none">${ties}</svg>${items.map(([img, n, sub, x, y, r, c, w, k]) => `<div class="cpol" style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r}deg)"><span class="tack" style="background:${c}"></span><img src="${IMG(img)}" alt="" style="aspect-ratio:${k === 'w' ? '4/3' : '4/5'}"><b>${n}</b><small>${sub}</small></div>`).join('')}
+    <div class="cnote" style="left:53%;top:31%;width:13%;transform:rotate(-5deg)"><span class="tack" style="background:#FF3B4E"></span>Why bolt the bed to the floor?</div>
+    <div class="ctoast"><i style="background:#7CE38B"></i><b>Priya</b>&nbsp;tied the saucer to Roylott</div>
+    <div class="clabel"><span>ROUND 2 · SOMETHING IN THE WALLS</span></div>`;
+}
+/* ---------- TV home: the chosen case's setting pushes in behind a small "how it plays" inset ---------- */
+const AW = 1318, AH = 948, CLIP_LEN = 25.5;
+const ATT_CH = [[0, 6, 'suspects', 'THE SUSPECTS'], [6, 12, 'evidence', 'THE EVIDENCE'], [12, 17, 'documents', 'THE FILES'], [17, 25.5, 'board', 'THE BOARD']];
+const AP = [['Jess', '#5AA9FF'], ['Priya', '#7CE38B'], ['Manny', '#FF3B4E']];
+const aease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const awin = (t, a, d = .45) => aease((t - a) / d);
+const aspan = (t, a, b, f = .5) => Math.min(awin(t, a, f), 1 - awin(t, b - f, f));
+function arng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+/* the same card looks as the murder board: portrait card, glossy photo, evidence photo */
+function apol(kind, src, n, sub, x, y, w, r, c, k, z = 3) {
+  if (!k) return '';
+  const inner = kind === 'e' ? `<span class="shot"><img src="img/cut-${src}.png" alt=""><span class="ruler"></span><span class="num">${sub.split('-')[1] || ''}</span></span><span class="cap"><b>${sub}</b> · ${n}</span>`
+    : kind === 'p' ? `<img src="${IMG(src)}" alt="" style="aspect-ratio:4/3;object-position:center"><span class="cap"><b>${sub}</b> · ${n}</span>`
+    : `<img src="${IMG(src)}" alt=""><span class="cap">${n}<small>${sub}</small></span>`;
+  return `<div class="apol bc ${kind === 'v' ? '' : kind === 's' ? '' : 'pol'}" style="left:${x}px;top:${y}px;width:${w}px;opacity:${k};transform:translateY(${(1 - k) * -70}px) scale(${1 + (1 - k) * .25}) rotate(${r + (1 - k) * 8}deg);z-index:${z}"><span class="pin" style="background:${c}"></span>${inner}</div>`;
+}
+const aphone = (inner, w) => `<div style="width:${w}px;height:${w * 2.05}px;border-radius:${w * .15}px;background:#111;padding:${w * .045}px;box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #2a2a2e"><div style="width:100%;height:100%;border-radius:${w * .11}px;overflow:hidden;background:#0e0e11;position:relative">${inner}</div></div>`;
+function attSlide(c) { /* the case's slide, resolved against its suspects and files */
+  const sl = c.slide; if (!sl) return null; const it = id => ITEMS.find(x => x.id === id);
+  const card = x => x.kind === 'ev' ? ['e', x.k3d, x.n, x.tag] : x.kind === 'photo' ? ['p', x.img, x.n, x.tag] : null;
+  return {caps:sl.caps, victim:sl.victim, suspects:SUS.map(x => [x.img, x.s === 'Roylott' ? 'Dr. Roylott' : x.n.replace(/^Major |^Silas /, ''), sl.roles[x.id] || 'Suspect']),
+    evidence:sl.evidence.map(it).filter(Boolean).map(x => [x.k3d, x.n, x.tag]), docs:sl.docs.map(it).filter(Boolean), board:sl.board.map(it).filter(Boolean).map(card).filter(Boolean)};
+}
+/* the evidence chapter shows the real 3D viewer, the same one players turn on their phones */
+let att3dKey = '';
+function att3d(M, t) {
+  const box = $('#tv3d'); if (!box) return;
+  const key = M.evidence.map(e => e[0]).join(',');
+  if (key !== att3dKey || box.children.length !== M.evidence.length) { att3dKey = key; box.innerHTML = M.evidence.map(([k]) => `<iframe src="${VIEWER}?showcase=1&item=${k}" title="" tabindex="-1" aria-hidden="true" loading="eager"></iframe>`).join(''); }
+  const per = 6 / M.evidence.length, on = t >= 6 && t < 12, idx = Math.min(M.evidence.length - 1, Math.floor((t - 6) / per)), lt = t - 6 - idx * per;
+  [...box.children].forEach((f, i) => { f.style.opacity = on && i === idx ? Math.min(1, lt / .4, (per - lt) / .4) : 0; });
+}
+function attClip(M, t, loopNo) {
+  const cols = AP.map(p => p[1]); let h = '';
+  { const k = aspan(t, 0, 6); if (k) {
+    h += `<div style="position:absolute;inset:0;opacity:${k}">` + apol('v', M.victim[0], M.victim[1], M.victim[2], 584, 90, 150, 2, '#8f8f96', awin(t, .2, .5));
+    h += M.suspects.slice(0, 5).map(([img, n, role], i, a) => apol('s', img, n, role, 659 - a.length * 130 + 25 + i * 260, 400, 210, [-2, 1.5, -1, 2, -1.5][i], '#d02a3b', awin(t, .9 + i * .55, .5), 4)).join('') + '</div>'; } }
+  { const k = aspan(t, 6, 12); if (k && M.evidence.length) { const per = 6 / M.evidence.length, idx = Math.min(M.evidence.length - 1, Math.floor((t - 6) / per)), [img, n, code] = M.evidence[idx], lt = t - 6 - idx * per, fade = Math.min(awin(lt, 0, .4), 1 - awin(lt, per - .5, .4));
+    h += `<div style="position:absolute;inset:0;z-index:6;opacity:${k};background:radial-gradient(ellipse at 50% 45%,#2c2824 0%,#0c0b0c 70%)"><div style="position:absolute;left:0;right:0;top:120px;bottom:160px;display:grid;place-items:center;perspective:1100px"></div>
+      <div style="position:absolute;left:60px;bottom:110px;opacity:${fade}"><span style="background:#F5B841;color:#141414;font:600 13px 'IBM Plex Mono';padding:4px 10px">${code}</span><div style="font:900 52px 'Playfair Display';margin-top:12px">${n}</div></div></div>`; } }
+  { const k = aspan(t, 12, 17); if (k) { h += `<div style="position:absolute;inset:0;opacity:${k}">` + M.docs.slice(0, 2).map((d, i) => { const kk = awin(t, 12.3 + i * .9, .55);
+      return kk ? `<div class="apdoc" style="left:${[250, 700][i]}px;top:${[70, 120][i]}px;opacity:${kk};transform:translateY(${(1 - kk) * 90}px) rotate(${[-3, 2.5][i]}deg)"><span class="pin" style="background:${cols[i]}"></span><div class="paper ${d.style || ''}">${d.body}</div></div>` : ''; }).join('') + '</div>'; } }
+  if (t >= 17 && t < 25.5) { const k = Math.min(1, 1 - awin(t, 25, .5));
+    const all = [['v', M.victim[0], M.victim[1], 'Victim'], ...M.suspects.map(([i, n]) => ['s', i, n, 'Suspect']), ...M.board];
+    const spots = [[560, 110, 150], [150, 140, 140], [880, 150, 140], [180, 560, 140], [1060, 560, 140], [380, 380, 200], [700, 440, 200], [960, 330, 170], [420, 650, 170], [790, 690, 160]];
+    const R = arng(7 + loopNo * 131), placed = all.slice(0, spots.length).map((a, i) => ({a, s:spots[i], c:cols[Math.floor(R() * cols.length)], r:(R() - .5) * 9, t0:17.2 + i * .42}));
+    const pairs = []; while (pairs.length < 7) { const a = Math.floor(R() * placed.length), b = Math.floor(R() * placed.length); if (a !== b && !pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) pairs.push([a, b, cols[Math.floor(R() * cols.length)], 21.4 + pairs.length * .45]); }
+    const C = i => { const {s:[x, y, w]} = placed[i]; return [x + w / 2, y + 2]; };
+    h += `<div style="position:absolute;inset:0;opacity:${k}"><svg class="athr" viewBox="0 0 ${AW} ${AH}">${pairs.map(([a, b, c, t0]) => { const kk = aease((t - t0) / .8); if (kk <= 0) return ''; const [x1, y1] = C(a), [x2, y2] = C(b); const [qx, qy] = threadRest([x1, y1], [x2, y2]); return `<path d="M${x1} ${y1} Q ${qx} ${qy} ${x2} ${y2}" stroke="${c}" stroke-width="4" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - kk}"/>`; }).join('')}</svg>
+      ${placed.map(({a:[kind, img, n, sub], s:[x, y, w], c, r, t0}) => apol(kind, img, n, sub, x, y, w, r, c, awin(t, t0, .4))).join('')}</div>`; }
+  return h;
+}
+let attT0 = performance.now(), attCase = '', attLast = 0, attChap = -1;
+const PREVIEW = TVQ.has('preview'); /* ?board&preview&case=id: just the "inside the case" window, for the website */
+function attFit() { const set = $('#tvset'), sc = $('#tvsc'); if (!set || !sc) return; const w = set.clientWidth, h = set.clientHeight;
+  if (PREVIEW) { const k = Math.min(w / 620, h / 446); sc.style.transform = `translate(${(w - 620 * k) / 2 - 640 * k}px,${(h - 446 * k) / 2 - 250 * k}px) scale(${k})`; return; }
+  const k = Math.min(w / AW, h / AH); sc.style.transform = `translate(0,${(h - AH * k) / 2}px) scale(${k})`; }
+function attFrame(now) {
+  requestAnimationFrame(attFrame);
+  if (!TVMODE || S.screen !== 'tventer' || now - attLast < 33) return; attLast = now;
+  const c = CASES[Math.max(0, Math.min(CASES.length - 1, S.tvPick || 0))];
+  if (c.id !== attCase) { attCase = c.id; attT0 = now; attChap = -1; }
+  const t = (now - attT0) / 1000, bg = $('#tvbg'); if (!bg) return;
+  if (!$('#tvsc').dataset.fit) { $('#tvsc').dataset.fit = 1; attFit(); }
+  bg.style.transform = `scale(${1 + .09 * (.5 - .5 * Math.cos(Math.PI * 2 * ((t % 70) / 70)))})`;
+  const M = attSlide(c), ins = $('#tvinset'); if (!M || !ins) return;
+  const tp = t % CLIP_LEN, tc = tp, ci = Math.max(0, ATT_CH.findIndex(([a, b]) => tc >= a && tc < b));
+  ins.style.opacity = Math.min(1, tp / .5, (CLIP_LEN - tp) / .5);
+  ins.innerHTML = attClip(M, tc, Math.floor(t / CLIP_LEN));
+  att3d(M, tc);
+  if (ci !== attChap) { attChap = ci; const ch = ATT_CH[ci];
+    $('#tvchap').innerHTML = ATT_CH.map((x, i) => `<div class="${i === ci ? 'on' : ''}"><span></span>${x[3]}</div>`).join('');
+    $('#tvlab').innerHTML = `<i></i>INSIDE THE CASE · <em>${ch[3]}</em>`; $('#tvcap').innerHTML = `<b>${ch[3]}</b>${M.caps[ch[2]] || ''}`; }
+}
+addEventListener('resize', attFit);
+function tventer() {
+  /* before hosting: the chosen case's setting fills the board and pushes in; a small inset shows how it plays */
+  const n = CASES.length, k = Math.max(0, Math.min(n - 1, S.tvPick || 0)), c = CASES[k], M = c.slide;
+  const ph = x => x.img ? `url(${IMG(x.img)})` : `linear-gradient(135deg,hsl(${parseInt(x.hue) || 210},20%,34%),hsl(${parseInt(x.hue) || 210},20%,12%))`;
+  const corner = S.tvCodeOpen || S.tvMsg ? `<form id="tvform" class="tvcodelink"><span>${S.tvMsg ? esc(S.tvMsg) : 'Room code'}</span><input id="tvin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(tvCode)}" aria-label="Room code"><button class="go">SHOW</button><button type="button" data-a="tvcodeclose" aria-label="Close">✕</button></form>` : `<div class="tvcodelink"><button data-a="tvcodeopen">Already playing? Enter a room code</button></div>`;
+  attChap = -1;
+  return `<section class="tvc"><div class="tvframe plain"><div class="tvset" id="tvset">
+      <div class="tvbg" id="tvbg" style="background-image:${ph(c)}"></div><div class="tvshade"></div>
+      <div class="tvsc" id="tvsc"><div class="clogo" style="left:22px;top:18px">${logo()}</div>
+        <div class="tvtitle"><div class="kick">CASE ${c.no} · ${c.where}${c.soon ? ' · COMING SOON' : ''}</div><h1>${c.n}</h1><p>${c.line || ''}</p>${M ? '<div class="tvchap" id="tvchap"></div>' : '<div class="tvsoon">This case file is still being written.</div>'}</div>
+        ${M ? `<div class="tvins"><div class="tvlab" id="tvlab"></div><div class="tvinsin"><div class="tvinsc" id="tvinset"></div><div class="tv3d" id="tv3d"></div></div></div>` : ''}</div>
+      ${M ? '<div class="tvcap" id="tvcap"></div>' : ''}</div></div>
+    <aside class="tvcside tvlist"><div class="kick">CHOOSE A CASE</div>
+      <div class="clist">${CASES.map((x, i) => `<button class="crow ${i === k ? 'on' : ''} ${x.soon ? 'soon' : ''}" data-a="tvpick" data-v="${i}" aria-pressed="${i === k}">
+        <span class="cthumb" style="background-image:${ph(x)};${x.img ? 'filter:grayscale(1)' : ''}"></span>
+        <span class="ctxt"><small>CASE ${x.no} · ${x.where}</small><b>${x.n}</b>${i === k ? `<i>${x.line || (x.soon ? 'This case file is still being written.' : '')}</i>` : ''}${x.soon ? '<em>COMING SOON</em>' : ''}</span></button>`).join('')}</div>
+      ${c.soon ? '' : `<div class="ometa">${c.meta}</div>`}
+      ${c.soon ? '<button class="darkbtn" disabled>COMING SOON</button>' : `<button class="darkbtn" data-a="tvhost" data-v="${c.id}" style="background:#F2EEE6;color:#141414">${S.tvSwitch ? 'PLAY THIS CASE' : 'HOST THIS CASE'}</button>`}
+      ${S.tvSwitch ? `<div class="tvcodelink"><button data-a="tvswitchx">Keep ${esc((CASES.find(x => x.id === roomData.meta.case) || CASES[0]).n)} · room ${esc(tvCode)}</button></div>` : corner}</aside></section>`;
+}
+function tvSeats(max) {
+  return PLAYERS.map(p => `<div class="seat${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span>${esc(p.n)}${p.id === S.host ? '<small>HOST</small>' : ''}</div>`).join('') + Array.from({length:Math.max(0, max - PLAYERS.length)}, () => '<div class="seat empty"><span class="pin"></span>open seat</div>').join('');
+}
+function tvboard() {
+  const ph = S.phase, R_ = ROUNDS[(S.round || 1) - 1] || {}, tvRoom = roomData.meta.tv;
+  const c = CASES.find(x => x.id === (roomData.meta.case || 'speckled')) || CASES[0], svg = qrSvg(joinLink(tvCode));
+  if (ph === 'lobby' || ph === 'brief') {
+    /* the cork board waits with the chosen case pinned; the right is the 'detectives wanted' notice */
+    const ready = PLAYERS.length >= 2;
+    const btn = !tvRoom ? '' : ph === 'brief' ? '<button class="cbtn bigbtn" data-a="tvbegin">START THE CLOCK</button>' : ready ? '<button class="cbtn bigbtn" data-a="tvstart">PLAY THIS CASE</button>' : '<button class="cbtn bigbtn" disabled>WAITING FOR DETECTIVES</button>';
+    const label = ph === 'brief' ? `READING THE BRIEFING · ${esc(P_(S.host).n).toUpperCase()} STARTS THE CLOCK` : !ready ? 'WAITING FOR DETECTIVES' : `${esc(P_(S.host).n).toUpperCase()} CAN START FROM THEIR PHONE`;
+    const tags = PLAYERS.map((p, i) => `<div style="transform:rotate(${[-4, 3, -2, 2, -3, 4][i % 6]}deg)"><span class="tack" style="background:${p.c}"></span>${esc(p.n)}</div>`).join('');
+    return `<section class="tvc"><div class="tvframe"><div class="cork"><div class="clogo">${logo()}</div><div class="clabel"><span>${label}</span></div>
+      <div class="tags">${tags}</div><div class="casepin"><span class="tack" style="background:#FF3B4E;width:20px;height:20px;margin-left:-10px;top:-10px"></span><img src="${IMG(c.img)}" alt=""><small>CASE ${c.no} · ${c.where}</small><b>${c.n}</b><p>${c.line || ''}</p></div></div></div>
+      <aside class="tvcside"><div class="lined wanted"><span class="tack" style="position:absolute;left:50%;top:-9px;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px #141414"></span><div class="kick" style="color:#8a1c26">DETECTIVES WANTED</div>${svg ? `<div class="qrw">${svg}</div>` : ''}<div class="rc">${esc(tvCode)}</div><em>${esc(JOIN_URL)}</em></div>
+        <div class="kick" style="margin:3.4vh 0 0">SIGNED IN · ${PLAYERS.length} / 6</div>${tvSeats(6)}${btn}<button class="tvlink" data-a="tvother">Back to the cases</button></aside></section>`;
+  }
+  /* play through to the verdict: the cork board fills with pins and threads */
+  const label = ph === 'game' ? `<span>ROUND ${S.round} · ${(R_.n || '').toUpperCase()}</span><span class="timer${S.t < 60 ? ' low' : ''}">${Math.floor(S.t / 60)}:${String(S.t % 60).padStart(2, '0')}</span>${tvRoom ? '<button class="chip" data-a="tvskip" title="End this round early">SKIP ▸</button>' : ''}`
+    : ph === 'vote' ? '<span>THE LINEUP · NAME THE KILLER ON YOUR PHONE</span>' : `<span>CASE CLOSED · THE VERDICT IS ON YOUR PHONE</span>${tvRoom ? '<button class="chip" data-a="tvagain">PLAY AGAIN</button>' : ''}`;
+  const status = ph === 'game' ? (p => S.ready.has(p.id) ? '<small style="color:#7CE38B">READY</small>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<small style="color:#7CE38B">LOCKED IN</small>' : '<small>THINKING</small>') : () => '';
+  const count = ph === 'game' ? ` · ${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? ` · ${Object.keys(S.votes).length}/${PLAYERS.length} LOCKED IN` : '';
+  /* once the case is running the join card shrinks to a slim rail so the board gets the screen */
+  const mark = ph === 'game' ? (p => S.ready.has(p.id) ? '<i class="ok">✓</i>' : '') : ph === 'vote' ? (p => S.votes[p.id] ? '<i class="ok">✓</i>' : '<i>…</i>') : () => '';
+  const tally = ph === 'game' ? `${S.ready.size}/${PLAYERS.length} READY` : ph === 'vote' ? `${Object.keys(S.votes).length}/${PLAYERS.length} IN` : `${PLAYERS.length} DETECTIVES`;
+  return `<section class="tvc ingame"><div class="tvframe"><div class="board tvb cork" id="board"><div class="clabel">${label}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="strs"></svg>${S.pins.map(card).join('')}</div></div>
+    <aside class="tvcside rail"><img class="rlogo" src="img/logo.svg" alt="Red Thread"><div class="rjoin"><small>JOIN</small><b>${esc(tvCode)}</b>${svg ? `<div class="rq">${svg}</div>` : ''}</div>
+      <div class="kick">${tally}</div><div class="rseats">${PLAYERS.map(p => `<div class="rs${p.on === false ? ' off' : ''}"><span class="pin" style="background:${p.c}"></span><span class="nm">${esc(p.n)}</span>${mark(p)}</div>`).join('')}</div>
+      <div class="kick rfoot">${S.pins.length} PINNED<br>${S.strings.length} THREADS</div></aside></section>`;
+}
+
+/* ---------- multiplayer ---------- */
+/* Every phone listens to one room under redthread/rooms/<CODE>. Player ids are random per device;
+   locally the current player is always called 'me', so the screens above stay simple. */
+const rid = n => Array.from({length:n}, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
+let ME = (() => { try { return localStorage.rtPid || (localStorage.rtPid = rid(10)); } catch (e) { return rid(10); } })();
+const toLocal = id => id === ME ? 'me' : id;
+let net = null, roomRef = null, roomData = null, pendingRender = false, lastRound = 0;
+
+function makeNet() {
+  if (window.firebase && window.RT_FIREBASE) {
+    if (!firebase.apps.length) firebase.initializeApp(window.RT_FIREBASE);
+    const db = firebase.database(); let offset = 0;
+    db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      now: () => Date.now() + offset,
+      get: path => db.ref(path).once('value').then(s => s.val()),
+      watch: (path, cb) => { const r = db.ref(path); r.on('value', s => cb(s.val())); return () => r.off(); },
+      set: (path, v) => db.ref(path).set(v),
+      update: (path, v) => db.ref(path).update(v),
+      remove: path => db.ref(path).remove(),
+      push: (path, v) => db.ref(path).push(v),
+      key: () => db.ref().push().key,
+      onLeave: (path, v) => db.ref(path).onDisconnect().set(v),
+      onConnect: cb => db.ref('.info/connected').on('value', s => { if (s.val()) cb(); }),
+      status: cb => db.ref('.info/connected').on('value', s => cb(!!s.val())),
+      wake: () => db.goOnline()
+    };
+  }
+  /* No Firebase (offline / file preview): same API kept in memory per tab; every write is broadcast as an
+     operation so tabs on this device stay in step, and saved to localStorage so a reload can rejoin. */
+  const ch = 'BroadcastChannel' in window ? new BroadcastChannel('redthread') : null, subs = [];
+  let db; try { db = JSON.parse(localStorage.rtLocalDB || '{}'); } catch (e) { db = {}; }
+  const at = path => path.split('/').filter(Boolean).reduce((x, k) => x == null ? null : x[k], db);
+  const put = (path, v) => { const ks = path.split('/').filter(Boolean); let o = db; ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; }); if (v == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v)); };
+  const applyOp = op => { if (op.t === 'update') Object.entries(op.v).forEach(([k, x]) => put(op.p + '/' + k, x)); else put(op.p, op.v); };
+  const fire = () => { try { localStorage.rtLocalDB = JSON.stringify(db); } catch (e) {} subs.forEach(([p, cb]) => cb(JSON.parse(JSON.stringify(at(p) ?? null)))); };
+  const op = o => { applyOp(o); fire(); if (ch) ch.postMessage(o); return Promise.resolve(); };
+  if (ch) ch.onmessage = e => { applyOp(e.data); fire(); };
+  let n = 0;
+  return {
+    now: () => Date.now(),
+    get: path => Promise.resolve(JSON.parse(JSON.stringify(at(path) ?? null))),
+    watch: (path, cb) => { const e = [path, cb]; subs.push(e); setTimeout(() => cb(JSON.parse(JSON.stringify(at(path) ?? null)))); return () => subs.splice(subs.indexOf(e), 1); },
+    set: (path, v) => op({t:'set', p:path, v}),
+    update: (path, v) => op({t:'update', p:path, v}),
+    remove: path => op({t:'set', p:path, v:null}),
+    push: (path, v) => op({t:'set', p:path + '/k' + Date.now().toString(36) + (n++) + rid(3), v}),
+    key: () => 'k' + Date.now().toString(36) + (n++) + rid(3),
+    onLeave: () => {}, onConnect: cb => cb(), status: cb => cb(true), wake: () => {}
+  };
+}
+const R = p => 'redthread/rooms/' + S.code + (p ? '/' + p : '');
+const netSet = (p, v) => net.set(R(p), v);
+const netUpdate = (p, v) => net.update(R(p), v);
+const netPush = (p, v) => net.push(R(p), v);
+const netRemove = p => net.remove(R(p));
+const remember = code => { try { if (code) localStorage.rtRoom = code; else delete localStorage.rtRoom; } catch (e) {} };
+
+function freshRoom() {
+  return {pins:null, strings:null, ready:null, votes:null};
+}
+function enterRoom(code) {
+  S.code = code; remember(code);
+  if (roomRef) roomRef();
+  net.onLeave(R('players/' + ME + '/on'), false);
+  net.onConnect(() => { if (S.code === code) netUpdate('players/' + ME, {on:true}); net.onLeave(R('players/' + ME + '/on'), false); });
+  roomRef = net.watch(R(), applyRoom);
+}
+function leaveRoom(notice) {
+  stopShow(); if (roomRef) roomRef(); roomRef = null;
+  if (S.code && net) {
+    const tvRoom = roomData && roomData.meta && roomData.meta.tv;
+    if (S.host === 'me' && !tvRoom) netRemove();
+    else { netRemove('players/' + ME); if (S.host === 'me') { const next = Object.entries(roomData.players || {}).filter(([id, p]) => id !== ME && p.on !== false).sort((a, b) => (a[1].j || 0) - (b[1].j || 0))[0]; netUpdate('meta', {host:next ? next[0] : ''}); } }
+  }
+  remember(null); roomData = null; syncPresent(); S.code = ''; S.phase = null; S.screen = 'title'; S.sheet = null; S.ov = null; S.tv = false;
+  PLAYERS.length = 0; PLAYERS.push({id:'me', n:S.name || 'You', c:P_('me').c});
+  render(); if (notice) toastMsg(notice);
+}
+function toastMsg(t) { S.toast = {by:'me', t}; clearTimeout(toastId); toastId = setTimeout(() => { S.toast = null; render(); }, 3200); render(); }
+function toast(by, t) { S.toast = {by, t}; clearTimeout(toastId); toastId = setTimeout(() => { S.toast = null; render(); }, 2600); }
+const pinName = p => p.id === 'victim' ? 'Julia' : (SUS.find(s => s.id === p.id) || {}).s || (p.note ? esc(p.note) : (ITEMS.find(i => i.id === p.id) || {}).n || 'a card');
+
+/* Turn the shared room into local state, and move screens when the host changes phase. */
+function applyRoom(d) {
+  if (!d || !d.meta) { if (S.code) leaveRoom('The room was closed.'); return; }
+  const prev = roomData; roomData = d; const m = d.meta; const screenWas = S.screen, ovWas = S.ov;
+  if (!d.players || !d.players[ME]) { leaveRoom('You left the room.'); return; }
+  PLAYERS.length = 0;
+  Object.entries(d.players).sort((a, b) => (a[1].j || 0) - (b[1].j || 0)).forEach(([id, p]) => PLAYERS.push({id:toLocal(id), n:p.n || 'Detective', c:p.c || '#8f8f96', on:p.on !== false}));
+  S.joined = PLAYERS.map(p => p.id); S.host = toLocal(m.host); S.mode = m.mode || 'tv'; S.case = m.case || S.case;
+  const live = new Map(S.pins.map(p => [p.key, p]));
+  S.pins = Object.entries(d.pins || {}).map(([k, p]) => { const l = live.get(k); const dragging = drag && drag.k === k && l; return {key:k, id:p.id, note:p.note || '', by:toLocal(p.by), x:dragging ? l.x : p.x, y:dragging ? l.y : p.y, r:p.r || 0}; });
+  S.strings = Object.entries(d.strings || {}).map(([k, x]) => [x.a, x.b, toLocal(x.by), k]);
+  S.votes = Object.fromEntries(Object.entries(d.votes || {}).map(([k, v]) => [toLocal(k), v]));
+  S.endsAt = m.endsAt || 0; S.t = Math.max(0, Math.round((S.endsAt - net.now()) / 1000));
+  S.ready = new Set(Object.keys((d.ready || {})['r' + (m.round || 1)] || {}).map(toLocal));
+  /* toasts for what other detectives just did */
+  if (prev && S.screen === 'game') {
+    const op = prev.pins || {}, os = prev.strings || {};
+    Object.entries(d.pins || {}).forEach(([k, p]) => { if (!op[k] && p.by !== ME) toast(toLocal(p.by), `<b>${esc(P_(toLocal(p.by)).n)}</b> pinned ${pinName(p)}`); });
+    Object.entries(d.strings || {}).forEach(([k, x]) => { if (!os[k] && x.by !== ME) { const A = S.pins.find(p => p.key === x.a), B = S.pins.find(p => p.key === x.b); if (A && B) toast(toLocal(x.by), `<b>${esc(P_(toLocal(x.by)).n)}</b> tied ${pinName(A)} to ${pinName(B)}`); } });
+  }
+  /* phase → screen */
+  const round = m.round || 1;
+  if (m.phase !== S.phase) {
+    const was = S.phase; S.phase = m.phase;
+    if (m.phase === 'lobby') { S.screen = S.host === 'me' ? 'lobby' : 'joined'; S.vote = {who:null, how:'', why:''}; S.seen = new Set(); S.tab = 'files'; S.sheet = null; S.ov = null; if (S.screen === 'joined') startTips(); }
+    else if (m.phase === 'brief') { S.screen = 'brief'; S.sheet = null; }
+    else if (m.phase === 'game') { S.screen = 'game'; S.sheet = null; S.ov = null; lastRound = round;
+      if (was === 'checkres') { const n = ITEMS.filter(i => i.r === round).length; S.ov = `<div class="kick" style="color:var(--red)">ROUND ${round} OF 3</div><h2 style="font:900 42px/1 'Playfair Display';margin:0;color:#F2EEE6">${ROUNDS[round - 1].n}</h2><p style="margin:0;font:400 16px 'Playfair Display';color:#BDB8AE">${n} new files unsealed</p><button class="cbtn" data-a="ovclose" style="max-width:260px;margin-top:6px">OPEN THEM</button>`; } }
+    else if (m.phase === 'check') { S.screen = 'check'; S.sheet = null; S.ov = null; S.tv = false; S.ck = {a:null, b:null}; }
+    else if (m.phase === 'checkres') { S.screen = 'checkres'; S.sheet = null; S.ov = null; }
+    else if (m.phase === 'vote') { S.screen = 'vote'; S.sheet = null; S.ov = null; }
+    else if (m.phase === 'reveal') { S.screen = 'reveal'; S.sheet = null; S.revealShown = false; setTimeout(() => { S.revealShown = true; }, 4000); if (was === 'vote') { S.ov = `<span class="stamp" style="font-size:28px">THE VERDICT</span><p style="margin:0;font:400 16px 'Playfair Display';color:#BDB8AE">Opening the sealed envelope…</p>`; setTimeout(() => { S.ov = null; render(); }, 1800); } }
+  } else if (m.phase === 'game' && round !== lastRound) {
+    lastRound = round; S.sheet = null;
+    const n = ITEMS.filter(i => i.r === round).length;
+    S.ov = `<div class="kick" style="color:var(--red)">ROUND ${round} OF 3</div><h2 style="font:900 42px/1 'Playfair Display';margin:0;color:#F2EEE6">${ROUNDS[round - 1].n}</h2><p style="margin:0;font:400 16px 'Playfair Display';color:#BDB8AE">${n} new files unsealed</p><button class="cbtn" data-a="ovclose" style="max-width:260px;margin-top:6px">OPEN THEM</button>`;
+  }
+  S.round = round;
+  hostDuties();
+  if (presenting && !(d.present && d.present.pid === ME)) presenting = null; /* someone else took over */
+  if (presenting && m.phase !== 'game') stopShow();
+  syncPresent();
+  softRender(screenWas !== S.screen || ovWas !== S.ov);
+}
+/* Re-render for remote changes, but never yank a drag, a 3D viewer or a half-typed note. */
+function softRender(force) {
+  if (force) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render(); return; }
+  const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (drag || typing || zstart || presenting || (S.sheet && S.sheet.includes('<iframe'))) { pendingRender = true; return; }
+  render();
+}
+/* Whoever is in charge (the host, or the first detective still connected if the host drops) moves the game on. */
+function inCharge() {
+  if (!roomData) return false;
+  const ps = Object.entries(roomData.players || {}), host = roomData.meta.host;
+  const hostOn = ps.some(([id, p]) => id === host && p.on !== false);
+  if (hostOn) return host === ME;
+  const first = ps.filter(([, p]) => p.on !== false).sort((a, b) => (a[1].j || 0) - (b[1].j || 0))[0];
+  return !!first && first[0] === ME;
+}
+function hostDuties() {
+  if (!inCharge()) return;
+  const m = roomData.meta, active = Object.values(roomData.players || {}).filter(p => p.on !== false).length || 1;
+  if (m.phase === 'game') {
+    const ready = Object.keys((roomData.ready || {})['r' + m.round] || {}).length;
+    if ((m.endsAt && net.now() >= m.endsAt) || ready >= active) advance();
+  } else if (m.phase === 'check') {
+    const n = Object.keys((roomData.checks || {})['r' + m.round] || {}).length;
+    if ((m.checkEnds && net.now() >= m.checkEnds) || n >= active) netUpdate('meta', {phase:'checkres'});
+  } else if (m.phase === 'vote') {
+    if (Object.keys(roomData.votes || {}).length >= active) netUpdate('meta', {phase:'reveal'});
+  }
+}
+let advancing = 0;
+function advance() {
+  const m = roomData.meta; if (advancing === m.round) return; advancing = m.round;
+  if (m.round >= 3) netUpdate('meta', {phase:'vote'});
+  else netUpdate('meta', {round:m.round + 1, endsAt:net.now() + ROUND_SECS * 1000});
+}
+function startTips() {
+  S.tip = 0; clearInterval(tipId);
+  tipId = setInterval(() => { if (S.screen !== 'joined') return clearInterval(tipId); S.tip = (S.tip + 1) % TIPS.length; softRender(); }, 6000);
+}
+function tick() {
+  if (!roomData) return;
+  if (S.phase === 'check') { const left = Math.max(0, ((roomData.meta.checkEnds || 0) - net.now()) / 1000); const t = $('#cktime'), b = $('#ckbar'); if (t) t.textContent = '0:' + String(Math.ceil(left)).padStart(2, '0'); if (b) b.style.width = Math.min(100, left / CHECK_SECS * 100) + '%'; hostDuties(); return; }
+  if (S.phase !== 'game') return;
+  S.t = Math.max(0, Math.round((S.endsAt - net.now()) / 1000));
+  const el = $('.timer'); if (el && (S.screen === 'game' || S.screen === 'tvboard')) { el.textContent = Math.floor(S.t / 60) + ':' + String(S.t % 60).padStart(2, '0'); el.classList.toggle('low', S.t < 60); }
+  hostDuties();
+}
+async function createRoom() {
+  let code = '';
+  for (let i = 0; i < 6; i++) { const c = rid(4).toUpperCase().replace(/[0-9]/g, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]); if (!(await net.get('redthread/rooms/' + c + '/meta'))) { code = c; break; } }
+  if (!code) throw new Error('no code');
+  const now = net.now();
+  await net.set('redthread/rooms/' + code, {meta:{host:ME, case:S.case, mode:'tv', phase:'lobby', round:1, created:now}, players:{[ME]:{n:S.name, c:P_('me').c, j:now, on:true}}});
+  enterRoom(code);
+}
+async function joinRoom(code) {
+  const room = await net.get('redthread/rooms/' + code);
+  if (!room || !room.meta) return false;
+  /* same detective on a different browser or a cleared phone: an offline seat with the same name is theirs again */
+  if (!(room.players || {})[ME]) { const nm = (S.name || '').trim().toLowerCase(), seat = Object.entries(room.players || {}).find(([, p]) => p.on === false && (p.n || '').trim().toLowerCase() === nm);
+    if (nm && seat) { ME = seat[0]; try { localStorage.rtPid = ME; } catch (e) {} PLAYERS[0].c = seat[1].c; } }
+  const taken = Object.values(room.players || {}).map(p => p.c);
+  if (taken.includes(P_('me').c) && !(room.players || {})[ME]) { const free = SWATCH.find(c => !taken.includes(c)); if (free) PLAYERS[0].c = free; }
+  await net.set('redthread/rooms/' + code + '/players/' + ME, {n:S.name, c:P_('me').c, j:(room.players && room.players[ME] && room.players[ME].j) || net.now(), on:true});
+  if (room.meta.tv && !room.meta.host) await net.update('redthread/rooms/' + code + '/meta', {host:ME});
+  enterRoom(code);
+  return true;
+}
+async function boot() {
+  try { net = makeNet(); } catch (e) { console.error(e); }
+  if (net) watchConnection();
+  if (TVMODE) { const qc = CASES.findIndex(c => c.id === TVQ.get('case')); if (qc >= 0) S.tvPick = qc;
+    if (PREVIEW) { document.body.classList.add('tvmode', 'pv'); S.screen = 'tventer'; render(); requestAnimationFrame(attFrame); addEventListener('message', e => { const i = CASES.findIndex(c => c.id === (e.data && e.data.rtCase)); if (i >= 0) { S.tvPick = i; render(); $('#tvsc').dataset.fit = ''; } }); return; }
+    document.body.classList.add('tvmode'); setInterval(tick, 1000); S.screen = 'tventer'; render(); requestAnimationFrame(attFrame);
+    if (!window.qrcode) window.addEventListener('load', () => { if (S.screen === 'tvboard') render(); });
+    app.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'tvhost') tvHost(t.dataset.v); else if (t.dataset.a === 'tvpick') { S.tvHold = Date.now(); S.tvPick = +t.dataset.v; render(); } else if (t.dataset.a === 'tvcodeopen') { S.tvCodeOpen = true; render(); const i = $('#tvin'); if (i) i.focus(); } else if (t.dataset.a === 'tvcodeclose') { S.tvCodeOpen = false; S.tvMsg = ''; render(); } else if (t.dataset.a === 'tvother') { S.tvEnd = false; S.tvSwitch = false; if (tvOff) { tvOff(); tvOff = null; } roomData = null; tvCode = ''; S.tvMsg = ''; S.tvPick = 0; S.screen = 'tventer'; syncPresent(); render(); try { history.replaceState(null, '', '?board'); } catch (e) {} } else tvAction(t.dataset.a); });
+    app.addEventListener('submit', e => { e.preventDefault(); const c = ($('#tvin').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) tvWatch(c); });
+    addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
+      if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); S.tvPick = Math.max(0, Math.min(CASES.length - 1, (S.tvPick || 0) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1))); render(); }
+      else if (e.key === 'Enter') { const c = CASES[S.tvPick || 0]; if (c && !c.soon) tvHost(c.id); } });
+    if (tvCode.length === 4) tvWatch(tvCode);
+    else if (TVQ.has('host') && qc >= 0 && !CASES[qc].soon) tvHost(CASES[qc].id); /* from a case card: straight to the room */
+    return; }
+  try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
+  setInterval(tick, 1000);
+  const jq = (TVQ.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (!jq && TVQ.has('join')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} S.hosting = false; S.screen = 'join'; S.joinErr = false; render(); setTimeout(() => { const f = document.getElementById('jc'); if (f) f.focus(); }, 80); return; }
+  if (jq.length === 4) { try { history.replaceState(null, '', location.pathname); localStorage.removeItem('rtRoom'); } catch (e) {} S.code = jq; S.hosting = false; S.screen = 'join'; render(); setTimeout(() => { const n = document.getElementById('jn'); if (n) n.focus(); }, 80); return; }
+  render();
+  let code = null; try { code = localStorage.rtRoom; } catch (e) {}
+  if (net && code) {
+    const room = await net.get('redthread/rooms/' + code).catch(() => null);
+    if (room && room.meta && room.players && room.players[ME]) { S.name = room.players[ME].n; enterRoom(code); }
+    else remember(null);
+  }
+}
+function pinMoment(name) { S.sheet = null; S.ov = `<div class="lbl amber">YOU FOUND SOMETHING</div><span class="stamp">PINNED</span><h2 class="serif" style="font:italic 900 34px/1.05 'Playfair Display'">${name}</h2><p class="mono" style="margin:0;color:var(--mute);font-size:12px">${S.mode === 'tv' ? 'Now on the TV board' : 'Now on everyone\'s board'}</p>`; render(); setTimeout(() => { S.ov = null; render(); }, 1300); }
+
+/* ---------- pinch / wheel / double-tap zoom for scene photos ----------
+   zs.x/zs.y are offsets as a fraction of the box, so the same view lands right on any screen size. */
+let zs = {s:1, x:0, y:0}, zoomFor = null; const zpts = new Map(); let zstart = null, lastTap = 0;
+const zoomCss = z => `translate(${z.x * 100}%, ${z.y * 100}%) scale(${z.s})`;
+function clampZoom() { zs.s = Math.min(4, Math.max(1, zs.s)); const m = (zs.s - 1) / 2; zs.x = Math.min(m, Math.max(-m, zs.x)); zs.y = Math.min(m, Math.max(-m, zs.y)); }
+function applyZoom() { const im = document.querySelector('.sheet .pz img'); if (im) { im.style.transform = zoomCss(zs); const h = document.querySelector('.sheet .pz .zh'); if (h) h.style.opacity = zs.s > 1.02 ? 0 : 1; } sendView(); }
+document.addEventListener('pointerdown', e => { const box = e.target.closest('.sheet .pz'); if (!box) return; box.setPointerCapture(e.pointerId); zpts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const r = box.getBoundingClientRect(), pts = [...zpts.values()];
+  zstart = {z:{...zs}, w:r.width, h:r.height, cx:pts.reduce((a, p) => a + p.x, 0) / pts.length, cy:pts.reduce((a, p) => a + p.y, 0) / pts.length, d:pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0};
+  if (zpts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { zs = zs.s > 1.05 ? {s:1, x:0, y:0} : {s:2.2, x:0, y:0}; clampZoom(); applyZoom(); } lastTap = now; } });
+document.addEventListener('pointermove', e => { if (!zpts.has(e.pointerId) || !zstart) return; zpts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const pts = [...zpts.values()], cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const sc = pts.length > 1 && zstart.d ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) / zstart.d : 1;
+  zs = {s:zstart.z.s * sc, x:zstart.z.x + (cx - zstart.cx) / zstart.w, y:zstart.z.y + (cy - zstart.cy) / zstart.h}; clampZoom(); applyZoom(); });
+const zend = e => { if (!zpts.delete(e.pointerId)) return; const box = document.querySelector('.sheet .pz'); if (zpts.size && box) { const r = box.getBoundingClientRect(), pts = [...zpts.values()]; zstart = {z:{...zs}, w:r.width, h:r.height, cx:pts[0].x, cy:pts[0].y, d:0}; } else zstart = null; };
+document.addEventListener('pointerup', zend); document.addEventListener('pointercancel', zend);
+document.addEventListener('wheel', e => { if (!e.target.closest('.sheet .pz')) return; e.preventDefault(); zs.s *= e.deltaY < 0 ? 1.12 : 1 / 1.12; clampZoom(); applyZoom(); }, {passive:false});
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('sheet') && presenting) sendView(); }, true);
+/* ---------- show the room ---------- */
+/* The presenter's 3D viewer posts its camera ~10x a second; while presenting we relay it to redthread/live/<CODE>
+   (kept outside the room so it never re-renders the game). Everyone else follows in a viewer that copies it. */
+let presenting = null, liveOff = null, followFrame = null, followKey = '', lastCam = null, lastLive = 0;
+const LIVE = () => 'redthread/live/' + S.code;
+const shareKind = it => !it ? null : it.k3d ? '3d' : it.kind === 'doc' ? 'doc' : it.img ? 'img' : null;
+/* anything that can go up on the TV: case items, plus suspect portraits */
+const shareable = id => ITEMS.find(i => i.id === id) || (s => s && {id:s.id, n:s.n, d:`${s.who}<br><br><span style="font-family:'IBM Plex Mono',monospace;font-size:.85em;opacity:.8">ALIBI: ${s.alibi}</span>`, img:s.img, sus:1})(SUS.find(x => x.id === id));
+function shareBtn(id) {
+  const it = shareable(id); if (!shareKind(it)) return '';
+  return presenting === id ? `<button class="btn ghost live" data-a="stopshow">STOP</button>` : `<button class="btn ghost" data-a="show" data-v="${id}">SHARE</button>`;
+}
+function startShow(id) {
+  presenting = id; lastCam = null;
+  const it = shareable(id);
+  netSet('present', {pid:ME, item:id, kind:shareKind(it), t:net.now()}); net.onLeave(R('present'), null);
+  refreshBar(id); sendView();
+}
+function refreshBar(id) { /* rebuild the sheet's action bar in place, so a 3D view or zoom isn't reset */
+  if (shareable(id) && shareable(id).sus) { openSus(id); return; }
+  openItem(id, true); const sh = document.querySelector('.sheet'); if (!sh) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = S.sheet;
+  sh.querySelectorAll('.sfoot').forEach(e => e.remove()); tmp.querySelectorAll('.sfoot').forEach(e => sh.appendChild(e));
+}
+/* photos and documents: send the zoom box or the scroll position instead of a 3D camera */
+function sendView() {
+  if (!presenting) return; const it = shareable(presenting), k = shareKind(it);
+  if (k === 'img') { lastCam = {kind:'img', s:zs.s, x:zs.x, y:zs.y}; relayCam(); }
+  else if (k === 'doc') { const sh = document.querySelector('.sheet'); const max = sh ? sh.scrollHeight - sh.clientHeight : 0; lastCam = {kind:'doc', f:max > 0 ? Math.round(sh.scrollTop / max * 1000) / 1000 : 0}; relayCam(); }
+}
+function stopShow() {
+  if (!presenting) return; presenting = null;
+  if (roomData && roomData.present && roomData.present.pid === ME) { netRemove('present'); net.remove(LIVE()); }
+}
+let relayT = null;
+function relayCam() { /* at most ~10 writes a second, always ending on the latest camera */
+  const wait = 100 - (Date.now() - lastLive); clearTimeout(relayT);
+  if (wait > 0) { relayT = setTimeout(relayCam, wait); return; }
+  lastLive = Date.now(); if (presenting && S.code && lastCam) { const {rt, ...v} = lastCam; net.set(LIVE(), v); }
+}
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d !== 'object') return;
+  if (d.rt === 'cam' && presenting && S.code) { lastCam = d; relayCam(); }
+  if (d.rt === 'followready' && followFrame && lastCam) followFrame.contentWindow.postMessage({rt:'camset', ...lastCam}, '*');
+});
+const DOC_W = 358;
+function fitDoc() { /* the page keeps its phone width and is scaled as a whole, so its shape never changes */
+  const box = document.querySelector('#present .pdoc'), pg = box && box.firstElementChild; if (!pg) return;
+  const tv = document.body.classList.contains('tvmode'); pg.style.zoom = 1;
+  const wFit = box.clientWidth / DOC_W, hFit = box.clientHeight / pg.offsetHeight;
+  let k = Math.min(wFit, tv ? 3 : 1.4);
+  if (tv && hFit < k && hFit >= 1.4) k = hFit; /* whole page on screen if it stays readable; otherwise it scrolls with the presenter */
+  pg.style.zoom = Math.max(0.6, k);
+}
+addEventListener('resize', fitDoc);
+function followView(c) {
+  const box = document.getElementById('present'); if (!c || !box) return; lastCam = c;
+  if (c.kind === 'img') { const im = box.querySelector('.pz img'); if (im) { im.style.transition = 'transform .12s linear'; im.style.transform = zoomCss(c); } }
+  else if (c.kind === 'doc') { const d = box.querySelector('.pdoc'); if (d) d.scrollTo({top:(d.scrollHeight - d.clientHeight) * (c.f || 0), behavior:'smooth'}); }
+  else if (followFrame && followFrame.contentWindow) followFrame.contentWindow.postMessage({rt:'camset', ...c}, '*');
+}
+function syncPresent() {
+  const pr = roomData && roomData.present, el = document.getElementById('present');
+  const tvUp = !TVMODE && roomData && roomData.tvs && Object.keys(roomData.tvs).length > 0;
+  const on = pr && pr.pid !== ME && S.phase === 'game' && !tvUp && !!shareKind(shareable(pr.item));
+  if (!on) { if (el) el.remove(); followFrame = null; followKey = ''; if (liveOff) { liveOff(); liveOff = null; } lastCam = null; return; }
+  const it = shareable(pr.item), who = P_(toLocal(pr.pid)), key = pr.pid + pr.item + pr.t;
+  if (followKey !== key) {
+    if (el) el.remove(); followKey = key;
+    const box = document.createElement('div'); box.id = 'present'; box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="phd"><span class="live"><i></i>LIVE</span></div><p class="who"><b style="color:${who.c}">${esc(who.n)}</b> is showing the room</p><h2>${it.n}</h2><p class="pdesc">${it.d || ''}</p>
+      ${it.k3d ? `<iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1&follow=1" title="${it.n}, shown by ${esc(who.n)}"></iframe>` : it.kind === 'doc' ? `<div class="pdoc"><div class="paper ${it.style || ''}">${it.body}</div></div>` : `<div class="pz"><img src="${IMG(it.img)}" alt="${it.n}"${it.sus ? ' style="filter:grayscale(1)"' : ''}></div>`}
+      <button class="pbtn pback" data-p="mini">BACK TO MY CASE</button><button class="pbtn watch" data-p="full">WATCH</button>`;
+    box.addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (b) box.classList.toggle('mini', b.dataset.p === 'mini'); });
+    document.body.appendChild(box); followFrame = box.querySelector('iframe'); fitDoc(); if (lastCam && lastCam.kind) setTimeout(() => followView(lastCam), 60);
+    if (!liveOff) liveOff = net.watch(LIVE(), followView);
+  }
+}
+function openItem(id, quiet) {
+  const it = ITEMS.find(i => i.id === id); S.seen.add(id); if (zoomFor !== id) { zoomFor = id; zs = {s:1, x:0, y:0}; }
+  const pinBtn = pinned(id) ? `<button class="btn ghost pin" disabled>PINNED</button>` : `<button class="btn pin" data-a="pin" data-v="${id}">PIN TO BOARD</button>`;
+  const bar = `<div class="sfoot">${presenting === id ? `<div class="showing"><i></i><span class="grow">${roomData && roomData.tvs && Object.keys(roomData.tvs).length ? 'Showing on the TV.' : 'Everyone is watching your screen.'} Turn it, zoom in, show them the detail.</span></div>` : ''}<div class="sbar">${pinBtn}${S.code ? shareBtn(id) : ''}<button class="btn ghost" data-a="close">CLOSE</button></div></div>`;
+  if (it.k3d) S.sheet = `<div class="row" style="align-items:baseline"><div class="grow"><div class="lbl">${it.tag} · EVIDENCE</div><h2 class="serif" style="font:900 26px/1.1 'Playfair Display';margin-top:2px">${it.n}</h2></div></div><iframe src="${VIEWER}index.html?item=${it.k3d}&embed=1" title="${it.n} in 3D" style="width:100%;height:min(54vh,460px);border:0;border-radius:6px;background:#08080a" allow="fullscreen"></iframe><p style="margin:0;color:#d8d8dc">${it.d}</p>${bar}`;
+  else if (it.kind === 'doc') S.sheet = `<div class="paper ${it.style || ''}">${it.body}</div>${bar}`;
+  else S.sheet = `${it.paper ? `<div style="background:#121214;border-radius:4px;padding:14px;display:grid;place-items:center"><img id="pimg" src="${IMG(it.img)}" data-f="${IMG(it.img)}" data-b="${IMG(it.back)}" alt="${it.n}, front" style="max-width:100%;max-height:52vh;box-shadow:0 10px 24px rgba(0,0,0,.6);transition:transform .35s"></div><button class="btn ghost" data-a="flip">TURN IT OVER</button>` : it.img ? `<div class="pz" data-pz="${id}"><img src="${IMG(it.img)}" alt="${it.n}" draggable="false"><span class="zh">PINCH TO ZOOM</span></div>` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;background:#1c1c20;border-radius:4px">${svgI(it.icon)}</div>`}
+    <div><div class="lbl">${it.tag} · ${it.kind === 'photo' ? 'AT THE SCENE' : 'EVIDENCE'}</div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${it.n}</h2><p style="margin:6px 0 0;color:#d8d8dc">${it.d}</p></div>
+    ${it.v3d ? `<a class="btn ghost" href="${VIEWER}" style="text-decoration:none">INSPECT IN 3D</a>` : ''}${bar}`;
+  if (!quiet) render();
+}
+function openSus(v) { const s = SUS.find(x => x.id === v); S.sheet = `<img src="${IMG(s.img)}" alt="${s.n}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;filter:grayscale(1);border-radius:4px"><div><div class="row"><span class="dot" style="background:${s.c}"></span><span class="lbl">SUSPECT</span></div><h2 class="serif" style="font:900 28px/1.1 'Playfair Display';margin-top:4px">${s.n}</h2><p style="margin:6px 0;color:#d8d8dc">${s.who}</p><p class="mono" style="margin:0;font-size:12px;color:var(--mute)">ALIBI: ${s.alibi}</p></div>${pinned(v) ? `<button class="btn ghost" disabled>PINNED BY ${P_(pinned(v).by).n.toUpperCase()}</button>` : `<button class="btn" data-a="pin" data-v="${v}">PIN TO BOARD</button>`}${presenting === v ? `<div class="showing"><i></i><span class="grow">${roomData && roomData.tvs && Object.keys(roomData.tvs).length ? 'Showing on the TV.' : 'Everyone is watching your screen.'}</span></div>` : ''}${S.code ? shareBtn(v) : ''}<button class="btn ghost" data-a="close">CLOSE</button>`; if (zoomFor !== v) { zoomFor = v; zs = {s:1, x:0, y:0}; } render(); }
+/* tapping a card on the board opens it, same as from Files, Evidence or Suspects */
+function openFromBoard(k) {
+  const p = S.pins.find(x => x.key === k); if (!p) return;
+  if (p.note) { S.sheet = `<div class="row"><span class="dot" style="background:${P_(p.by).c}"></span><span class="lbl">NOTE · ${esc(P_(p.by).n).toUpperCase()}</span></div><div class="bc note" style="position:static;transform:rotate(-1.5deg);width:auto;min-height:0;--fs:15px;--tint:color-mix(in srgb,${P_(p.by).c} 32%,#f6f0dc);cursor:default">${esc(p.note)}</div><button class="btn ghost" data-a="close">CLOSE</button>`; render(); return; }
+  if (p.id === 'victim') { S.sheet = null; S.tab = 'brief'; render(); return; }
+  if (SUS.find(x => x.id === p.id)) openSus(p.id); else openItem(p.id);
+}
+function addPin(id, by, note) {
+  if (!note && pinned(id)) return false;
+  return netPush('pins', {id, by:ME, note:note || '', x:Math.round(12 + Math.random() * 76), y:Math.round(14 + Math.random() * 72), r:Math.round(Math.random() * 8 - 4)});
+}
+
+app.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a, v = t.dataset.v;
+  if (a === 'host' || a === 'join') { S.hosting = a === 'host'; S.screen = 'join'; S.joinErr = false; render(); const f = $(S.hosting ? '#jn' : '#jc'); if (f) f.focus(); }
+  else if (a === 'case') { const c = CASES.find(x => x.id === v); if (c.soon) { t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope'); return; } S.case = v; render(); }
+  else if (a === 'home') { if (S.code) leaveRoom(); else { S.screen = 'title'; render(); } }
+  else if (a === 'leave') leaveRoom();
+  else if (a === 'hmenu') { if (S.host === 'me') hostMenu(); }
+  else if (a === 'hend') { if (S.host !== 'me') return; S.sheet = null; resetToLobby(); }
+  else if (a === 'hclose') { if (S.host !== 'me') return; S.sheet = null; if (roomData && roomData.meta.tv) netRemove(); leaveRoom('You closed the room.'); }
+  else if (a === 'swatch') { PLAYERS[0].c = v; try { localStorage.rtColor = v; } catch (e) {} const jn = $('#jn'), jc = $('#jc'); if (jn) S.name = jn.value; if (jc) S.code = jc.value.toUpperCase(); render(); }
+  else if (a === 'dojoin') {
+    if (S.busy) return;
+    const jc = $('#jc'); S.name = $('#jn').value.trim().slice(0, 14); if (!S.name) return;
+    try { localStorage.rtName = S.name; } catch (e) {}
+    if (!net) { toastMsg('Can’t reach the game server. Check your connection.'); return; }
+    S.busy = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); render();
+    try {
+      if (S.hosting) await createRoom();
+      else { const code = (jc ? jc.value : S.code).toUpperCase(); S.code = code; if (!(await joinRoom(code))) { S.code = code; S.joinErr = true; } }
+    } catch (err) { console.error(err); toastMsg('Couldn’t connect. Try again in a moment.'); }
+    S.busy = false; render();
+  }
+  else if (a === 'tipgo') { S.tip = +v; startTips(); S.tip = +v; render(); }
+  else if (a === 'tipnext') { const n = (S.tip + 1) % TIPS.length; startTips(); S.tip = n; render(); }
+  else if (a === 'mode') { if (S.host === 'me') netUpdate('meta', {mode:v}); }
+  else if (a === 'start') { if (S.host === 'me' && S.joined.length >= 2) netUpdate('meta', {phase:'brief'}); }
+  else if (a === 'begin') {
+    if (S.host !== 'me') return;
+    await netPush('pins', {id:'victim', by:ME, note:'', x:50, y:16, r:0});
+    netUpdate('meta', {phase:'game', round:1, endsAt:net.now() + ROUND_SECS * 1000});
+  }
+  else if (a === 'tab') { S.tab = v; S.sel = null; S.tie = false; render(); }
+  else if (a === 'open') openItem(v);
+  else if (a === 'opensus') openSus(v);
+  else if (a === 'pin') { if (pinned(v)) return; addPin(v, 'me'); const s = SUS.find(x => x.id === v); pinMoment(s ? s.s : ITEMS.find(i => i.id === v).n); }
+  else if (a === 'openbrief') { S.sheet = brief(true); render(); }
+  else if (a === 'close') { stopShow(); S.sheet = null; render(); }
+  else if (a === 'show') startShow(v);
+  else if (a === 'stopshow') { const id = presenting; stopShow(); refreshBar(id); }
+  else if (a === 'flip') { const im = $('#pimg'); if (!im) return; const back = im.dataset.side !== 'b'; im.style.transform = 'rotateX(90deg)'; setTimeout(() => { im.src = back ? im.dataset.b : im.dataset.f; im.dataset.side = back ? 'b' : 'f'; im.alt = im.alt.replace(/(front|back)$/, back ? 'back' : 'front'); im.style.transform = 'none'; }, 180); t.textContent = back ? 'TURN IT BACK' : 'TURN IT OVER'; }
+  else if (a === 'ovclose') { S.ov = null; render(); }
+  else if (a === 'skip') { if (S.host !== 'me') return; if (S.t > 20) netUpdate('meta', {endsAt:net.now() + 15000}); else advance(); }
+  else if (a === 'ready') { netSet('ready/r' + S.round + '/' + ME, true); }
+  else if (a === 'tie') { S.tie = !S.tie; S.sel = null; render(); }
+  else if (a === 'note') { S.sheet = `<h2 class="serif" style="font:italic 900 26px 'Playfair Display'">Add a note</h2><label for="nt" class="lbl">WHAT ARE YOU THINKING?</label><input id="nt" maxlength="40" placeholder="e.g. 3 a.m. whistle" style="min-height:52px;font-size:16px;padding:0 14px;background:#1c1c20;border:1px solid var(--line);border-radius:4px;color:var(--ink)"><button class="btn" data-a="addnote">PIN THE NOTE</button><button class="btn ghost" data-a="close">CANCEL</button>`; render(); setTimeout(() => $('#nt') && $('#nt').focus(), 50); }
+  else if (a === 'addnote') { const txt = ($('#nt').value || '').trim().slice(0, 40); if (!txt) return; addPin('note', 'me', txt); S.sheet = null; render(); }
+  else if (a === 'tvview') { S.tv = true; render(); }
+  else if (a === 'tvclose') { S.tv = false; render(); }
+  else if (a === 'undo') { for (let i = S.strings.length - 1; i >= 0; i--) if (S.strings[i][2] === 'me') { netRemove('strings/' + S.strings[i][3]); break; } }
+  else if (a === 'who') { if (S.votes.me) return; S.vote.who = v; render(); }
+  else if (a === 'lock') { const x = S.vote; if (x.who && x.how.trim().length > 2 && x.why.trim().length > 2) netSet('votes/' + ME, {who:x.who, how:x.how.trim().slice(0, 120), why:x.why.trim().slice(0, 120)}); }
+  else if (a === 'ck') { if (myCheck(S.round)) return; S.ck[t.dataset.k] = +v; render(); }
+  else if (a === 'cklock') { if (S.ck.a !== null && S.ck.b !== null) netSet('checks/r' + S.round + '/' + ME, {a:S.ck.a, b:S.ck.b}); }
+  else if (a === 'nextround') { if (!inCharge()) return; const m = roomData.meta; if (m.round >= 3) netUpdate('meta', {phase:'vote'}); else netUpdate('meta', {phase:'game', round:m.round + 1, endsAt:net.now() + ROUND_SECS * 1000}); }
+  else if (a === 'overturn') { if (v === ME) return; const path = 'overrides/' + v + '/' + t.dataset.k + '/' + ME; if (flips(v, t.dataset.k).includes(ME)) netRemove(path); else netSet(path, true); }
+  else if (a === 'again') { if (S.host !== 'me') return; netUpdate('', {pins:null, strings:null, ready:null, votes:null, checks:null, overrides:null, 'meta/phase':'lobby', 'meta/round':1, 'meta/endsAt':0}); }
+});
+/* closing a sheet or finishing a drag catches up on anything that arrived meanwhile */
+app.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) softRender(); }, 0));
+
+app.addEventListener('input', e => {
+  if (e.target.id === 'vhow' || e.target.id === 'vwhy') { S.vote[e.target.id === 'vhow' ? 'how' : 'why'] = e.target.value; const v = S.vote, done = v.who && v.how.trim().length > 2 && v.why.trim().length > 2, b = $('#vlock'); if (b) { b.disabled = !done; b.textContent = done ? 'ACCUSE ' + SUS.find(s => s.id === v.who).s.toUpperCase() : 'NAME WHO, HOW AND WHY'; } return; }
+  if (e.target.id === 'jc') { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); e.target.value = v; S.code = v; S.joinErr = false;
+    document.querySelectorAll('.boxes span').forEach((b, i) => { b.textContent = v[i] || ''; b.className = i === v.length ? 'on' : ''; });
+    const er = $('#jerr'); if (er) { er.style.color = '#8f8f96'; er.textContent = 'It’s on the TV or the host’s phone.'; } if (v.length === 4) $('#jn').focus(); }
+  if (e.target.id === 'jc' || e.target.id === 'jn') { if (e.target.id === 'jn') S.name = e.target.value; const g = $('#jgo'); if (g) g.disabled = !((S.hosting || (S.code || '').length === 4) && (S.name || '').trim()); }
+});
+
+/* board: drag cards, tap to tie strings */
+let drag = null;
+app.addEventListener('pointerdown', e => {
+  if (TVMODE) return; const c = e.target.closest('.bc'); if (!c) return; const b = $('#board').getBoundingClientRect();
+  drag = {k:c.dataset.k, el:c, b, sx:e.clientX, sy:e.clientY, moved:false}; c.setPointerCapture(e.pointerId);
+});
+app.addEventListener('pointermove', e => {
+  if (!drag) return; const d = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); if (d > 6) drag.moved = true; if (!drag.moved || S.tie) return;
+  const p = S.pins.find(x => x.key === drag.k); p.x = Math.min(94, Math.max(6, (e.clientX - drag.b.left) / drag.b.width * 100)); p.y = Math.min(94, Math.max(6, (e.clientY - drag.b.top) / drag.b.height * 100));
+  drag.el.style.left = p.x + '%'; drag.el.style.top = p.y + '%'; drawStrings();
+});
+app.addEventListener('pointerup', () => {
+  if (!drag) return; const k = drag.k, moved = drag.moved; drag = null;
+  if (moved && !S.tie) { const p = S.pins.find(x => x.key === k); if (p) netUpdate('pins/' + k, {x:Math.round(p.x * 10) / 10, y:Math.round(p.y * 10) / 10}); if (pendingRender) render(); return; }
+  if (!S.tie) { openFromBoard(k); return; }
+  if (S.tie) { if (!S.sel) { S.sel = k; } else if (S.sel !== k) { if (!S.strings.some(([x, y]) => (x === S.sel && y === k) || (x === k && y === S.sel))) netPush('strings', {a:S.sel, b:k, by:ME}); S.sel = null; S.tie = false; } render(); }
+});
+
+window.RT = {get S() { return S; }, render, get net() { return net; }, att(t) { attT0 = performance.now() - t * 1000; attChap = -1; }};
+boot();
+}
+</script>
+</body>
+</html>
