@@ -1539,10 +1539,13 @@ async function boot() {
     addEventListener('keydown', e => { if (S.screen !== 'tventer' || (document.activeElement && document.activeElement.id === 'tvin')) return;
       if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); S.tvPick = Math.max(0, Math.min(CASES.length - 1, (S.tvPick || 0) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1))); render(); }
       else if (e.key === 'Enter') { const c = CASES[S.tvPick || 0]; if (c && !c.soon) tvHost(c.id); } });
-    if (tvCode.length === 4) tvWatch(tvCode); return; }
+    if (tvCode.length === 4) tvWatch(tvCode);
+    else if (TVQ.has('host') && qc >= 0 && !CASES[qc].soon) tvHost(CASES[qc].id); /* from a case card: straight to the room */
+    return; }
   try { S.name = localStorage.rtName || ''; if (localStorage.rtColor) PLAYERS[0].c = localStorage.rtColor; } catch (e) {}
   setInterval(tick, 1000);
   const jq = (TVQ.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (!jq && TVQ.has('join')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} S.hosting = false; S.screen = 'join'; S.joinErr = false; render(); setTimeout(() => { const f = document.getElementById('jc'); if (f) f.focus(); }, 80); return; }
   if (jq.length === 4) { try { history.replaceState(null, '', location.pathname); localStorage.removeItem('rtRoom'); } catch (e) {} S.code = jq; S.hosting = false; S.screen = 'join'; render(); setTimeout(() => { const n = document.getElementById('jn'); if (n) n.focus(); }, 80); return; }
   render();
   let code = null; try { code = localStorage.rtRoom; } catch (e) {}

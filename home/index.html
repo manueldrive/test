@@ -272,15 +272,17 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .strip{background:#f2eee6;padding:9px 16px 7px;font:600 14px 'IBM Plex Mono';letter-spacing:2px;color:#2a2620;white-space:nowrap}
 
 .board .cork{height:auto;aspect-ratio:1318/948}
+section[id]{scroll-margin-top:72px}
+.nav .links a.jlink{display:inline;font-size:15px;color:#d8c3a5;border-bottom:1px solid rgba(216,195,165,.35)}
 </style></head><body>
 <nav class="nav"><a class="mono" href="#top" aria-label="Red Thread, back to top"><img src="../favicon.svg" alt="Red Thread"></a>
-  <div class="links"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="btn sm red" href="../tv/">Play now</a></div></nav>
+  <div class="links"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a class="jlink" href="../index.html?join">Join with a code</a><a class="btn sm red" href="#cases">Play now</a></div></nav>
 
 <header class="top" id="top"><img class="topimg" src="img/hero.jpg" alt="Four friends on a couch at night, phones in hand, the Red Thread murder board on the TV">
   <div class="topin"><h1 class="herologo" id="herologo" aria-label="Red Thread"></h1>
     <div class="kick herokick" style="color:#ff6b7a">A MURDER MYSTERY PARTY GAME</div>
     <p>For 2–6 detectives. The evidence is on your phone. The murder board is on your TV. The killer is in the details.</p>
-    <div class="ctas"><a class="btn red" href="../tv/">Play now</a><a class="btn ghost" href="#how">How it plays</a></div>
+    <div class="ctas"><a class="btn red" href="#cases">Play now</a><a class="btn ghost" href="#how">How it plays</a></div>
     <small>Free in your browser. Phones join with a code, no app needed.</small></div></header>
 
 <section id="how"><div class="wrap"><div class="kick">HOW IT PLAYS</div><h2>Four steps from body to verdict.</h2>
@@ -321,13 +323,13 @@ svg.twine{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
   <div class="sdots" id="sdots"></div></section>
 
 <section id="play" style="padding-top:20px"><div class="wrap"><div class="kick">WHERE TO PLAY</div><h2>Bring the board anywhere.</h2>
-  <div class="plats2"><a class="plat live" href="../tv/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><div><b>Play in your browser</b><span>Open it on any laptop or smart TV browser, or cast it to the TV. Phones join from their own browser.</span></div><em>PLAY NOW →</em></a>
+  <div class="plats2"><a class="plat live" href="#cases"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg><div><b>Play in your browser</b><span>Open it on any laptop or smart TV browser, or cast it to the TV. Phones join from their own browser.</span></div><em>PLAY NOW →</em></a>
     <p class="next"><b>Next up:</b> Fire TV, Android TV and Google TV, then phone apps. Roku, Nintendo Switch and Apple TV are on the list.</p></div></div></div></section>
 
-<section class="last"><div class="wrap split"><div class="stxt"><div class="kick">YOUR MOVE</div><h2>Follow the thread.<br><em>Find the killer.</em></h2><a class="btn red" href="../tv/">Play now</a></div><div class="simg"><img src="img/pov.jpg" alt="A hand holding a phone with a clue on it, the murder board on the TV behind"></div></div></section>
+<section class="last"><div class="wrap split"><div class="stxt"><div class="kick">YOUR MOVE</div><h2>Follow the thread.<br><em>Find the killer.</em></h2><a class="btn red" href="#cases">Play now</a></div><div class="simg"><img src="img/pov.jpg" alt="A hand holding a phone with a clue on it, the murder board on the TV behind"></div></div></section>
 
 <footer><a class="fmono" href="#top" aria-label="Red Thread, back to top"><img src="../favicon.svg" alt="Red Thread"></a>
-  <nav class="flinks"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a href="../tv/">Play now</a></nav>
+  <nav class="flinks"><a href="#how">How it plays</a><a href="#cases">Cases</a><a href="#play">Where to play</a><a href="#cases">Play now</a><a href="../index.html?join">Join with a code</a></nav>
   <small>© 2026 Red Thread · A murder mystery party game</small></footer>
 <script src="../cases.js"></script>
 <script src="logo.js"></script>
@@ -388,7 +390,7 @@ function drawStage(){const box=document.querySelector('.stagebox'),st=document.g
     <div class="scov"><i style="background-image:${cover(c)};${c.img?'filter:grayscale(1)':''}"></i><span class="pill ${c.soon?'':'go'}">${c.soon?'COMING SOON':'PLAY NOW'}</span><span class="sk">CASE ${c.no} · ${c.where}</span></div>
     <div class="sbody"><b>${c.n}</b><p>${c.line||''}</p>
       ${o?`<div class="sover"><span class="sfaces">${o.faces.map(f=>`<img src="../img/${f}.jpg" alt="">`).join('')}</span><span class="sfacts">${o.facts.join(' · ')}</span></div>`:''}
-      <div class="sfoot"><span>${c.meta}</span>${c.soon?'':`<a class="btn red sm" href="../tv/?case=${c.id}">Play this case</a>`}</div></div></article>`;}).join('');
+      <div class="sfoot"><span>${c.meta}</span>${c.soon?'':`<a class="btn red sm" href="../tv/?case=${c.id}&amp;host">Play this case</a>`}</div></div></article>`;}).join('');
   dots.innerHTML=C.map((c,i)=>`<button aria-label="${c.n}" data-i="${i}"></button>`).join('');
   function go(i){k=(i+C.length)%C.length;const cards=[...track.children],c=cards[k];
     track.style.transform=`translateX(${box.clientWidth/2-(c.offsetLeft+c.offsetWidth/2)}px)`;
